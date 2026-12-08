@@ -1,0 +1,12 @@
+Copyright (c) 2026 Sanjai Suri (Orbzz.tech). All Rights Reserved.
+
+Original Author & Sole Owner: Sanjai Suri
+Covered Original Works:
+- SSANJ.AI & SSANJ Code CLI (cli/*.mjs, studio/ssanj.mjs)
+- 5-Plane Transactional Engineering Engine (Shadow Worktrees, AST Gate, Proof Bundles, Audit Ledger)
+- SSANJ Code VS Code Studio Extension (extensions/ssanj-vscode/)
+- SSANJ.AI Standalone Web Portal (apps/ssanj-site/)
+- Crimson-Eyed Pixel Apex Crocodile Mascot & Brand Assets (ssanj-croc.png, og-croc.ico, croc-activity.svg)
+
+All third-party protocols (MCP, LSP, JSON-RPC 2.0, RFC 6455 WebSocket) are independently implemented from published open standards with zero copied proprietary code.
+See LICENSE, LEGAL_NOTICE.md, and TRADEMARKS.md for terms, permissions, and non-affiliation notices.

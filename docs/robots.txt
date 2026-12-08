@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ss-coder22.github.io/ssanj-code/sitemap.xml

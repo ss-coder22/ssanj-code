@@ -1,0 +1,159 @@
+{
+  "name": "ssanj-code-acp",
+  "displayName": "SSANJ Code Studio (ACP · Swarm · MCP · Inline Diffs)",
+  "description": "Autonomous 5-Plane coding agent in VS Code: inline per-hunk accept/reject diffs, shadow Git worktrees with checkpoint rewind, parallel subagent swarms, universal MCP marketplace, embedded LSP, and cryptographic audit verification.",
+  "version": "3.1.0",
+  "icon": "icon.png",
+  "publisher": "orbzz",
+  "license": "MIT",
+  "homepage": "https://ss-coder22.github.io/ssanj-code/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ss-coder22/ssanj-code.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ss-coder22/ssanj-code/issues"
+  },
+  "galleryBanner": {
+    "color": "#0D0F0E",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "AI",
+    "Programming Languages",
+    "Debuggers",
+    "SCM Providers"
+  ],
+  "keywords": [
+    "ssanj",
+    "orbzz",
+    "ai-coding",
+    "autonomous-agent",
+    "inline-diff",
+    "mcp",
+    "swarm",
+    "shadow-worktree",
+    "acp"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "ssanj-studio",
+          "title": "SSANJ Code Studio",
+          "icon": "media/croc-activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "ssanj-studio": [
+        {
+          "type": "webview",
+          "id": "ssanj.studioView",
+          "name": "SSANJ Studio v3"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "ssanj.openTui",
+        "title": "SSANJ Code: Launch Autonomous Terminal Studio"
+      },
+      {
+        "command": "ssanj.connectDaemon",
+        "title": "SSANJ Code: Connect to Local ACP Daemon"
+      },
+      {
+        "command": "ssanj.reviewInlineDiff",
+        "title": "SSANJ Code: Review Inline Per-Hunk Shadow Diff",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "ssanj.acceptHunk",
+        "title": "SSANJ Code: Accept Inline Hunk"
+      },
+      {
+        "command": "ssanj.rejectHunk",
+        "title": "SSANJ Code: Reject Inline Hunk"
+      },
+      {
+        "command": "ssanj.acceptAllHunks",
+        "title": "SSANJ Code: Accept All Hunks in File"
+      },
+      {
+        "command": "ssanj.rejectAllHunks",
+        "title": "SSANJ Code: Reject All Hunks in File"
+      },
+      {
+        "command": "ssanj.runSwarm",
+        "title": "SSANJ Code: Launch Parallel Subagent Swarm"
+      },
+      {
+        "command": "ssanj.manageMcp",
+        "title": "SSANJ Code: Install / Manage MCP Servers"
+      },
+      {
+        "command": "ssanj.semanticSearch",
+        "title": "SSANJ Code: Semantic Symbol & Call-Graph Search"
+      },
+      {
+        "command": "ssanj.initHooks",
+        "title": "SSANJ Code: Initialize PreToolUse / PostToolUse Hooks (.ssanj/hooks.json)"
+      },
+      {
+        "command": "ssanj.profileRepo",
+        "title": "SSANJ Code: Profile Workspace (Manifest & Egress)"
+      },
+      {
+        "command": "ssanj.lspDiagnostics",
+        "title": "SSANJ Code: Run Embedded LSP Diagnostics on Active File"
+      },
+      {
+        "command": "ssanj.txDiff",
+        "title": "SSANJ Code: Inspect Active Shadow Transaction Diff"
+      },
+      {
+        "command": "ssanj.txRollback",
+        "title": "SSANJ Code: Rollback Active Shadow Transaction"
+      },
+      {
+        "command": "ssanj.verifyAudit",
+        "title": "SSANJ Code: Verify Hash-Chained Audit Ledger"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "ssanj.reviewInlineDiff",
+        "key": "ctrl+alt+d",
+        "mac": "cmd+alt+d"
+      },
+      {
+        "command": "ssanj.runSwarm",
+        "key": "ctrl+alt+s",
+        "mac": "cmd+alt+s"
+      }
+    ],
+    "configuration": {
+      "title": "SSANJ Code Studio (ACP)",
+      "properties": {
+        "ssanj.daemonPort": {
+          "type": "number",
+          "default": 4199,
+          "description": "Localhost WebSocket port for cli/ssanj-daemon.mjs."
+        },
+        "ssanj.daemonToken": {
+          "type": "string",
+          "default": "",
+          "description": "Optional SSANJ daemon token (if empty, reads SSANJ_DAEMON_TOKEN env or prompts securely)."
+        }
+      }
+    }
+  }
+}

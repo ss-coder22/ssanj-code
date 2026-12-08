@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSANJ Code v3.1 Download — SSANJ.AI Autonomous 5-Plane AI Coding Agent</title>
+  <meta name="description" content="Download SSANJ Code v3.1 & SSANJ.AI: Independent autonomous AI coding agent with ACID shadow Git worktrees, parallel subagent swarms, 7ms semantic code index, PreToolUse hooks, universal MCP, and VS Code inline hunk diffs." />
+  <meta name="keywords" content="SSANJ Code, SSANJ AI, SSANJ Code download, AI coding agent, autonomous coding CLI, VS Code AI extension, MCP client, shadow Git worktree, Sanjai Suri" />
+  <meta name="author" content="Sanjai Suri (Orbzz.tech)" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="google-site-verification" content="PASTE_GOOGLE_SEARCH_CONSOLE_TOKEN_HERE" />
+  <link rel="canonical" href="https://ss-coder22.github.io/ssanj-code/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SSANJ Code v3.1 — Autonomous 5-Plane AI Coding Agent" />
+  <meta property="og:description" content="Download SSANJ Code CLI & VS Code Extension v3.1: shadow Git worktrees, parallel swarms, universal MCP, 7ms semantic index, and cryptographic proof bundles." />
+  <meta property="og:url" content="https://ss-coder22.github.io/ssanj-code/" />
+  <meta property="og:image" content="https://ss-coder22.github.io/ssanj-code/ssanj-croc.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SSANJ Code v3.1 Download — SSANJ.AI" />
+  <meta name="twitter:description" content="Autonomous 5-Plane AI coding agent with shadow Git worktrees, parallel swarms, universal MCP, and VS Code inline hunk diffs." />
+  <meta name="twitter:image" content="https://ss-coder22.github.io/ssanj-code/ssanj-croc.png" />
+  <link rel="icon" type="image/png" href="./ssanj-croc.png" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "SSANJ Code",
+      "alternateName": ["SSANJ.AI", "ssanj-code"],
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Windows, macOS, Linux",
+      "softwareVersion": "3.1.0",
+      "url": "https://ss-coder22.github.io/ssanj-code/",
+      "downloadUrl": "https://github.com/ss-coder22/ssanj-code/releases/latest",
+      "author": { "@type": "Person", "name": "Sanjai Suri" },
+      "copyrightHolder": { "@type": "Person", "name": "Sanjai Suri" },
+      "copyrightYear": 2026,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Independent 5-Plane autonomous AI coding agent with ACID shadow Git worktrees, parallel subagent swarms, universal MCP, real-time semantic index, lifecycle hooks, and VS Code inline hunk diffs."
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0D0F0E;
+      --bg-elev: #131715;
+      --bg-card: #151A17;
+      --border: #232C26;
+      --border-strong: #324136;
+      --olive: #A3C952;
+      --olive-soft: #C5E384;
+      --olive-dim: rgba(163, 201, 82, 0.14);
+      --crimson: #F43F5E;
+      --crimson-dim: rgba(244, 63, 94, 0.14);
+      --amber: #EAB308;
+      --fg: #F4F4F5;
+      --muted: #94A39B;
+      --subtle: #66756D;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(900px 460px at 50% -120px, rgba(163, 201, 82, 0.11), transparent 65%),
+        radial-gradient(600px 360px at 88% 12%, rgba(244, 63, 94, 0.06), transparent 65%),
+        var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+    /* Top Navigation */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(13, 15, 14, 0.82);
+      border-bottom: 1px solid rgba(35, 44, 38, 0.85);
+    }
+    .nav {
+      height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--fg);
+    }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #0A0C0B; object-fit: cover;
+      box-shadow: 0 0 18px rgba(163, 201, 82, 0.18);
+    }
+    .brand-name { font-weight: 800; letter-spacing: -0.02em; font-size: 16px; }
+    .brand-name span { color: var(--olive); }
+    .brand-tag {
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px;
+      background: var(--olive-dim); color: var(--olive); border: 1px solid rgba(163, 201, 82, 0.35);
+    }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 500;
+      transition: color 0.16s ease;
+    }
+    .nav-links a:hover { color: var(--fg); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 9px 16px; border-radius: 9px; font-size: 13.5px; font-weight: 600;
+      text-decoration: none; cursor: pointer; border: 1px solid transparent;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--olive); color: #0B0D0C; font-weight: 700;
+      box-shadow: 0 6px 24px rgba(163, 201, 82, 0.22);
+    }
+    .btn-primary:hover { background: var(--olive-soft); }
+    .btn-ghost {
+      background: var(--bg-elev); color: var(--fg); border-color: var(--border-strong);
+    }
+    .btn-ghost:hover { border-color: var(--olive); color: var(--olive); }
+
+    /* Hero */
+    .hero { padding: 72px 0 64px; }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 42px; align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 11.5px; color: var(--olive);
+      padding: 5px 11px; border-radius: 999px;
+      background: var(--olive-dim); border: 1px solid rgba(163, 201, 82, 0.3);
+      margin-bottom: 18px;
+    }
+    .pulse-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--crimson);
+      box-shadow: 0 0 10px var(--crimson);
+      animation: pulse 1.8s infinite ease-in-out;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+
+    h1 {
+      font-size: clamp(36px, 4.7vw, 56px);
+      line-height: 1.06; font-weight: 800; letter-spacing: -0.035em;
+      margin-bottom: 18px;
+    }
+    h1 .accent { color: var(--olive); }
+    .hero-sub {
+      color: var(--muted); font-size: 16.5px; max-width: 530px; margin-bottom: 26px;
+    }
+
+    /* Install Widget */
+    .install-box {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 13px; overflow: hidden; margin-bottom: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+    .install-tabs {
+      display: flex; border-bottom: 1px solid var(--border); background: #0F1311;
+      overflow-x: auto;
+    }
+    .install-tab {
+      flex: 1; padding: 9px 12px; font-size: 12px; font-weight: 600;
+      font-family: var(--mono); color: var(--muted); background: transparent;
+      border: none; border-bottom: 2px solid transparent; cursor: pointer;
+      white-space: nowrap; transition: color 0.15s, border-color 0.15s;
+    }
+    .install-tab.active { color: var(--olive); border-bottom-color: var(--olive); background: rgba(163, 201, 82, 0.05); }
+    .install-cmd-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 16px; font-family: var(--mono); font-size: 13px;
+    }
+    .install-cmd { color: var(--fg); overflow-x: auto; white-space: nowrap; }
+    .install-cmd .prompt { color: var(--olive); margin-right: 8px; user-select: none; }
+    .copy-btn {
+      font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+      padding: 6px 11px; border-radius: 7px; border: 1px solid var(--border-strong);
+      background: #1B221D; color: var(--olive); cursor: pointer; flex-shrink: 0;
+    }
+    .copy-btn:hover { background: var(--olive); color: #0B0D0C; }
+
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .meta-strip {
+      display: flex; flex-wrap: wrap; gap: 16px; margin-top: 20px;
+      font-family: var(--mono); font-size: 11.5px; color: var(--subtle);
+    }
+    .meta-strip span b { color: var(--muted); font-weight: 600; }
+
+    /* Interactive Terminal Card */
+    .terminal {
+      background: #0A0D0B; border: 1px solid var(--border-strong);
+      border-radius: 15px; overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(163, 201, 82, 0.08);
+    }
+    .term-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 14px; background: #121714; border-bottom: 1px solid var(--border);
+    }
+    .term-dots { display: flex; gap: 6px; }
+    .term-dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+    .term-dots i:nth-child(1) { background: #F43F5E; }
+    .term-dots i:nth-child(2) { background: #EAB308; }
+    .term-dots i:nth-child(3) { background: #A3C952; }
+    .term-title { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+    .term-tabs {
+      display: flex; gap: 6px; padding: 8px 12px; background: #0E1210;
+      border-bottom: 1px solid var(--border); overflow-x: auto;
+    }
+    .term-tab {
+      font-family: var(--mono); font-size: 11.5px; padding: 5px 10px;
+      border-radius: 6px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); cursor: pointer;
+    }
+    .term-tab.active {
+      background: var(--olive-dim); border-color: rgba(163, 201, 82, 0.45); color: var(--olive);
+    }
+    .term-body {
+      padding: 16px 18px 20px; font-family: var(--mono); font-size: 12.2px;
+      line-height: 1.62; min-height: 350px; color: #DCE4DF; white-space: pre-wrap;
+    }
+    .t-olive { color: var(--olive); }
+    .t-crimson { color: var(--crimson); }
+    .t-amber { color: var(--amber); }
+    .t-muted { color: var(--muted); }
+    .t-badge {
+      background: var(--olive); color: #0B0D0C; font-weight: 700;
+      padding: 1px 6px; border-radius: 4px;
+    }
+    .t-add { display: inline-block; width: 100%; background: rgba(163, 201, 82, 0.13); color: #C5E384; padding: 0 4px; }
+    .t-del { display: inline-block; width: 100%; background: rgba(244, 63, 94, 0.14); color: #FDA4AF; padding: 0 4px; }
+
+    /* Sections */
+    section { padding: 72px 0; border-top: 1px solid rgba(35, 44, 38, 0.65); }
+    .sec-head { max-width: 680px; margin-bottom: 38px; }
+    .sec-kicker {
+      font-family: var(--mono); font-size: 11.5px; text-transform: uppercase;
+      letter-spacing: 0.09em; color: var(--olive); margin-bottom: 10px;
+    }
+    h2 {
+      font-size: clamp(26px, 3.2vw, 38px); letter-spacing: -0.025em;
+      line-height: 1.15; margin-bottom: 12px;
+    }
+    .sec-desc { color: var(--muted); font-size: 15.5px; }
+
+    /* Bento Grid */
+    .bento {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 22px;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .card.wide { grid-column: span 2; }
+    .card-tag {
+      display: inline-block; font-family: var(--mono); font-size: 10.5px;
+      padding: 3px 8px; border-radius: 6px; margin-bottom: 12px;
+      background: #1B231E; color: var(--olive); border: 1px solid var(--border-strong);
+    }
+    .card-tag.crimson { background: var(--crimson-dim); color: #FDA4AF; border-color: rgba(244, 63, 94, 0.35); }
+    .card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.015em; }
+    .card p { font-size: 13.8px; color: var(--muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+    .chip {
+      font-family: var(--mono); font-size: 11px; color: #C8D4CC;
+      background: #0F1311; border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px;
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-card);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 720px; }
+    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+    th {
+      font-family: var(--mono); font-size: 11.5px; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--muted); background: #101412;
+    }
+    th.ssanj-col, td.ssanj-col {
+      background: rgba(163, 201, 82, 0.06);
+      border-left: 1px solid rgba(163, 201, 82, 0.25);
+      border-right: 1px solid rgba(163, 201, 82, 0.25);
+    }
+    th.ssanj-col { color: var(--olive); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    .yes { color: var(--olive); font-weight: 600; }
+    .mid { color: var(--amber); }
+    .no { color: var(--subtle); }
+
+    /* Surfaces Strip */
+    .surfaces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .surface-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 13px; padding: 18px;
+    }
+    .surface-card h4 { font-size: 15px; margin-bottom: 6px; color: var(--fg); }
+    .surface-card p { font-size: 13px; color: var(--muted); }
+    .surface-cmd {
+      margin-top: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--olive);
+      background: #0B0E0C; border: 1px solid var(--border); padding: 6px 8px; border-radius: 7px;
+      overflow-x: auto; white-space: nowrap;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border); padding: 40px 0;
+      color: var(--subtle); font-size: 13px;
+    }
+    .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+    .foot-links { display: flex; gap: 18px; }
+    .foot-links a { color: var(--muted); text-decoration: none; }
+    .foot-links a:hover { color: var(--olive); }
+
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .bento { grid-template-columns: 1fr; }
+      .card.wide { grid-column: span 1; }
+      .surfaces { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 560px) {
+      .surfaces { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <img class="brand-icon" src="./ssanj-croc.png" alt="SSANJ OG Apex Crocodile" />
+        <span class="brand-name">SSANJ<span>.AI</span></span>
+        <span class="brand-tag">CODE v3.0</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#architecture">5-Plane Engine</a>
+        <a href="#surfaces">Surfaces</a>
+        <a href="#compare">Compare</a>
+        <a href="#mcp">MCP Ecosystem</a>
+      </nav>
+      <div class="nav-actions">
+        <a id="githubLink" class="btn btn-ghost" href="https://github.com/ss-coder22/ssanj-code" target="_blank" rel="noreferrer">GitHub &amp; Download</a>
+        <a id="webStudioLink" class="btn btn-primary" href="https://orbzz.tech/ai">Launch SSANJ.AI</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="border-top:none;">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="pulse-dot"></span>
+            SSANJ.AI &amp; SSANJ Code v3.0 · Standalone Domain-Ready Edition
+          </div>
+          <h1>Autonomous Coding, <span class="accent">Provably Safe.</span></h1>
+          <p class="hero-sub">
+            The only 5-Plane AI engineering agent combining <strong>ACID shadow Git worktrees</strong>,
+            <strong>parallel subagent swarms</strong>, <strong>universal MCP</strong>, <strong>native VS Code inline hunk diffs</strong>,
+            and <strong>4-Lens cryptographic proof bundles</strong> — across Terminal, IDE, Web, and Desktop.
+          </p>
+
+          <div class="install-box">
+            <div class="install-tabs" role="tablist">
+              <button class="install-tab active" data-install="cli">Terminal CLI</button>
+              <button class="install-tab" data-install="vscode">VS Code Studio</button>
+              <button class="install-tab" data-install="mcp">Add MCP Server</button>
+              <button class="install-tab" data-install="demo">Live 5-Plane Demo</button>
+            </div>
+            <div class="install-cmd-row">
+              <div class="install-cmd"><span class="prompt">$</span><span id="installCmdText">ssanj</span></div>
+              <button class="copy-btn" id="copyBtn">Copy</button>
+            </div>
+          </div>
+
+          <div class="hero-ctas">
+            <a id="heroWebCta" class="btn btn-primary" href="https://orbzz.tech/ai">Open SSANJ.AI Web Studio</a>
+            <a class="btn btn-ghost" href="#architecture">Explore 5-Plane Safety</a>
+          </div>
+
+          <div class="meta-strip">
+            <span><b>42/42</b> Self-Tests Verified</span>
+            <span><b>0</b> External Core Deps</span>
+            <span><b>stdio + HTTP</b> Universal MCP</span>
+            <span><b>7ms</b> Semantic Index</span>
+          </div>
+        </div>
+
+        <div class="terminal" aria-label="Interactive SSANJ Code v3.0 Terminal Preview">
+          <div class="term-bar">
+            <div class="term-dots"><i></i><i></i><i></i></div>
+            <div class="term-title">ssanj-code v3.0 — 5-Plane Autonomous Studio</div>
+            <div class="term-title" style="color:var(--olive);">ULTRA</div>
+          </div>
+          <div class="term-tabs">
+            <button class="term-tab active" data-demo="swarm">/swarm</button>
+            <button class="term-tab" data-demo="agent">/agent + Proof</button>
+            <button class="term-tab" data-demo="mcp">/mcp</button>
+            <button class="term-tab" data-demo="browser">/browser CDP</button>
+          </div>
+          <div class="term-body" id="termBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">5-Plane Architecture + v3.0 Engine</div>
+          <h2>Built for real production repos — not toy demos.</h2>
+          <p class="sec-desc">
+            Other agents mutate your working tree directly and hope tests pass. SSANJ Code isolates every edit,
+            verifies AST + LSP + isolated tests, compacts memory automatically, and hands you a 2-minute cryptographic Proof Bundle.
+          </p>
+        </div>
+
+        <div class="bento">
+          <div class="card wide">
+            <span class="card-tag">PLANE 1 · ATOMIC SAFETY</span>
+            <h3>ACID Shadow Git Worktrees + 1-Click Checkpoint Rewind</h3>
+            <p>
+              Every <code>/agent</code> and <code>/swarm</code> lane runs inside an isolated shadow Git worktree backed by a Write-Ahead Log
+              and LIFO Saga rollback. Rewind to any step, accept or reject individual diff hunks inside VS Code, or roll back leaving your real repo byte-for-byte untouched.
+            </p>
+            <div class="chips">
+              <span class="chip">tx_begin</span>
+              <span class="chip">tx_checkpoint</span>
+              <span class="chip">tx_rewind</span>
+              <span class="chip">tx_rollback</span>
+              <span class="chip">4-Lens Proof Bundle</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="card-tag crimson">PLANE 2 · ZERO-TRUST</span>
+            <h3>AST Gate, Egress Proxy &amp; Hash-Chained Audit</h3>
+            <p>
+              Blocks obfuscated evals, destructive shell pipes, and unauthorized outbound hosts before execution. Every tool action is cryptographically chained in <code>.ssanj/audit.jsonl</code>.
+            </p>
+          </div>
+
+          <div class="card">
+            <span class="card-tag">LONG-HORIZON v3.0</span>
+            <h3>Parallel Subagent Swarm &amp; Auto-Compaction</h3>
+            <p>
+              Decomposes large 30–50 file goals into concurrent research and code lanes with automatic cross-lane file conflict detection and rolling token compaction at 72% budget.
+            </p>
+          </div>
+
+          <div class="card" id="mcp">
+            <span class="card-tag">ECOSYSTEM v3.0</span>
+            <h3>Universal MCP Client (stdio + Streamable HTTP)</h3>
+            <p>
+              Drop in any existing <code>.mcp.json</code> or install curated presets in one command. Connects directly to GitHub, Postgres, Linear, Figma, Playwright, Context7, and Slack.
+            </p>
+            <div class="chips">
+              <span class="chip">GitHub</span>
+              <span class="chip">Postgres</span>
+              <span class="chip">Linear</span>
+              <span class="chip">Figma</span>
+              <span class="chip">Playwright</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="card-tag">IDE &amp; BROWSER</span>
+            <h3>VS Code Inline Hunk Diffs + Native Live CDP</h3>
+            <p>
+              Review shadow edits side-by-side in VS Code with per-hunk <code>Accept</code> / <code>Reject</code> CodeLens, or inspect live UI flows via isolated Chromium CDP with <code>@e1</code> element refs.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="surfaces">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">One Agent · Four Native Surfaces</div>
+          <h2>Code in your terminal, IDE, browser, or right on your desktop.</h2>
+          <p class="sec-desc">
+            Every surface shares the same 5-Plane engine, credentials, Living D1 Memory Graph, and BYOK / Ollama / Managed routing.
+          </p>
+        </div>
+
+        <div class="surfaces">
+          <div class="surface-card">
+            <h4>SSANJ Code CLI</h4>
+            <p>Full-screen Studio v3.0 + 5-Plane autonomous terminal with 32-step tool loop, Swarm, MCP, and native <code>.pptx/.pdf/.docx</code> exports.</p>
+            <div class="surface-cmd">ssanj  |  ssanj-code --code</div>
+          </div>
+          <div class="surface-card">
+            <h4>VS Code Studio v3.0</h4>
+            <p>Zero-dependency ACP extension with Activity Bar sidebar, inline per-hunk accept/reject CodeLens, Checkpoint Rewind, and 1-click MCP installs.</p>
+            <div class="surface-cmd">ssanj-code-acp-3.0.0.vsix</div>
+          </div>
+          <div class="surface-card">
+            <h4>SSANJ.AI Web Studio</h4>
+            <p>Cloud-synced workspace powered by Cloudflare Edge &amp; D1 Living Memory Graph for architecture planning, code review, and team runs.</p>
+            <div class="surface-cmd" id="webDomainBadge">orbzz.tech/ai (domain-ready)</div>
+          </div>
+          <div class="surface-card">
+            <h4>Desktop Croc Buddy</h4>
+            <p>Native frameless Windows floating OG Apex Crocodile companion — click to snap, double-click to launch SSANJ Code v3.0 instantly.</p>
+            <div class="surface-cmd">SSANJ Croc Buddy.exe</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">Transparent Engineering Comparison</div>
+          <h2>How SSANJ Code v3.0 stacks up.</h2>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th class="ssanj-col">SSANJ Code v3.0</th>
+                <th>Claude Code</th>
+                <th>Antigravity</th>
+                <th>Cline</th>
+                <th>OpenCode</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>ACID Shadow Git Worktrees + Proof Bundle</strong></td>
+                <td class="ssanj-col yes">✓ Native 5-Plane</td>
+                <td class="no">Live tree</td>
+                <td class="mid">Workspaces</td>
+                <td class="mid">Checkpoints</td>
+                <td class="no">Live tree</td>
+              </tr>
+              <tr>
+                <td><strong>Parallel Subagent Swarm + Auto-Compaction</strong></td>
+                <td class="ssanj-col yes">✓ Conflict-checked</td>
+                <td class="yes">✓ Yes</td>
+                <td class="yes">✓ Native</td>
+                <td class="no">Single agent</td>
+                <td class="yes">✓ Subagents</td>
+              </tr>
+              <tr>
+                <td><strong>Universal MCP (stdio + Streamable HTTP)</strong></td>
+                <td class="ssanj-col yes">✓ .mcp.json + 10 presets</td>
+                <td class="yes">✓ Mature</td>
+                <td class="yes">✓ Marketplace</td>
+                <td class="yes">✓ Marketplace</td>
+                <td class="yes">✓ Yes</td>
+              </tr>
+              <tr>
+                <td><strong>VS Code Inline Per-Hunk Accept / Reject</strong></td>
+                <td class="ssanj-col yes">✓ CodeLens + Sidebar</td>
+                <td class="mid">Plugin</td>
+                <td class="yes">✓ Native IDE</td>
+                <td class="yes">✓ Deep inline</td>
+                <td class="no">Terminal-first</td>
+              </tr>
+              <tr>
+                <td><strong>Built-in Browser CDP + Hash-Chained Audit</strong></td>
+                <td class="ssanj-col yes">✓ Native + Egress Proxy</td>
+                <td class="mid">Via MCP</td>
+                <td class="yes">✓ Native browser</td>
+                <td class="mid">Headless</td>
+                <td class="mid">Via MCP</td>
+              </tr>
+              <tr>
+                <td><strong>Native Office Artifacts (.pptx / .pdf / .docx)</strong></td>
+                <td class="ssanj-col yes">✓ Built-in</td>
+                <td class="no">No</td>
+                <td class="mid">Artifacts</td>
+                <td class="no">No</td>
+                <td class="no">No</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="foot-row">
+        <div>© 2026 Sanjai Suri · <strong>SSANJ.AI &amp; SSANJ Code</strong>. All Rights Reserved. Independent original work.</div>
+        <div class="foot-links">
+          <a href="#architecture">5-Plane</a>
+          <a href="#mcp">MCP</a>
+          <a href="#compare">Compare</a>
+          <a href="https://github.com/ss-coder22/ssanj-code/releases/latest" target="_blank" rel="noreferrer">Download v3.1</a>
+          <a href="https://github.com/ss-coder22/ssanj-code/blob/main/LEGAL_NOTICE.md" target="_blank" rel="noreferrer">Legal &amp; Copyright</a>
+          <a href="https://github.com/ss-coder22/ssanj-code/blob/main/SECURITY.md" target="_blank" rel="noreferrer">Security</a>
+          <a id="footerWebLink" href="https://orbzz.tech/ai">Web App</a>
+        </div>
+      </div>
+      <p style="margin-top:16px;font-size:11.5px;color:#66756D;line-height:1.6;">
+        <strong>Trademark &amp; Non-Affiliation Notice:</strong> SSANJ.AI and SSANJ Code are independent original products authored by Sanjai Suri (Orbzz.tech) and are not affiliated with, endorsed by, or sponsored by Anthropic, PBC (Claude®, Claude Code™), Google LLC (Google™, Gemini™, Antigravity™), Microsoft Corporation (Visual Studio Code®, GitHub®), OpenAI, Inc., Cline, or OpenCode. All third-party product names and trademarks belong exclusively to their respective owners and are referenced strictly for factual comparison and open-protocol interoperability. Software provided "AS IS" under the MIT License; brand names and mascot artwork remain All Rights Reserved.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // SINGLE-PLACE DOMAIN CUTOVER CONFIG
+    // When you purchase your standalone domain (e.g., https://ssanj.ai),
+    // update these 3 URLs and deploy apps/ssanj-site independently!
+    // =========================================================================
+    window.SSANJ_SITE_CONFIG = {
+      BRAND_DOMAIN: "ss-coder22.github.io/ssanj-code (ready for custom domain)",
+      WEB_APP_URL: "https://orbzz.tech/ai",
+      API_URL: "https://orbzz.tech",
+      GITHUB_URL: "https://github.com/ss-coder22/ssanj-code"
+    };
+
+    const cfg = window.SSANJ_SITE_CONFIG;
+    document.getElementById("webStudioLink").href = cfg.WEB_APP_URL;
+    document.getElementById("heroWebCta").href = cfg.WEB_APP_URL;
+    document.getElementById("footerWebLink").href = cfg.WEB_APP_URL;
+    document.getElementById("githubLink").href = cfg.GITHUB_URL;
+
+    // Install Command Switcher
+    const INSTALL_COMMANDS = {
+      cli: "npm i -g https://github.com/ss-coder22/ssanj-code/releases/download/v3.1.0/ssanj-code-3.1.0.tgz",
+      vscode: "code --install-extension ssanj-code-acp-3.1.0.vsix",
+      mcp: "/mcp install github && /mcp install postgres && /mcp install linear",
+      demo: "ssanj --demo-run"
+    };
+
+    const cmdText = document.getElementById("installCmdText");
+    const copyBtn = document.getElementById("copyBtn");
+    document.querySelectorAll(".install-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".install-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        cmdText.textContent = INSTALL_COMMANDS[btn.dataset.install] || INSTALL_COMMANDS.cli;
+        copyBtn.textContent = "Copy";
+      });
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(cmdText.textContent.split("   #")[0]);
+        copyBtn.textContent = "Copied ✓";
+        setTimeout(() => (copyBtn.textContent = "Copy"), 1600);
+      } catch {
+        copyBtn.textContent = "Ready";
+      }
+    });
+
+    // Interactive Terminal Demos
+    const DEMOS = {
+      swarm: `<span class="t-olive">ssanj[dev]&gt;</span> /swarm Audit auth routes | Add rate-limit tests | Update OpenAPI docs
+
+<span class="t-badge"> Gear 3 · Parallel Subagent Swarm </span> <span class="t-muted">Launching 3 isolated workers...</span>
+  <span class="t-olive">▶ lane-1</span> [security/research] read-only → Audit auth routes
+  <span class="t-olive">▶ lane-2</span> [qa/code] tx=tx_9a4c1f → Add rate-limit tests
+  <span class="t-olive">▶ lane-3</span> [architect/code] tx=tx_9a4c2b → Update OpenAPI docs
+    <span class="t-muted">├─ lane-2#1</span> <span class="t-olive">✓</span> apply_patch tests/rateLimit.test.ts [exact] · LSP 0 errors
+    <span class="t-amber">⚡ lane-2 auto-compacted memory (-14,820 tokens · checkpoint saved)</span>
+  <span class="t-olive">✓ lane-1 DONE</span> (COMPLETED · 0 files · 640ms)
+  <span class="t-olive">✓ lane-2 DONE</span> (COMPLETED · 2 files · 1,420ms)
+  <span class="t-olive">✓ lane-3 DONE</span> (COMPLETED · 1 file · 1,180ms)
+
+<span class="t-olive">✓ Zero cross-lane file conflicts detected.</span> Ready for VS Code Inline Hunk Review.`,
+
+      agent: `<span class="t-olive">ssanj[dev]&gt;</span> /agent Add non-negative guard to apps/web/src/lib/format-bytes.ts
+
+<span class="t-badge"> ⚙ SHADOW TRANSACTION · tx_5f8a21 </span> <span class="t-muted">isolated worktree · WAL + Saga active</span>
+  ├─ <span class="t-olive">✓</span> read_file · apps/web/src/lib/format-bytes.ts (L1-25) · 4ms
+  ├─ <span class="t-olive">✓</span> apply_patch · [fuzzy] · AST Gate PASS · LSP 0 errors ✓
+  ╰─ <span class="t-olive">✓</span> verify_patch_isolated · PASS (14 locked read-only tests protected)
+
+<span class="t-add">+  if (!Number.isFinite(bytes) || bytes &lt;= 0) return "0 B";</span>
+<span class="t-del">-  if (bytes &gt;= 1024 * 1024)</span>
+
+<span class="t-badge"> GREEN · 96/100 </span> Security <span class="t-olive">96</span> │ Logic <span class="t-olive">97</span> │ Edge-Cases <span class="t-olive">94</span> │ Clarity <span class="t-olive">96</span>
+<span class="t-muted">Choose:</span> <span class="t-olive">[1] Approve &amp; Commit</span>   <span class="t-amber">[2] Rewind Step 0</span>   <span class="t-crimson">[3] Rollback</span>`,
+
+      mcp: `<span class="t-olive">ssanj[dev]&gt;</span> /mcp presets
+<span class="t-olive">github     </span> [stdio] <span class="t-olive">✓ installed</span>  GitHub PRs, issues, repo search &amp; actions
+<span class="t-olive">postgres   </span> [stdio] <span class="t-olive">✓ installed</span>  Read-only PostgreSQL schema &amp; SQL queries
+<span class="t-olive">linear     </span> [http ] <span class="t-muted">             Linear issues, cycles &amp; roadmaps (Streamable HTTP)</span>
+<span class="t-olive">figma      </span> [http ] <span class="t-muted">             Figma design tokens, frames &amp; Code Connect</span>
+<span class="t-olive">playwright </span> [stdio] <span class="t-muted">             Browser automation &amp; visual verification</span>
+
+<span class="t-olive">ssanj[dev]&gt;</span> /mcp call github list_pull_requests {"state":"open"}
+<span class="t-olive">✓</span> mcp__github__list_pull_requests → 2 open PRs (zero external deps · drop-in .mcp.json)`,
+
+      browser: `<span class="t-olive">ssanj[dev]&gt;</span> /browser http://127.0.0.1:3000/ai
+
+<span class="t-badge"> Browser Live · Isolated Chromium + Raw CDP </span>
+<span class="t-olive">✓ HTTP 200</span> · SSANJ.AI Studio · Console Errors: <span class="t-olive">0</span> · Failed Requests: <span class="t-olive">0</span>
+<span class="t-muted">Accessibility Tree (4 interactive refs):</span>
+  <span class="t-olive">@e1</span> [textbox] "Ask SSANJ anything..."
+  <span class="t-olive">@e2</span> [button]  "Send"
+  <span class="t-olive">@e3</span> [button]  "5-Plane Proof"
+  <span class="t-olive">@e4</span> [link]    "Living Memory Graph"
+<span class="t-muted">Egress Proxy:</span> <span class="t-crimson">BLOCKED</span> unlisted third-party trackers (hash-chained audit #42)`
+    };
+
+    const termBody = document.getElementById("termBody");
+    termBody.innerHTML = DEMOS.swarm;
+    document.querySelectorAll(".term-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".term-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        termBody.innerHTML = DEMOS[btn.dataset.demo] || DEMOS.swarm;
+      });
+    });
+  </script>
+</body>
+</html>

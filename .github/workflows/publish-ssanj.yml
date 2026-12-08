@@ -1,0 +1,40 @@
+name: Publish SSANJ Code (npm + VS Code Marketplace)
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  publish-npm:
+    runs-on: ubuntu-latest
+    if: ${{ secrets.NPM_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Sync, test & publish ssanj-code
+        working-directory: packages/ssanj-code
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          node ./sync-bundle.mjs
+          node ./cli/ssanj-daemon.mjs --self-test
+          npm publish --access public
+
+  publish-vscode:
+    runs-on: ubuntu-latest
+    if: ${{ secrets.VSCE_PAT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Package & publish VS Code extension
+        working-directory: extensions/ssanj-vscode
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          npx --yes @vscode/vsce publish --allow-missing-repository --no-dependencies -p "$VSCE_PAT"

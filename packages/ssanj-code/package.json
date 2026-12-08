@@ -1,0 +1,42 @@
+{
+  "name": "ssanj-code",
+  "version": "3.1.0",
+  "description": "SSANJ Code v3.1 — Autonomous 5-Plane Engineering Agent (ACID Shadow Git Worktrees, Parallel Subagent Swarms, Native Multi-Model Tool Calling, Universal MCP, Real-Time Semantic Index & PreToolUse/PostToolUse Hooks).",
+  "type": "module",
+  "license": "MIT",
+  "author": "Sanjai Suri <sanjai@orbzz.tech>",
+  "homepage": "https://ss-coder22.github.io/ssanj-code/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ss-coder22/ssanj-code.git"
+  },
+  "keywords": [
+    "ssanj",
+    "ssanj-code",
+    "ai-coding-agent",
+    "autonomous-agent",
+    "mcp",
+    "swarm",
+    "shadow-worktree",
+    "cli",
+    "developer-tools"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "ssanj": "./cli/ssanj-unified.mjs",
+    "ssanj-code": "./cli/ssanj-unified.mjs",
+    "ssanj-daemon": "./cli/ssanj-daemon.mjs"
+  },
+  "files": [
+    "cli/**/*.mjs",
+    "studio/ssanj.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "prepack": "node ./sync-bundle.mjs",
+    "test": "node ./cli/ssanj-daemon.mjs --self-test"
+  }
+}
