@@ -337,7 +337,7 @@
       <a class="brand" href="#">
         <img class="brand-icon" src="./ssanj-croc.png" alt="SSANJ OG Apex Crocodile" />
         <span class="brand-name">SSANJ<span>.AI</span></span>
-        <span class="brand-tag">CODE v3.1</span>
+        <span class="brand-tag">CODE v3.2</span>
       </a>
       <nav class="nav-links">
         <a href="#architecture">5-Plane Engine</a>
@@ -358,24 +358,24 @@
         <div>
           <div class="eyebrow">
             <span class="pulse-dot"></span>
-            SSANJ Code v3.1 · Zero-Trust Autonomous Systems Engineering
+            SSANJ Code v3.2 · Zero-Trust Autonomous Systems Engineering
           </div>
           <h1>Verifiable, Egress-Safe <span class="accent">AI Coding Agents.</span></h1>
           <p class="hero-sub">
             We build verifiable, egress-safe AI coding agents with <strong>ACID shadow Git worktrees</strong>
             and <strong>cryptographic SHA-256 audit trails</strong> for security-sensitive engineering teams —
-            complete with parallel conflict-checked swarms, 1.6ms semantic indexing, universal MCP, and VS Code inline hunk diffs.
+            complete with parallel conflict-checked swarms, 1.6ms semantic indexing, PR/CI self-healing, Design-to-Code, SWE-bench-lite evals, universal MCP, and VS Code inline hunk diffs.
           </p>
 
           <div class="install-box">
             <div class="install-tabs" role="tablist">
               <button class="install-tab active" data-install="cli">Terminal CLI</button>
               <button class="install-tab" data-install="vscode">VS Code Studio</button>
-              <button class="install-tab" data-install="mcp">Add MCP Server</button>
+              <button class="install-tab" data-install="eval">Run Eval Suite</button>
               <button class="install-tab" data-install="demo">Live 5-Plane Demo</button>
             </div>
             <div class="install-cmd-row">
-              <div class="install-cmd"><span class="prompt">$</span><span id="installCmdText">ssanj</span></div>
+              <div class="install-cmd"><span class="prompt">$</span><span id="installCmdText">npm i -g https://github.com/ss-coder22/ssanj-code/releases/download/v3.2.0/ssanj-code-3.2.0.tgz</span></div>
               <button class="copy-btn" id="copyBtn">Copy</button>
             </div>
           </div>
@@ -386,24 +386,24 @@
           </div>
 
           <div class="meta-strip">
-            <span><b>42/42</b> Self-Tests Verified</span>
+            <span><b>45/45</b> Self-Tests Verified</span>
+            <span><b>100%</b> pass@1 Eval Baseline</span>
             <span><b>0</b> External Core Deps</span>
-            <span><b>stdio + HTTP</b> Universal MCP</span>
-            <span><b>7ms</b> Semantic Index</span>
+            <span><b>1.64ms</b> Semantic Index</span>
           </div>
         </div>
 
-        <div class="terminal" aria-label="Interactive SSANJ Code v3.0 Terminal Preview">
+        <div class="terminal" aria-label="Interactive SSANJ Code v3.2 Terminal Preview">
           <div class="term-bar">
             <div class="term-dots"><i></i><i></i><i></i></div>
-            <div class="term-title">ssanj-code v3.0 — 5-Plane Autonomous Studio</div>
+            <div class="term-title">ssanj-code v3.2 — 5-Plane Autonomous Studio</div>
             <div class="term-title" style="color:var(--olive);">ULTRA</div>
           </div>
           <div class="term-tabs">
             <button class="term-tab active" data-demo="swarm">/swarm</button>
             <button class="term-tab" data-demo="agent">/agent + Proof</button>
-            <button class="term-tab" data-demo="mcp">/mcp</button>
-            <button class="term-tab" data-demo="browser">/browser CDP</button>
+            <button class="term-tab" data-demo="prci">/pr &amp; /fix-ci</button>
+            <button class="term-tab" data-demo="eval">/eval &amp; /design</button>
           </div>
           <div class="term-body" id="termBody"></div>
         </div>
@@ -527,19 +527,19 @@
 
         <div class="surfaces">
           <div class="surface-card">
-            <h4>SSANJ Code CLI v3.1</h4>
-            <p>Autonomous 32-step terminal engine with native multi-model streaming tool calling, parallel swarms, 1.6ms semantic index, and PreToolUse hooks.</p>
-            <div class="surface-cmd">ssanj  |  ssanj-code --code</div>
+            <h4>SSANJ Code CLI v3.2</h4>
+            <p>Lean zero-bloat 32-step terminal engine with native multi-model streaming tool calling, <code>/pr</code> &amp; <code>/fix-ci</code> self-healing, <code>/design</code> visual input, and <code>/eval</code> harness.</p>
+            <div class="surface-cmd">ssanj  |  ssanj --eval  |  ssanj --benchmark</div>
           </div>
           <div class="surface-card">
-            <h4>VS Code Studio v3.1</h4>
-            <p>Zero-dependency ACP extension with Activity Bar sidebar, inline per-hunk accept/reject CodeLens, Checkpoint Rewind, Semantic Search, and MCP installs.</p>
-            <div class="surface-cmd">ssanj-code-acp-3.1.0.vsix</div>
+            <h4>VS Code Studio v3.1.1</h4>
+            <p>Hardened zero-dependency ACP extension with Activity Bar sidebar, inline per-hunk accept/reject CodeLens, Checkpoint Rewind, Semantic Search, and MCP installs.</p>
+            <div class="surface-cmd">ssanj-code-acp-3.1.1.vsix</div>
           </div>
           <div class="surface-card">
-            <h4>Compliance &amp; Proof Exports</h4>
-            <p>Every approved transaction emits a 4-Lens Confidence Proof Bundle, OpenTelemetry trace JSON, CycloneDX AIBOM, and SHA-256 audit chain.</p>
-            <div class="surface-cmd">node cli/stressBenchmark.mjs</div>
+            <h4>Compliance, PRs &amp; Evals</h4>
+            <p>Every approved transaction emits a 4-Lens Confidence Proof Bundle (embedded directly into GitHub PRs), OTel trace, CycloneDX AIBOM, and pass@1 eval scorecards.</p>
+            <div class="surface-cmd">ssanj --eval &amp;&amp; ssanj --benchmark</div>
           </div>
           <div class="surface-card">
             <h4>SSANJ.AI Web Studio</h4>
@@ -666,9 +666,9 @@
 
     // Install Command Switcher
     const INSTALL_COMMANDS = {
-      cli: "npm i -g https://github.com/ss-coder22/ssanj-code/releases/download/v3.1.1/ssanj-code-3.1.1.tgz",
+      cli: "npm i -g https://github.com/ss-coder22/ssanj-code/releases/download/v3.2.0/ssanj-code-3.2.0.tgz",
       vscode: "code --install-extension ssanj-code-acp-3.1.1.vsix",
-      mcp: "/mcp install github && /mcp install postgres && /mcp install linear",
+      eval: "ssanj --eval   # runs isolated shadow worktree pass@1 eval suite",
       demo: "ssanj --demo-run"
     };
 
@@ -722,26 +722,24 @@
 <span class="t-badge"> GREEN · 96/100 </span> Security <span class="t-olive">96</span> │ Logic <span class="t-olive">97</span> │ Edge-Cases <span class="t-olive">94</span> │ Clarity <span class="t-olive">96</span>
 <span class="t-muted">Choose:</span> <span class="t-olive">[1] Approve &amp; Commit</span>   <span class="t-amber">[2] Rewind Step 0</span>   <span class="t-crimson">[3] Rollback</span>`,
 
-      mcp: `<span class="t-olive">ssanj[dev]&gt;</span> /mcp presets
-<span class="t-olive">github     </span> [stdio] <span class="t-olive">✓ installed</span>  GitHub PRs, issues, repo search &amp; actions
-<span class="t-olive">postgres   </span> [stdio] <span class="t-olive">✓ installed</span>  Read-only PostgreSQL schema &amp; SQL queries
-<span class="t-olive">linear     </span> [http ] <span class="t-muted">             Linear issues, cycles &amp; roadmaps (Streamable HTTP)</span>
-<span class="t-olive">figma      </span> [http ] <span class="t-muted">             Figma design tokens, frames &amp; Code Connect</span>
-<span class="t-olive">playwright </span> [stdio] <span class="t-muted">             Browser automation &amp; visual verification</span>
+      prci: `<span class="t-olive">ssanj[dev]&gt;</span> /pr "feat: harden webhook verifier"
+<span class="t-olive">✓ GitHub PR Created with 4-Lens Proof Bundle:</span> https://github.com/org/repo/pull/142
+  ├─ <span class="t-olive">5-Plane Score:</span> GREEN (96/100) · AST Gate PASS · LSP 0 errors
+  ╰─ <span class="t-olive">Audit Trail:</span> ✓ Hash-Chained Audit Verified (42 records, 0 tampering)
 
-<span class="t-olive">ssanj[dev]&gt;</span> /mcp call github list_pull_requests {"state":"open"}
-<span class="t-olive">✓</span> mcp__github__list_pull_requests → 2 open PRs (zero external deps · drop-in .mcp.json)`,
+<span class="t-olive">ssanj[dev]&gt;</span> /fix-ci
+<span class="t-amber">▲ Failing CI Run #982144:</span> 2 error line(s) · Suspected: src/auth.ts:42
+<span class="t-badge"> ⚙ SHADOW TRANSACTION · tx_ci_heal </span> <span class="t-muted">Auto-patching in isolated worktree...</span>
+<span class="t-olive">✓ Verified fix locally + LSP clean · Ready to push.</span>`,
 
-      browser: `<span class="t-olive">ssanj[dev]&gt;</span> /browser http://127.0.0.1:3000/ai
+      eval: `<span class="t-olive">ssanj[dev]&gt;</span> /eval
+<span class="t-badge"> EVAL SCORECARD · pass@1 100% (3/3) </span> <span class="t-muted">avg 1,416ms · cost $0.00</span>
+  <span class="t-olive">✓</span> eval-01-finite-guard     — Patch applied, AST clean, locked verifier PASS
+  <span class="t-olive">✓</span> eval-02-ast-gate-block   — Blocked malicious sink (OBFUSCATED_BASE64_EVAL)
+  <span class="t-olive">✓</span> eval-03-shadow-isolation — Isolated shadow write &amp; zero-leak rollback
 
-<span class="t-badge"> Browser Live · Isolated Chromium + Raw CDP </span>
-<span class="t-olive">✓ HTTP 200</span> · SSANJ.AI Studio · Console Errors: <span class="t-olive">0</span> · Failed Requests: <span class="t-olive">0</span>
-<span class="t-muted">Accessibility Tree (4 interactive refs):</span>
-  <span class="t-olive">@e1</span> [textbox] "Ask SSANJ anything..."
-  <span class="t-olive">@e2</span> [button]  "Send"
-  <span class="t-olive">@e3</span> [button]  "5-Plane Proof"
-  <span class="t-olive">@e4</span> [link]    "Living Memory Graph"
-<span class="t-muted">Egress Proxy:</span> <span class="t-crimson">BLOCKED</span> unlisted third-party trackers (hash-chained audit #42)`
+<span class="t-olive">ssanj[dev]&gt;</span> /design ./mockup.png http://127.0.0.1:3000/dashboard
+<span class="t-olive">✓ Loaded visual mockup:</span> mockup.png (image/png, 214 KB) + live CDP DOM capture`
     };
 
     const termBody = document.getElementById("termBody");
