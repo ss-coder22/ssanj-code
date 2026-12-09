@@ -87,6 +87,7 @@ function parseCliArgs(argv) {
     role: "dev",
     gear: "guided",
     sessionId: null,
+    printPrompt: null,
     doctor: false,
     demoRun: false,
     help: false,
@@ -98,6 +99,7 @@ function parseCliArgs(argv) {
     else if (a === "-v" || a === "--version") opts.version = true;
     else if (a === "--doctor") opts.doctor = true;
     else if (a === "--demo-run") opts.demoRun = true;
+    else if ((a === "-p" || a === "--print") && argv[i + 1]) opts.printPrompt = String(argv[++i]);
     else if (a === "--port" && argv[i + 1]) opts.port = Number(argv[++i]) || 4199;
     else if (a === "--token" && argv[i + 1]) opts.token = String(argv[++i]).trim();
     else if (a === "--api-url" && argv[i + 1]) opts.apiUrl = String(argv[++i]).trim().replace(/\/+$/, "");
@@ -370,13 +372,13 @@ class SsanjTuiApp {
     const repoLabel = `${this.repoProfile.repoName} (${this.repoProfile.gitBranch || "detached"})`;
     const txLabel = this.activeTx ? this.activeTx.txId : "idle";
     const gearLabel = VALID_GEARS[this.gear] || "Guided";
-    const line = `${C.oliveBg}${C.bold} SSANJ Code 2.0 ${C.reset} ${C.muted}·${C.reset} ${C.fg}Repo: ${C.olive}${repoLabel}${C.reset} ${C.muted}·${C.reset} Role: ${C.olive}${this.roleDisplay()}${C.reset} ${C.muted}·${C.reset} Gear: ${C.amber}${gearLabel}${C.reset} ${C.muted}·${C.reset} Tx: ${C.fg}${txLabel}${C.reset} ${C.muted}·${C.reset} ${this.formatCostMeter()} ${C.muted}·${C.reset} Ctx ${this.contextPct}%`;
+    const line = `${C.oliveBg}${C.bold} SSANJ Code 3.1 ${C.reset} ${C.muted}·${C.reset} ${C.fg}Repo: ${C.olive}${repoLabel}${C.reset} ${C.muted}·${C.reset} Role: ${C.olive}${this.roleDisplay()}${C.reset} ${C.muted}·${C.reset} Gear: ${C.amber}${gearLabel}${C.reset} ${C.muted}·${C.reset} Tx: ${C.fg}${txLabel}${C.reset} ${C.muted}·${C.reset} ${this.formatCostMeter()} ${C.muted}·${C.reset} Ctx ${this.contextPct}%`;
     const bar = `${C.border}${"─".repeat(width)}${C.reset}`;
     console.log(`\n${bar}\n${line}\n${bar}`);
   }
 
   renderBanner() {
-    console.log(`${C.olive}${C.bold}SSANJ.AI & SSANJ Code 2.0${C.reset} ${C.muted}— Autonomous 5-Plane Engineering Agent (Shadow Tx · AST Gate · LSP · CDP Browser)${C.reset}`);
+    console.log(`${C.olive}${C.bold}SSANJ.AI & SSANJ Code 3.1${C.reset} ${C.muted}— Verifiable, Egress-Safe 5-Plane Engineering Agent (Shadow Tx · AST Gate · LSP · Swarm · MCP)${C.reset}`);
     console.log(
       `${C.muted}Zero-Config Stack:${C.reset} ${C.fg}${[...this.repoProfile.languages, ...this.repoProfile.frameworks].join(", ") || "Generic"}${C.reset} ${C.muted}· ${this.repoProfile.stats.profileMs}ms · Egress Allowlist: ${this.repoProfile.egressAllowlist?.length || 0} hosts${C.reset}`,
     );
@@ -485,7 +487,7 @@ class SsanjTuiApp {
 
     if (toolName === "grep") {
       const q = String(args.query || "").trim();
-      const res = spawnSync("rg", ["-n", "--max-count", "25", q, "."], {
+      const res = spawnSync("rg", ["-n", "--max-count", "25", "--glob", "!.env*", "--glob", "!*.pem", "--glob", "!*.key", "--", q, "."], {
         cwd: baseRoot,
         encoding: "utf8",
         timeout: 4000,
@@ -677,7 +679,7 @@ class SsanjTuiApp {
     }
 
     this.persistSession();
-    this.renderProofBundle();
+    await this.renderProofBundle();
   }
 
   /**
@@ -732,7 +734,7 @@ class SsanjTuiApp {
     const removedCount = diffInfo.diff.split("\n").filter((l) => l.startsWith("-") && !l.startsWith("---")).length;
     renderBox(`Staged Colorized Diff · ${targetFile} (+${addedCount} / -${removedCount})`, renderColorizedDiff(diffInfo.diff, 22), C.olive);
     console.log("");
-    this.renderProofBundle();
+    await this.renderProofBundle();
 
     // Cleanly roll back demo shadow worktree so real repo stays byte-for-byte untouched
     this.txEngine.txRollback({ txId: tx.txId, reason: "demo_cleanup" });
@@ -972,7 +974,7 @@ class SsanjTuiApp {
     renderBox("▲ AWAITING CLARIFICATION (Calibrated Uncertainty Gate)", lines, C.amber);
   }
 
-  renderProofBundle() {
+  async renderProofBundle() {
     if (!this.activeTx) {
       console.log(`${C.muted}No active shadow transaction. Run ${C.olive}/agent <goal>${C.muted} or ${C.olive}/spec <goal>${C.muted} first.${C.reset}`);
       return;
@@ -981,11 +983,28 @@ class SsanjTuiApp {
     const touchesSensitive = diffInfo.changedFiles.some((f) =>
       /(?:auth|billing|payments|webhooks|migrations|wrangler\.|Dockerfile|terraform)/i.test(f.path),
     );
+    // Run REAL Pre-Execution AST Gate + Embedded LSP diagnostics on every staged shadow file
+    let realAstViolations = 0;
+    let realLspErrors = 0;
+    for (const f of diffInfo.changedFiles) {
+      const shadowAbs = path.resolve(this.activeTx.worktreePath, f.path);
+      if (!fs.existsSync(shadowAbs)) continue;
+      if (/\.(?:ts|tsx|js|jsx|mjs|cjs)$/i.test(f.path)) {
+        try {
+          const ast = analyzeJsTsAst(fs.readFileSync(shadowAbs, "utf8"), f.path);
+          if (!ast.allowed) realAstViolations += ast.violations.length;
+        } catch {}
+        try {
+          const diag = await this.lspManager.diagnostics(shadowAbs, this.activeTx.worktreePath);
+          realLspErrors += diag.errorCount || 0;
+        } catch {}
+      }
+    }
     const gate = evaluateConfidenceWeightedGate({
-      lspErrors: 0,
-      isolatedVerifierPassed: true,
-      astViolationCount: 0,
-      sastHighCount: 0,
+      lspErrors: realLspErrors,
+      isolatedVerifierPassed: realLspErrors === 0 && realAstViolations === 0,
+      astViolationCount: realAstViolations,
+      sastHighCount: realAstViolations > 0 ? 1 : 0,
       supplyChainBlocked: 0,
       touchesSensitive,
     });
@@ -1332,7 +1351,7 @@ class SsanjTuiApp {
       this.renderHud();
       return;
     }
-    if (trimmed === "/proof") { this.renderProofBundle(); return; }
+    if (trimmed === "/proof") { await this.renderProofBundle(); return; }
     if (trimmed.startsWith("/memory")) {
       const parts = trimmed.split(/\s+/);
       const sub = parts[1] || "list";
@@ -1458,7 +1477,7 @@ class SsanjTuiApp {
     console.log(`${C.olive}✓ Started ACID Shadow Transaction ${tx.txId}${C.reset}`);
     await this.streamModelReply(`Spec Goal: ${goal}`);
     this.txEngine.txCheckpoint({ txId: tx.txId, stepNumber: 1, label: "spec_plan_ready" });
-    this.renderProofBundle();
+    await this.renderProofBundle();
   }
 
   shutdown() {
@@ -1501,11 +1520,11 @@ class SsanjTuiApp {
 async function main() {
   const opts = parseCliArgs(process.argv.slice(2));
   if (opts.help) {
-    console.log("SSANJ Code 2.0 Terminal Agent — Usage: ssanj-code [--role dev|qa|devops|security|pm|data] [--gear inline|guided|swarm] [--demo-run] [--doctor]");
+    console.log("SSANJ Code v3.1.1 — Verifiable 5-Plane Terminal Agent · Usage: ssanj-code [--role dev|qa|devops|security|pm|data] [--gear inline|guided|swarm] [-p <prompt>] [--demo-run] [--doctor]");
     process.exit(0);
   }
   if (opts.version) {
-    console.log("ssanj-tui 2.0.0 (SSANJ.AI Autonomous 5-Plane Engineering Agent)");
+    console.log("ssanj-code 3.1.1 (SSANJ.AI Verifiable 5-Plane Engineering Agent)");
     process.exit(0);
   }
   if (opts.doctor) {
@@ -1515,7 +1534,7 @@ async function main() {
       JSON.stringify(
         {
           ok: true,
-          tui: "ssanj-tui-2.0",
+          cli: "ssanj-code-3.1.1",
           repo: prof.repoName,
           branch: prof.gitBranch,
           languages: prof.languages,
@@ -1534,6 +1553,10 @@ async function main() {
   const app = new SsanjTuiApp(opts);
   if (opts.demoRun) {
     await app.runLiveAutonomousDemo();
+    process.exit(0);
+  }
+  if (opts.printPrompt) {
+    await app.streamModelReply(opts.printPrompt);
     process.exit(0);
   }
   process.on("SIGINT", () => app.shutdown());

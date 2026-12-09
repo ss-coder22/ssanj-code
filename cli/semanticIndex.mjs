@@ -58,8 +58,8 @@ export function extractFileSymbolsAndCalls(relPath, content) {
     { re: /^(?:export\s+)?interface\s+([A-Za-z_$][A-Za-z0-9_$]*)\b/, kind: "interface" },
     { re: /^(?:export\s+)?type\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=/, kind: "type" },
     { re: /^(?:export\s+)?(?:const|let)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[A-Za-z_$][A-Za-z0-9_$]*)\s*=>/, kind: "function" },
-    // Class methods (indented)
-    { re: /^\s{2,4}(?:public|private|protected|static|async|\s)*([A-Za-z_$][A-Za-z0-9_$]*)\s*\([^;]*\)\s*\{/, kind: "method" },
+    // Class methods (indented — ReDoS-safe quantifier)
+    { re: /^\s{2,4}(?:(?:public|private|protected|static|async)\s+)*([A-Za-z_$][A-Za-z0-9_$]*)\s*\([^;]*\)\s*\{/, kind: "method" },
     // Python
     { re: /^(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/, kind: "function" },
     // SQL tables
@@ -126,9 +126,9 @@ export function extractFileSymbolsAndCalls(relPath, content) {
     }
   }
 
-  // Build file-level token summary for semantic doc ranking
+  // Build file-level token summary for semantic doc ranking (null-prototype to avoid constructor/toString collisions)
   const docTokens = tokenizeSemantic(`${relPath} ${symbols.map((s) => s.name).join(" ")} ${lines.slice(0, 45).join(" ")}`);
-  const termFreq = {};
+  const termFreq = Object.create(null);
   for (const t of docTokens) {
     termFreq[t] = (termFreq[t] || 0) + 1;
   }
@@ -312,9 +312,11 @@ export class SemanticIndex {
   updateFile(relPath, contentOverride = null) {
     this._loadFromDisk();
     const rel = String(relPath || "").replace(/\\/g, "/").replace(/^\/+/, "");
+    if (!rel || rel.includes("..") || rel.includes("\0")) return false;
     const abs = path.resolve(this.workspaceRoot, rel);
+    if (abs !== this.workspaceRoot && !abs.startsWith(this.workspaceRoot + path.sep)) return false;
     if (!INDEXABLE_EXTS.has(path.extname(rel).toLowerCase())) return false;
-    const content = contentOverride !== null ? contentOverride : fs.existsSync(abs) ? fs.readFileSync(abs, "utf8") : null;
+    const content = contentOverride !== null ? contentOverride : (fs.existsSync(abs) && fs.statSync(abs).isFile() ? fs.readFileSync(abs, "utf8") : null);
     if (content === null) {
       delete this.data.files[rel];
     } else {

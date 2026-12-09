@@ -209,8 +209,9 @@ export class SwarmOrchestrator {
     if (toolName === "read_file") {
       const rel = String(args.path || "").replace(/\\/g, "/").replace(/^\/+/, "");
       const abs = path.resolve(baseRoot, rel);
-      if (!abs.startsWith(baseRoot) || !fs.existsSync(abs)) {
-        return { ok: false, summary: `read_file ${rel} (missing)`, output: `File not found: ${rel}` };
+      const inRoot = abs === baseRoot || abs.startsWith(baseRoot + path.sep);
+      if (!inRoot || rel.includes("..") || !fs.existsSync(abs) || !fs.statSync(abs).isFile()) {
+        return { ok: false, summary: `read_file ${rel} (not found or blocked)`, output: `File not found or outside root: ${rel}` };
       }
       const lines = fs.readFileSync(abs, "utf8").replace(/\r\n/g, "\n").split("\n");
       const start = Math.max(1, Number(args.startLine) || 1);
@@ -221,7 +222,7 @@ export class SwarmOrchestrator {
 
     if (toolName === "grep") {
       const q = String(args.query || "").trim();
-      const res = spawnSync("rg", ["-n", "--max-count", "30", q, "."], { cwd: baseRoot, encoding: "utf8", timeout: 5000 });
+      const res = spawnSync("rg", ["-n", "--max-count", "30", "--glob", "!.env*", "--glob", "!*.pem", "--glob", "!*.key", "--", q, "."], { cwd: baseRoot, encoding: "utf8", timeout: 5000 });
       const out = String(res.stdout || "").trim().slice(0, 4500) || "(no matches)";
       return { ok: true, summary: `grep "${q}"`, output: out };
     }

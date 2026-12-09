@@ -512,25 +512,31 @@ export class McpManager {
   }
 
   toggleServer(name, disabled, scope = "project") {
-    const existing = this.servers[name];
-    if (!existing) throw new Error(`MCP server '${name}' not found.`);
+    const safeKey = String(name || "").trim();
+    if (!/^[a-z0-9_-]{1,64}$/i.test(safeKey) || safeKey === "__proto__" || safeKey === "constructor" || safeKey === "prototype") {
+      throw new Error(`Invalid MCP server name: '${name}'`);
+    }
+    const existing = Object.hasOwn(this.servers, safeKey) ? this.servers[safeKey] : null;
+    if (!existing) throw new Error(`MCP server '${safeKey}' not found.`);
     const { targetPath, data } = this._readWritableConfig(scope);
-    const prev = data.mcpServers[name] || {
-      transport: existing.transport,
-      ...(existing.command ? { command: existing.command, args: existing.args || [], env: existing.env || {} } : {}),
-      ...(existing.url ? { url: existing.url, headers: existing.headers || {} } : {}),
-    };
+    const prev = Object.hasOwn(data.mcpServers, safeKey)
+      ? data.mcpServers[safeKey]
+      : {
+          transport: existing.transport,
+          ...(existing.command ? { command: existing.command, args: existing.args || [], env: existing.env || {} } : {}),
+          ...(existing.url ? { url: existing.url, headers: existing.headers || {} } : {}),
+        };
     prev.disabled = Boolean(disabled);
-    data.mcpServers[name] = prev;
+    data.mcpServers[safeKey] = prev;
     fs.mkdirSync(path.dirname(targetPath), { recursive: true });
     fs.writeFileSync(targetPath, JSON.stringify(data, null, 2) + "\n", "utf8");
-    if (prev.disabled && this.connections.has(name)) {
-      this.connections.get(name).close().catch(() => {});
-      this.connections.delete(name);
-      this.toolCache.delete(name);
+    if (prev.disabled && this.connections.has(safeKey)) {
+      this.connections.get(safeKey).close().catch(() => {});
+      this.connections.delete(safeKey);
+      this.toolCache.delete(safeKey);
     }
     this.reloadConfig();
-    return { name, disabled: prev.disabled };
+    return { name: safeKey, disabled: prev.disabled };
   }
 
   listConfiguredServers() {

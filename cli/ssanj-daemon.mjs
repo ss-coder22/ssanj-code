@@ -3774,8 +3774,9 @@ server.on("upgrade", (req, socket) => {
             return;
           case "acp/tx.list": {
             const eng = getTxEngine();
+            const journal = eng._loadJournal();
             const list = [];
-            for (const [id, tx] of eng.transactions.entries()) {
+            for (const [id, tx] of Object.entries(journal.transactions || {})) {
               list.push({
                 txId: id,
                 taskSlug: tx.taskSlug,
@@ -3812,7 +3813,9 @@ server.on("upgrade", (req, socket) => {
             const rel = String(p.path || "").replace(/\\/g, "/").replace(/^\/+/, "");
             const baseAbs = path.resolve(WORKSPACE_ROOT, rel);
             const shadowAbs = path.resolve(tx.worktreePath, rel);
-            if (!baseAbs.startsWith(WORKSPACE_ROOT) || !shadowAbs.startsWith(tx.worktreePath)) {
+            const inBase = baseAbs === WORKSPACE_ROOT || baseAbs.startsWith(WORKSPACE_ROOT + path.sep);
+            const inShadow = shadowAbs === tx.worktreePath || shadowAbs.startsWith(tx.worktreePath + path.sep);
+            if (!inBase || !inShadow) {
               throw new Error("Invalid file path outside workspace.");
             }
             replyOk({
@@ -3827,6 +3830,17 @@ server.on("upgrade", (req, socket) => {
             const txId = String(p.txId || "");
             const rel = String(p.path || "").replace(/\\/g, "/").replace(/^\/+/, "");
             const content = String(p.content ?? "");
+            if (rel.includes("..") || rel.startsWith(".git/") || rel.startsWith(".ssanj/")) {
+              throw new Error(`Protected or invalid path in acp/tx.writeFile: ${rel}`);
+            }
+            if (/\.(?:ts|tsx|js|jsx|mjs|cjs)$/i.test(rel)) {
+              const ast = analyzeJsTsAst(content, rel);
+              if (!ast.allowed) {
+                throw new Error(`AST Gate blocked acp/tx.writeFile: ${ast.violations.map((v) => v.message).join("; ")}`);
+              }
+            }
+            const pre = await getHooksEngine().evaluatePreToolUse("apply_patch", { path: rel });
+            if (!pre.allowed) throw new Error(`Hook blocked acp/tx.writeFile: ${pre.reason}`);
             getTxEngine().txWriteShadowFile(txId, rel, content);
             replyOk({ txId, path: rel, bytes: Buffer.byteLength(content, "utf8") });
             return;
@@ -3902,18 +3916,27 @@ server.on("upgrade", (req, socket) => {
           case "acp/lsp.diagnostics": {
             const targetRoot = p.txId ? getTxEngine().getTx(String(p.txId)).worktreePath : WORKSPACE_ROOT;
             const targetAbs = path.resolve(targetRoot, String(p.path || ""));
+            if (targetAbs !== targetRoot && !targetAbs.startsWith(targetRoot + path.sep)) {
+              throw new Error("Path outside workspace root.");
+            }
             replyOk(await getLspManager().diagnostics(targetAbs, p.txId ? targetRoot : null));
             return;
           }
           case "acp/lsp.definition": {
             const targetRoot = p.txId ? getTxEngine().getTx(String(p.txId)).worktreePath : WORKSPACE_ROOT;
             const targetAbs = path.resolve(targetRoot, String(p.path || ""));
+            if (targetAbs !== targetRoot && !targetAbs.startsWith(targetRoot + path.sep)) {
+              throw new Error("Path outside workspace root.");
+            }
             replyOk(await getLspManager().definition(targetAbs, Number(p.line) || 1, Number(p.character) || 0, p.txId ? targetRoot : null));
             return;
           }
           case "acp/lsp.references": {
             const targetRoot = p.txId ? getTxEngine().getTx(String(p.txId)).worktreePath : WORKSPACE_ROOT;
             const targetAbs = path.resolve(targetRoot, String(p.path || ""));
+            if (targetAbs !== targetRoot && !targetAbs.startsWith(targetRoot + path.sep)) {
+              throw new Error("Path outside workspace root.");
+            }
             replyOk(await getLspManager().references(targetAbs, Number(p.line) || 1, Number(p.character) || 0, p.txId ? targetRoot : null));
             return;
           }

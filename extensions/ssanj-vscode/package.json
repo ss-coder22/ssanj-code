@@ -2,7 +2,7 @@
   "name": "ssanj-code-acp",
   "displayName": "SSANJ Code Studio (ACP · Swarm · MCP · Inline Diffs)",
   "description": "Autonomous 5-Plane coding agent in VS Code: inline per-hunk accept/reject diffs, shadow Git worktrees with checkpoint rewind, parallel subagent swarms, universal MCP marketplace, embedded LSP, and cryptographic audit verification.",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "icon": "icon.png",
   "publisher": "orbzz",
   "license": "MIT",

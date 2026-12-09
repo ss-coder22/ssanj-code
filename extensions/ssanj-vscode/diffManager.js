@@ -325,13 +325,18 @@ class InlineHunkDiffManager {
       return;
     }
 
-    // Write accepted hunk directly into the workspace file so base catches up with shadow
+    // Write accepted hunk directly into the workspace file (with strict path containment check)
     const wsFolder = this.vscode.workspace.workspaceFolders?.[0];
     if (!wsFolder) {
       this.vscode.window.showErrorMessage("No workspace folder open to apply hunk.");
       return;
     }
-    const targetUri = this.vscode.Uri.joinPath(wsFolder.uri, relPath);
+    const resolvedTarget = path.resolve(wsFolder.uri.fsPath, relPath);
+    if (resolvedTarget !== wsFolder.uri.fsPath && !resolvedTarget.startsWith(wsFolder.uri.fsPath + path.sep)) {
+      this.vscode.window.showErrorMessage(`Blocked path escape attempt: ${relPath}`);
+      return;
+    }
+    const targetUri = this.vscode.Uri.file(resolvedTarget);
     await this.vscode.workspace.fs.writeFile(targetUri, Buffer.from(applied.content, "utf8"));
     await this.openInlineDiff(txId, relPath);
     this.onStateChanged();
@@ -360,7 +365,12 @@ class InlineHunkDiffManager {
     const shadowText = this.shadowContents.get(key);
     const wsFolder = this.vscode.workspace.workspaceFolders?.[0];
     if (shadowText == null || !wsFolder) return;
-    const targetUri = this.vscode.Uri.joinPath(wsFolder.uri, relPath);
+    const resolvedTarget = path.resolve(wsFolder.uri.fsPath, relPath);
+    if (resolvedTarget !== wsFolder.uri.fsPath && !resolvedTarget.startsWith(wsFolder.uri.fsPath + path.sep)) {
+      this.vscode.window.showErrorMessage(`Blocked path escape attempt: ${relPath}`);
+      return;
+    }
+    const targetUri = this.vscode.Uri.file(resolvedTarget);
     await this.vscode.workspace.fs.writeFile(targetUri, Buffer.from(shadowText, "utf8"));
     await this.openInlineDiff(txId, relPath);
     this.onStateChanged();

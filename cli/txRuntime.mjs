@@ -115,17 +115,21 @@ export function dryRunSqlMigration(sqlContent, filePath = "migration.sql") {
     warnings.push("Missing explicit '-- Rollback:' note; compensating journal requires rollback instructions.");
   }
 
-  // Try executing against an ephemeral in-memory sqlite3 CLI if available
+  // Try executing against an ephemeral in-memory sqlite3 CLI if available (block dot-commands like .shell/.system/.output)
   let sqliteEngine = "static-sql-parser";
-  const sqliteCheck = spawnSync("sqlite3", [":memory:"], {
-    input: `${sql}\n`,
-    encoding: "utf8",
-    timeout: 4000,
-  });
-  if (!sqliteCheck.error) {
-    sqliteEngine = "sqlite3-ephemeral-memory";
-    if (sqliteCheck.status !== 0 && sqliteCheck.stderr) {
-      errors.push(`Ephemeral SQLite dry-run failed: ${String(sqliteCheck.stderr).trim().slice(0, 300)}`);
+  if (/^\s*\./m.test(sql)) {
+    errors.push("Blocked SQLite CLI dot-command (.shell/.system/.output) in migration dry-run.");
+  } else {
+    const sqliteCheck = spawnSync("sqlite3", [":memory:"], {
+      input: `${sql}\n`,
+      encoding: "utf8",
+      timeout: 4000,
+    });
+    if (!sqliteCheck.error) {
+      sqliteEngine = "sqlite3-ephemeral-memory";
+      if (sqliteCheck.status !== 0 && sqliteCheck.stderr) {
+        errors.push(`Ephemeral SQLite dry-run failed: ${String(sqliteCheck.stderr).trim().slice(0, 300)}`);
+      }
     }
   }
 

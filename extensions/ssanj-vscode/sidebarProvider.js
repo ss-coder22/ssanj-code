@@ -225,6 +225,7 @@ class SsanjSidebarProvider {
   <script nonce="${nonce}">
     const vscode = acquireVsCodeApi();
     const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 
     document.querySelectorAll('.tab').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -273,25 +274,25 @@ class SsanjSidebarProvider {
         const activeTxs = (msg.transactions || []).filter((t) => t.status === 'ACTIVE');
         $('activeDiffs').innerHTML = activeTxs.length === 0
           ? '<div class="card muted">No active shadow transactions. Run a Swarm or /agent to review inline hunks here.</div>'
-          : activeTxs.map((tx) => '<div class="card"><div class="title"><span>' + tx.txId + '</span><span class="muted">' + tx.changedFiles.length + ' file(s)</span></div>' +
-              tx.changedFiles.map((f) => '<div class="file-row"><span class="file-path">' + f.path + '</span><button class="btn sec" data-diff-tx="' + tx.txId + '" data-diff-path="' + f.path + '">Inline Diff</button></div>').join('') +
+          : activeTxs.map((tx) => '<div class="card"><div class="title"><span>' + esc(tx.txId) + '</span><span class="muted">' + tx.changedFiles.length + ' file(s)</span></div>' +
+              tx.changedFiles.map((f) => '<div class="file-row"><span class="file-path">' + esc(f.path) + '</span><button class="btn sec" data-diff-tx="' + esc(tx.txId) + '" data-diff-path="' + esc(f.path) + '">Inline Diff</button></div>').join('') +
             '</div>').join('');
 
         $('txCards').innerHTML = (msg.transactions || []).length === 0
           ? '<div class="card muted">No shadow checkpoints yet.</div>'
-          : (msg.transactions || []).map((tx) => '<div class="card"><div class="title"><span>' + tx.taskSlug + '</span><span class="pill">' + tx.status + '</span></div><div class="muted">' + tx.txId + ' · ' + (tx.checkpoints?.length || 0) + ' checkpoint(s)</div>' +
+          : (msg.transactions || []).map((tx) => '<div class="card"><div class="title"><span>' + esc(tx.taskSlug) + '</span><span class="pill">' + esc(tx.status) + '</span></div><div class="muted">' + esc(tx.txId) + ' · ' + (tx.checkpoints?.length || 0) + ' checkpoint(s)</div>' +
               (tx.status === 'ACTIVE'
-                ? '<div class="row"><button class="btn" data-commit="' + tx.txId + '">Commit</button><button class="btn sec" data-rewind="' + tx.txId + '">Rewind Step 0</button><button class="btn danger" data-rollback="' + tx.txId + '">Rollback</button></div>'
+                ? '<div class="row"><button class="btn" data-commit="' + esc(tx.txId) + '">Commit</button><button class="btn sec" data-rewind="' + esc(tx.txId) + '">Rewind Step 0</button><button class="btn danger" data-rollback="' + esc(tx.txId) + '">Rollback</button></div>'
                 : '') +
             '</div>').join('');
 
         const srvs = msg.mcpServers || [];
         $('mcpInstalled').innerHTML = srvs.length === 0
           ? '<span class="muted">No MCP servers configured. Install a preset below.</span>'
-          : srvs.map((s) => '<div class="file-row"><span><b>' + s.name + '</b> [' + s.transport + '] · ' + s.toolCount + ' tools</span><div class="row" style="margin:0"><button class="btn sec" data-mcp-connect="' + s.name + '">Connect</button><button class="btn sec" data-mcp-toggle="' + s.name + '" data-disabled="' + (!s.disabled) + '">' + (s.disabled ? 'Enable' : 'Disable') + '</button></div></div>').join('');
+          : srvs.map((s) => '<div class="file-row"><span><b>' + esc(s.name) + '</b> [' + esc(s.transport) + '] · ' + Number(s.toolCount || 0) + ' tools</span><div class="row" style="margin:0"><button class="btn sec" data-mcp-connect="' + esc(s.name) + '">Connect</button><button class="btn sec" data-mcp-toggle="' + esc(s.name) + '" data-disabled="' + (!s.disabled) + '">' + (s.disabled ? 'Enable' : 'Disable') + '</button></div></div>').join('');
 
         $('mcpPresets').innerHTML = (msg.mcpPresets || []).map((p) =>
-          '<div class="file-row"><div><b>' + p.name + '</b> <span class="muted">[' + p.transport + ']</span><div class="muted">' + p.description.slice(0, 46) + '</div></div><button class="btn' + (p.installed ? ' sec' : '') + '" data-mcp-install="' + p.name + '">' + (p.installed ? 'Installed' : 'Install') + '</button></div>'
+          '<div class="file-row"><div><b>' + esc(p.name) + '</b> <span class="muted">[' + esc(p.transport) + ']</span><div class="muted">' + esc((p.description || '').slice(0, 46)) + '</div></div><button class="btn' + (p.installed ? ' sec' : '') + '" data-mcp-install="' + esc(p.name) + '">' + (p.installed ? 'Installed' : 'Install') + '</button></div>'
         ).join('');
 
         document.querySelectorAll('[data-diff-tx]').forEach((el) => el.addEventListener('click', () => vscode.postMessage({ type: 'openDiff', txId: el.dataset.diffTx, path: el.dataset.diffPath })));

@@ -137,7 +137,7 @@ export function extractStructuredMemory(olderMessages) {
 export async function compactConversation(messages, opts = {}) {
   const list = Array.isArray(messages) ? messages : [];
   const keepRecent = Math.max(4, Number(opts.keepRecent) || 8);
-  const sessionId = String(opts.sessionId || `session_${Date.now()}`);
+  const sessionId = String(opts.sessionId || `session_${Date.now()}`).replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64) || "session";
   const beforeTokens = estimateTokens(list);
 
   if (list.length <= keepRecent) {

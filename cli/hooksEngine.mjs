@@ -14,7 +14,17 @@ export const DEFAULT_HOOKS_TEMPLATE = {
   version: 1,
   permissions: {
     defaultMode: "guided", // guided | strict | autonomous
-    denyPaths: ["**/.env", "**/.env.*", "**/*secret*", "**/*webhooks*"],
+    denyPaths: [
+      "**/.env",
+      "**/.env.*",
+      "**/*secret*",
+      "**/*webhooks*",
+      "**/.ssanj/hooks.json",
+      "**/.ssanj/mcp.json",
+      "**/.mcp.json",
+      "**/.cursor/mcp.json",
+      "**/.git/**",
+    ],
   },
   hooks: {
     PreToolUse: [
@@ -200,6 +210,12 @@ export class HooksEngine {
   _execHookCommand(rule, payload, cwd) {
     const cmd = String(rule.command || "").trim();
     if (!cmd) return { exitCode: 0, output: "", skipped: true };
+    // Strip sensitive API/cloud/daemon secrets from hook subprocess environment
+    const safeEnv = {};
+    for (const [k, v] of Object.entries(process.env)) {
+      if (/(?:API_KEY|SECRET|TOKEN|PASSWORD|PRIVATE_KEY|AWS_|AZURE_|CLOUDFLARE_|RZP_|STRIPE_)/i.test(k)) continue;
+      safeEnv[k] = v;
+    }
     const res = spawnSync(cmd, {
       cwd: cwd || this.workspaceRoot,
       shell: true,
@@ -207,7 +223,7 @@ export class HooksEngine {
       encoding: "utf8",
       timeout: Math.min(30_000, Number(rule.timeoutMs) || 10_000),
       env: {
-        ...process.env,
+        ...safeEnv,
         SSANJ_HOOK_EVENT: String(payload.event || ""),
         SSANJ_HOOK_ID: String(rule.id || ""),
         SSANJ_TOOL_NAME: String(payload.toolName || ""),

@@ -1,7 +1,7 @@
 {
   "name": "ssanj-code",
-  "version": "3.1.0",
-  "description": "SSANJ Code v3.1 — Autonomous 5-Plane Engineering Agent (ACID Shadow Git Worktrees, Parallel Subagent Swarms, Native Multi-Model Tool Calling, Universal MCP, Real-Time Semantic Index & PreToolUse/PostToolUse Hooks).",
+  "version": "3.1.1",
+  "description": "SSANJ Code v3.1 — Verifiable, Egress-Safe 5-Plane AI Coding Agent (ACID Shadow Git Worktrees, SHA-256 Hash-Chained Audit, Parallel Conflict-Checked Swarms, Native Multi-Model Tool Calling, Universal MCP, 1.7ms Semantic Index & PreToolUse Hooks).",
   "type": "module",
   "license": "MIT",
   "author": "Sanjai Suri <sanjai@orbzz.tech>",
@@ -18,8 +18,9 @@
     "mcp",
     "swarm",
     "shadow-worktree",
-    "cli",
-    "developer-tools"
+    "egress-proxy",
+    "audit-log",
+    "cli"
   ],
   "engines": {
     "node": ">=18.0.0"
@@ -31,12 +32,16 @@
   },
   "files": [
     "cli/**/*.mjs",
-    "studio/ssanj.mjs",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "COPYRIGHT",
+    "LEGAL_NOTICE.md",
+    "TRADEMARKS.md",
+    "SECURITY.md"
   ],
   "scripts": {
     "prepack": "node ./sync-bundle.mjs",
-    "test": "node ./cli/ssanj-daemon.mjs --self-test"
+    "test": "node ./cli/ssanj-daemon.mjs --self-test",
+    "benchmark": "node ./cli/stressBenchmark.mjs"
   }
 }
