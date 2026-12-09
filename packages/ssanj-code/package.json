@@ -1,6 +1,6 @@
 {
   "name": "ssanj-code",
-  "version": "3.1.1",
+  "version": "3.2.0",
   "description": "SSANJ Code v3.1 — Verifiable, Egress-Safe 5-Plane AI Coding Agent (ACID Shadow Git Worktrees, SHA-256 Hash-Chained Audit, Parallel Conflict-Checked Swarms, Native Multi-Model Tool Calling, Universal MCP, 1.7ms Semantic Index & PreToolUse Hooks).",
   "type": "module",
   "license": "MIT",

@@ -32,6 +32,9 @@ import { compactConversation, getContextBudget } from "./contextCompactor.mjs";
 import { SwarmOrchestrator } from "./swarmEngine.mjs";
 import { SemanticIndex } from "./semanticIndex.mjs";
 import { HooksEngine } from "./hooksEngine.mjs";
+import { buildProofPrBody, createProofPr, fetchFailingCiRun } from "./prCiEngine.mjs";
+import { buildDesignToCodeMessage, loadImageAsDataUrl } from "./designToCode.mjs";
+import { runEvalSuite } from "./evalHarness.mjs";
 import {
   StreamToolCallAccumulator,
   buildCoreToolSchemas,
@@ -402,6 +405,9 @@ class SsanjTuiApp {
       `${C.olive}/role <dev|qa|devops|security|pm|data>${C.reset} Switch active lifecycle role`,
       `${C.olive}/tx${C.reset} | ${C.olive}/rewind <n>${C.reset} | ${C.olive}/rollback${C.reset} | ${C.olive}/commit${C.reset}  ACID shadow transaction + WAL/Saga controls`,
       `${C.olive}/proof${C.reset}                             Render 5-Plane Confidence Proof Bundle (4-Lens + OTel + AIBOM)`,
+      `${C.olive}/pr [title]${C.reset} | ${C.olive}/fix-ci [runId]${C.reset}      Create GitHub PR with Proof Bundle or self-heal failing CI in shadow tx`,
+      `${C.olive}/design <img.png> [url] [notes]${C.reset}    Design-to-Code visual mockup input + live /browser DOM verification`,
+      `${C.olive}/eval${C.reset}                              Run SWE-bench-lite / private repo eval suite (pass@1, latency, cost)`,
       `${C.olive}/browser <url>${C.reset} | ${C.olive}/debug-ui <url>${C.reset}   Isolated Chromium + live CDP DevTools + @eN refs`,
       `${C.olive}/profile-ui <url>${C.reset} | ${C.olive}/record-test <n>${C.reset} Core Web Vitals (.har + PNG) & Playwright .spec.ts export`,
       `${C.olive}/memory [search|list|expire <id>]${C.reset}  Living Time-Aware Institutional Memory`,
@@ -1352,6 +1358,94 @@ class SsanjTuiApp {
       return;
     }
     if (trimmed === "/proof") { await this.renderProofBundle(); return; }
+    if (trimmed === "/pr" || trimmed.startsWith("/pr ")) {
+      const rest = trimmed.slice(3).trim();
+      const dryRun = rest.includes("--dry-run");
+      const title = rest.replace("--dry-run", "").trim() || `feat: verified SSANJ Code update (${this.repoProfile.gitBranch || "branch"})`;
+      const diffInfo = this.activeTx ? this.txEngine.txDiff({ txId: this.activeTx.txId }) : { changedFiles: [] };
+      const audit = readAndVerifyAuditLog(this.workspaceRoot, 200);
+      const body = buildProofPrBody({
+        summary: title,
+        txId: this.activeTx?.txId || "working-tree",
+        branch: this.repoProfile.gitBranch || "HEAD",
+        baseBranch: "main",
+        changedFiles: diffInfo.changedFiles,
+        gate: this.pendingProofBundle?.gate || null,
+        audit,
+      });
+      const res = createProofPr({ workspaceRoot: this.workspaceRoot, title, body, dryRun });
+      if (res.ok) {
+        console.log(dryRun ? `${C.olive}✓ PR Dry-Run Preview:${C.reset}\n${res.body}` : `${C.olive}✓ GitHub PR Created with 4-Lens Proof Bundle:${C.reset} ${res.url}`);
+      } else {
+        console.log(`${C.coral}✕ /pr failed:${C.reset} ${res.error}`);
+      }
+      return;
+    }
+    if (trimmed === "/fix-ci" || trimmed.startsWith("/fix-ci ")) {
+      const runId = trimmed.slice(7).trim() || null;
+      console.log(`${C.olive}[CI Self-Healing]${C.reset} Inspecting GitHub Actions failure logs...`);
+      const ci = fetchFailingCiRun({ workspaceRoot: this.workspaceRoot, runId });
+      if (!ci.ok) {
+        console.log(`${C.coral}✕ /fix-ci error:${C.reset} ${ci.error}`);
+        return;
+      }
+      if (!ci.hasFailures) {
+        console.log(`${C.olive}✓ No failing GitHub Actions runs detected.${C.reset}`);
+        return;
+      }
+      console.log(`${C.amber}▲ Failing CI Run #${ci.runId}:${C.reset} ${ci.errorCount} error line(s) · Suspected files: ${ci.suspectedFiles.join(", ") || "see log"}`);
+      await this.runAutonomousAgentLoop(
+        `Fix failing GitHub Actions CI run #${ci.runId}. Suspected files: ${ci.suspectedFiles.join(", ")}.\nFailure excerpt:\n${ci.excerpt.slice(0, 2000)}`,
+      );
+      this.renderHud();
+      return;
+    }
+    if (trimmed.startsWith("/design ")) {
+      const parts = trimmed.slice(8).trim().split(/\s+/);
+      const imgPath = parts[0];
+      const maybeUrl = parts[1] && /^https?:\/\//i.test(parts[1]) ? parts[1] : "";
+      const instruction = (maybeUrl ? parts.slice(2) : parts.slice(1)).join(" ").trim();
+      const mockup = loadImageAsDataUrl(imgPath, this.workspaceRoot);
+      let rendered = null;
+      if (maybeUrl) {
+        console.log(`${C.olive}[Design-to-Code]${C.reset} Capturing live rendered DOM at ${maybeUrl}...`);
+        const opened = await this.browserEngine.browserOpen({ url: maybeUrl, sessionId: this.sessionId });
+        const sess = this.browserEngine.sessions?.get(this.sessionId);
+        if (!opened.blocked && sess?.page) {
+          const tmpPng = path.join(os.tmpdir(), `ssanj_design_${Date.now()}.png`);
+          await sess.page.screenshot({ path: tmpPng, fullPage: false });
+          rendered = loadImageAsDataUrl(tmpPng, os.tmpdir());
+          try { fs.unlinkSync(tmpPng); } catch {}
+        }
+      }
+      const msg = buildDesignToCodeMessage({ mockupImage: mockup, renderedImage: rendered, targetUrl: maybeUrl, instruction });
+      console.log(`${C.olive}✓ Loaded visual mockup:${C.reset} ${mockup.fileName} (${mockup.mimeType}, ${Math.round(mockup.bytes / 1024)} KB)${rendered ? " + live DOM capture" : ""}`);
+      this.messages.push(msg);
+      await this.runAutonomousAgentLoop(
+        `Design-to-Code implementation for mockup '${mockup.fileName}'${maybeUrl ? ` compared against live ${maybeUrl}` : ""}: ${instruction || "Match visual layout, spacing, and typography accurately."}`,
+      );
+      this.renderHud();
+      return;
+    }
+    if (trimmed === "/eval" || trimmed.startsWith("/eval ")) {
+      console.log(`${C.olive}[Automated Eval Harness]${C.reset} Running isolated shadow worktree eval suite for ${this.model.id}...`);
+      const sc = await runEvalSuite({
+        workspaceRoot: this.workspaceRoot,
+        modelId: this.model.id,
+        costPer1kTokens: this.model.costPer1k || 0,
+        persistReport: true,
+      });
+      renderBox(
+        `EVAL SCORECARD · ${sc.modelId} · pass@1 ${sc.passAt1Pct}% (${sc.passedTasks}/${sc.totalTasks})`,
+        [
+          ...sc.results.map((r) => `${r.passed ? C.olive + "✓" : C.coral + "✕"}${C.reset} ${r.id} (${r.durationMs}ms) — ${C.muted}${r.detail}${C.reset}`),
+          "",
+          `${C.muted}Avg Latency:${C.reset} ${C.fg}${sc.avgLatencyMs}ms${C.reset} · ${C.muted}Total Cost:${C.reset} ${C.olive}$${sc.totalCostUsd}${C.reset}${sc.reportPath ? ` · ${C.muted}Saved:${C.reset} ${path.relative(this.workspaceRoot, sc.reportPath)}` : ""}`,
+        ],
+        sc.passAt1Pct === 100 ? C.olive : C.amber,
+      );
+      return;
+    }
     if (trimmed.startsWith("/memory")) {
       const parts = trimmed.split(/\s+/);
       const sub = parts[1] || "list";

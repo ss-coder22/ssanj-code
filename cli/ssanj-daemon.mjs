@@ -43,6 +43,9 @@ import { compactConversation, getContextBudget } from "./contextCompactor.mjs";
 import { SwarmOrchestrator, detectSwarmConflicts, planSwarmTasks } from "./swarmEngine.mjs";
 import { SemanticIndex } from "./semanticIndex.mjs";
 import { HooksEngine } from "./hooksEngine.mjs";
+import { buildProofPrBody, fetchFailingCiRun, parseCiFailureLogs } from "./prCiEngine.mjs";
+import { buildDesignToCodeMessage, loadImageAsDataUrl } from "./designToCode.mjs";
+import { runEvalSuite } from "./evalHarness.mjs";
 import {
   StreamToolCallAccumulator,
   buildCoreToolSchemas,
@@ -3913,6 +3916,30 @@ server.on("upgrade", (req, socket) => {
               }),
             );
             return;
+          case "acp/pr.preview":
+            replyOk({
+              body: buildProofPrBody({
+                summary: String(p.summary || "Verified SSANJ Code change"),
+                txId: String(p.txId || "local"),
+                branch: getOrRefreshRepoProfile(false).gitBranch || "HEAD",
+                baseBranch: String(p.baseBranch || "main"),
+                changedFiles: p.txId ? getTxEngine().txDiff({ txId: String(p.txId) }).changedFiles : [],
+                audit: readAndVerifyAuditLog(WORKSPACE_ROOT, 200),
+              }),
+            });
+            return;
+          case "acp/ci.failures":
+            replyOk(fetchFailingCiRun({ workspaceRoot: WORKSPACE_ROOT, runId: p.runId || null }));
+            return;
+          case "acp/eval.run":
+            replyOk(
+              await runEvalSuite({
+                workspaceRoot: WORKSPACE_ROOT,
+                modelId: String(p.modelId || "ssanj/baseline-harness"),
+                persistReport: p.persistReport !== false,
+              }),
+            );
+            return;
           case "acp/lsp.diagnostics": {
             const targetRoot = p.txId ? getTxEngine().getTx(String(p.txId)).worktreePath : WORKSPACE_ROOT;
             const targetAbs = path.resolve(targetRoot, String(p.path || ""));
@@ -6446,6 +6473,57 @@ rl.on("line", (line) => {
       const post = eng.runPostToolUse("apply_patch", { path: "src/app.ts" }, { ok: true, summary: "patched" });
       if (post.ran !== 1 || !fs.existsSync(postMarker) || fs.readFileSync(postMarker, "utf8") !== "src/app.ts") {
         throw new Error(`PostToolUse hook failed to execute: ${JSON.stringify(post)}`);
+      }
+    });
+
+    // v3.2 Test 8: PR Proof-Bundle Markdown generator & CI Failure Log parser
+    assertTest("prCiEngine generates 4-Lens Proof PR body and extracts failing file/line traces from CI logs", () => {
+      const body = buildProofPrBody({
+        summary: "Harden auth middleware",
+        txId: "tx-pr-test",
+        branch: "feat/auth",
+        changedFiles: [{ status: "M", path: "src/auth.ts" }],
+        audit: { valid: true, totalEntries: 12 },
+      });
+      if (!body.includes("5-Plane Confidence Proof Bundle") || !body.includes("src/auth.ts") || !body.includes("Hash-Chained Audit Verified")) {
+        throw new Error(`Unexpected PR body:\n${body}`);
+      }
+      const ci = parseCiFailureLogs("Run pnpm test\nFAIL src/auth.ts:42 TypeError: Cannot read properties of undefined\nProcess completed with exit code 1");
+      if (ci.errorCount < 2 || !ci.suspectedFiles.includes("src/auth.ts:42")) {
+        throw new Error(`CI failure parser missed expected file/error: ${JSON.stringify(ci)}`);
+      }
+    });
+
+    // v3.2 Test 9: Design-to-Code magic-byte PNG validator & multimodal vision message builder
+    assertTest("designToCode validates PNG magic bytes, rejects spoofed text files, and builds vision payload", () => {
+      const validPng = path.join(tmpRoot, "mockup.png");
+      const spoofPng = path.join(tmpRoot, "fake.png");
+      // Minimal valid 1x1 PNG header + bytes
+      fs.writeFileSync(validPng, Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52]));
+      fs.writeFileSync(spoofPng, "NOT_A_REAL_IMAGE_SECRET_DATA");
+      const loaded = loadImageAsDataUrl(validPng, tmpRoot);
+      if (loaded.mimeType !== "image/png" || !loaded.dataUrl.startsWith("data:image/png;base64,")) {
+        throw new Error(`Valid PNG failed load: ${JSON.stringify(loaded)}`);
+      }
+      const msg = buildDesignToCodeMessage({ mockupImage: loaded, targetUrl: "http://127.0.0.1:3000" });
+      if (!Array.isArray(msg.content) || msg.content[1]?.type !== "image_url") {
+        throw new Error(`Unexpected multimodal payload: ${JSON.stringify(msg)}`);
+      }
+      let rejected = false;
+      try { loadImageAsDataUrl(spoofPng, tmpRoot); } catch { rejected = true; }
+      if (!rejected) throw new Error("Expected spoofed non-PNG file to be rejected");
+    });
+
+    // v3.2 Test 10: Automated SWE-Bench-Lite / Private Repo Eval Harness
+    await assertTestAsync("runEvalSuite executes isolated shadow eval tasks and reports pass@1, latency, and cost", async () => {
+      const sc = await runEvalSuite({
+        workspaceRoot: tmpRoot,
+        modelId: "ssanj/selftest-model",
+        costPer1kTokens: 0.002,
+        persistReport: false,
+      });
+      if (sc.totalTasks < 3 || sc.passedTasks !== sc.totalTasks || sc.passAt1Pct !== 100) {
+        throw new Error(`Eval harness failed: ${JSON.stringify(sc)}`);
       }
     });
   } finally {
