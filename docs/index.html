@@ -337,13 +337,13 @@
       <a class="brand" href="#">
         <img class="brand-icon" src="./ssanj-croc.png" alt="SSANJ OG Apex Crocodile" />
         <span class="brand-name">SSANJ<span>.AI</span></span>
-        <span class="brand-tag">CODE v3.0</span>
+        <span class="brand-tag">CODE v3.1</span>
       </a>
       <nav class="nav-links">
         <a href="#architecture">5-Plane Engine</a>
+        <a href="#benchmarks">Stress Benchmarks</a>
         <a href="#surfaces">Surfaces</a>
         <a href="#compare">Compare</a>
-        <a href="#mcp">MCP Ecosystem</a>
       </nav>
       <div class="nav-actions">
         <a id="githubLink" class="btn btn-ghost" href="https://github.com/ss-coder22/ssanj-code" target="_blank" rel="noreferrer">GitHub &amp; Download</a>
@@ -358,13 +358,13 @@
         <div>
           <div class="eyebrow">
             <span class="pulse-dot"></span>
-            SSANJ.AI &amp; SSANJ Code v3.0 · Standalone Domain-Ready Edition
+            SSANJ Code v3.1 · Zero-Trust Autonomous Systems Engineering
           </div>
-          <h1>Autonomous Coding, <span class="accent">Provably Safe.</span></h1>
+          <h1>Verifiable, Egress-Safe <span class="accent">AI Coding Agents.</span></h1>
           <p class="hero-sub">
-            The only 5-Plane AI engineering agent combining <strong>ACID shadow Git worktrees</strong>,
-            <strong>parallel subagent swarms</strong>, <strong>universal MCP</strong>, <strong>native VS Code inline hunk diffs</strong>,
-            and <strong>4-Lens cryptographic proof bundles</strong> — across Terminal, IDE, Web, and Desktop.
+            We build verifiable, egress-safe AI coding agents with <strong>ACID shadow Git worktrees</strong>
+            and <strong>cryptographic SHA-256 audit trails</strong> for security-sensitive engineering teams —
+            complete with parallel conflict-checked swarms, 1.6ms semantic indexing, universal MCP, and VS Code inline hunk diffs.
           </p>
 
           <div class="install-box">
@@ -480,36 +480,71 @@
       </div>
     </section>
 
-    <section id="surfaces">
+    <section id="benchmarks">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-kicker">One Agent · Four Native Surfaces</div>
-          <h2>Code in your terminal, IDE, browser, or right on your desktop.</h2>
+          <div class="sec-kicker">Proven Under Heavy Load · Reproducible via node cli/stressBenchmark.mjs</div>
+          <h2>Real systems engineering — not marketing labels.</h2>
           <p class="sec-desc">
-            Every surface shares the same 5-Plane engine, credentials, Living D1 Memory Graph, and BYOK / Ollama / Managed routing.
+            Measured live on Node.js v22 against a 1,194-file production monorepo (5,487 symbols, 69,430 AST call edges). Zero mocked numbers.
           </p>
         </div>
 
         <div class="surfaces">
           <div class="surface-card">
-            <h4>SSANJ Code CLI</h4>
-            <p>Full-screen Studio v3.0 + 5-Plane autonomous terminal with 32-step tool loop, Swarm, MCP, and native <code>.pptx/.pdf/.docx</code> exports.</p>
+            <span class="card-tag">10 CONCURRENT WORKTREES</span>
+            <h4>998ms p50 · 0 Leaks</h4>
+            <p>10 simultaneous isolated shadow Git worktrees (`begin` → edit → checkpoint → diff → rollback) with 0 cross-lane leaks and 0 bytes left in the real repo.</p>
+          </div>
+          <div class="surface-card">
+            <span class="card-tag crimson">1,000-ENTRY SHA-256 CHAIN</span>
+            <h4>3,774 writes/s · 6ms Tamper Detect</h4>
+            <p>Full 1,000-entry hash-chain verification in 11ms; deliberate 1-byte tamper injection at entry #500 caught deterministically in 6ms.</p>
+          </div>
+          <div class="surface-card">
+            <span class="card-tag crimson">100-REQ EGRESS ATTACK STORM</span>
+            <h4>50/50 Blocked · 66ms Total</h4>
+            <p>100 concurrent HTTP requests through the wire-level Egress Secret Proxy: 50 allowlisted passed, 50 unauthorized exfil hosts blocked with 403 + audit alerts.</p>
+          </div>
+          <div class="surface-card">
+            <span class="card-tag">500 SEMANTIC QUERIES</span>
+            <h4>1.64ms p50 · 2.74ms p95</h4>
+            <p>500 back-to-back symbol &amp; AST call-graph caller queries across 69,430 edges with zero external vector database.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="surfaces">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">One Verifiable Engine · Four Engineering Surfaces</div>
+          <h2>Deploy across Terminal, VS Code, CI/Compliance, and Cloud.</h2>
+          <p class="sec-desc">
+            Every surface shares the same 5-Plane engine, `.ssanj/hooks.json` permission policies, `.mcp.json` servers, and BYOK / Ollama / Managed routing.
+          </p>
+        </div>
+
+        <div class="surfaces">
+          <div class="surface-card">
+            <h4>SSANJ Code CLI v3.1</h4>
+            <p>Autonomous 32-step terminal engine with native multi-model streaming tool calling, parallel swarms, 1.6ms semantic index, and PreToolUse hooks.</p>
             <div class="surface-cmd">ssanj  |  ssanj-code --code</div>
           </div>
           <div class="surface-card">
-            <h4>VS Code Studio v3.0</h4>
-            <p>Zero-dependency ACP extension with Activity Bar sidebar, inline per-hunk accept/reject CodeLens, Checkpoint Rewind, and 1-click MCP installs.</p>
-            <div class="surface-cmd">ssanj-code-acp-3.0.0.vsix</div>
+            <h4>VS Code Studio v3.1</h4>
+            <p>Zero-dependency ACP extension with Activity Bar sidebar, inline per-hunk accept/reject CodeLens, Checkpoint Rewind, Semantic Search, and MCP installs.</p>
+            <div class="surface-cmd">ssanj-code-acp-3.1.0.vsix</div>
+          </div>
+          <div class="surface-card">
+            <h4>Compliance &amp; Proof Exports</h4>
+            <p>Every approved transaction emits a 4-Lens Confidence Proof Bundle, OpenTelemetry trace JSON, CycloneDX AIBOM, and SHA-256 audit chain.</p>
+            <div class="surface-cmd">node cli/stressBenchmark.mjs</div>
           </div>
           <div class="surface-card">
             <h4>SSANJ.AI Web Studio</h4>
             <p>Cloud-synced workspace powered by Cloudflare Edge &amp; D1 Living Memory Graph for architecture planning, code review, and team runs.</p>
             <div class="surface-cmd" id="webDomainBadge">orbzz.tech/ai (domain-ready)</div>
-          </div>
-          <div class="surface-card">
-            <h4>Desktop Croc Buddy</h4>
-            <p>Native frameless Windows floating OG Apex Crocodile companion — click to snap, double-click to launch SSANJ Code v3.0 instantly.</p>
-            <div class="surface-cmd">SSANJ Croc Buddy.exe</div>
           </div>
         </div>
       </div>
@@ -519,7 +554,7 @@
       <div class="container">
         <div class="sec-head">
           <div class="sec-kicker">Transparent Engineering Comparison</div>
-          <h2>How SSANJ Code v3.0 stacks up.</h2>
+          <h2>How SSANJ Code v3.1 stacks up.</h2>
         </div>
 
         <div class="table-wrap">
@@ -527,7 +562,7 @@
             <thead>
               <tr>
                 <th>Capability</th>
-                <th class="ssanj-col">SSANJ Code v3.0</th>
+                <th class="ssanj-col">SSANJ Code v3.1</th>
                 <th>Claude Code</th>
                 <th>Antigravity</th>
                 <th>Cline</th>
@@ -576,12 +611,12 @@
                 <td class="mid">Via MCP</td>
               </tr>
               <tr>
-                <td><strong>Native Office Artifacts (.pptx / .pdf / .docx)</strong></td>
-                <td class="ssanj-col yes">✓ Built-in</td>
+                <td><strong>PreToolUse Hooks + 1.6ms Semantic Index</strong></td>
+                <td class="ssanj-col yes">✓ Built-in (0 deps)</td>
+                <td class="yes">✓ Hooks</td>
+                <td class="mid">IDE index</td>
                 <td class="no">No</td>
-                <td class="mid">Artifacts</td>
-                <td class="no">No</td>
-                <td class="no">No</td>
+                <td class="mid">LSP</td>
               </tr>
             </tbody>
           </table>
