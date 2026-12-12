@@ -382,6 +382,101 @@
       .metric-cell { border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
       .metric-cell:last-child { border-bottom: none; }
     }
+  
+    /* === COSMOS-LEVEL MULTI-COLOR SCROLL & 3D CHOREOGRAPHY === */
+    .scroll-beam {
+      position: fixed; top: 0; left: 0; right: 0; height: 2.5px; z-index: 60;
+      background: linear-gradient(90deg, #A3C952 0%, #34D399 28%, #38BDF8 56%, #A78BFA 80%, #F43F5E 100%);
+      transform-origin: 0 50%; transform: scaleX(0);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.55), 0 0 8px rgba(163, 201, 82, 0.75);
+      pointer-events: none;
+    }
+
+    /* Ambient Fixed Scroll-Shifting Aurora Backdrop behind lower sections */
+    .scroll-aurora {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      opacity: 0.42; transition: background 0.35s ease;
+      background:
+        radial-gradient(760px 420px at 18% 22%, rgba(163, 201, 82, 0.14), transparent 70%),
+        radial-gradient(640px 380px at 82% 74%, rgba(56, 189, 248, 0.10), transparent 70%);
+      will-change: transform;
+    }
+
+    /* Staggered Cinema Hero Entrance */
+    @keyframes heroFadeUp {
+      from { opacity: 0; transform: translateY(28px) scale(0.985); filter: blur(6px); }
+      to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes navDropIn {
+      from { opacity: 0; transform: translateY(-22px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .nav-pill { animation: navDropIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) both; transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease; }
+    .nav-pill.scrolled { background: rgba(7, 10, 8, 0.88); border-color: rgba(56, 189, 248, 0.38); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.72), 0 0 28px rgba(163, 201, 82, 0.14); }
+
+    .trust-pill    { animation: heroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
+    h1.pixel-hero  { animation: heroFadeUp 0.90s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both; }
+    .hero-sub      { animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.30s both; }
+    .install-shell { animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both; }
+    .hero-ctas     { animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.52s both; }
+    .telemetry-bar { animation: heroFadeUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.64s both; }
+
+    /* Smooth Parallax & Depth Transitions on Scroll */
+    .hero-center, .telemetry-bar { will-change: transform, opacity; }
+
+    /* Smooth 3D Spring Scroll-Reveal Choreography */
+    .sr-item {
+      opacity: 0;
+      transform: perspective(900px) translateY(42px) rotateX(6deg) scale(0.965);
+      filter: blur(5px);
+      transition:
+        opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform, opacity, filter;
+    }
+    .sr-item.sr-visible {
+      opacity: 1;
+      transform: perspective(900px) translateY(0) rotateX(0deg) scale(1);
+      filter: blur(0);
+    }
+
+    /* Multi-Color Interactive Mouse-Follow Radial Spotlight */
+    .card::before, .metric-cell::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+      background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), var(--spot, rgba(163, 201, 82, 0.16)), transparent 65%);
+      transition: opacity 0.32s ease;
+    }
+    .bento .card:nth-child(2)::before { --spot: rgba(244, 63, 94, 0.16); }
+    .bento .card:nth-child(3)::before { --spot: rgba(56, 189, 248, 0.16); }
+    .bento .card:nth-child(4)::before { --spot: rgba(167, 139, 250, 0.16); }
+    .bento .card:nth-child(5)::before { --spot: rgba(52, 211, 153, 0.16); }
+    .metric-cell { position: relative; overflow: hidden; }
+    .card:hover::before, .metric-cell:hover::before { opacity: 1; }
+
+    /* Section Color Accent Shifts */
+    #terminal-demo { background: radial-gradient(800px 360px at 50% 0%, rgba(56, 189, 248, 0.08), transparent 72%); }
+    #architecture  { background: radial-gradient(800px 360px at 50% 0%, rgba(163, 201, 82, 0.08), transparent 72%); }
+    #benchmarks    { background: radial-gradient(800px 360px at 50% 0%, rgba(244, 63, 94, 0.08), transparent 72%); }
+    #compare       { background: radial-gradient(800px 360px at 50% 0%, rgba(167, 139, 250, 0.08), transparent 72%); }
+
+    /* Smooth Terminal & Install Text Cross-Fade Transition */
+    .term-body {
+      transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1), transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .term-body.switching { opacity: 0; transform: translateY(8px); }
+    .install-cmd { transition: opacity 0.18s ease, transform 0.18s ease; }
+    .install-cmd.switching { opacity: 0; transform: translateX(6px); }
+
+    /* Table Row Cascade Hover */
+    tbody tr { transition: background 0.22s ease, transform 0.22s ease; }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.06); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sr-item, .nav-pill, .trust-pill, h1.pixel-hero, .hero-sub, .install-shell, .hero-ctas, .telemetry-bar {
+        animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -729,6 +824,7 @@
         uniform vec2 uRes;
         uniform float uTime;
         uniform vec2 uMouse;
+        uniform float uScroll;
 
         float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float noise(vec2 p){
@@ -744,28 +840,43 @@
         }
         void main(){
           vec2 uv = gl_FragCoord.xy / uRes.xy;
-          float t = uTime * 0.22;
-          vec3 col = vec3(0.027, 0.035, 0.031);
+          float t = uTime * 0.24;
+          vec3 col = vec3(0.024, 0.031, 0.030);
 
-          // 3D Flowing Dune Ribbon Layers (Olive + Emerald + subtle Crimson ember)
-          for(int i = 0; i < 4; i++){
+          vec3 cOlive  = vec3(0.639, 0.788, 0.322);
+          vec3 cCyan   = vec3(0.220, 0.741, 0.973);
+          vec3 cViolet = vec3(0.655, 0.545, 0.980);
+          vec3 cCrim   = vec3(0.957, 0.247, 0.369);
+          vec3 cEmber  = vec3(0.204, 0.827, 0.600);
+
+          // 5 Multi-Color Flowing Dune Ribbons reacting smoothly to time, cursor & scroll
+          for(int i = 0; i < 5; i++){
             float fi = float(i);
-            float baseH = 0.16 + fi * 0.095;
-            float wave = fbm(vec2(uv.x * (2.2 + fi * 0.5) + t * (0.45 + fi * 0.12) + (uMouse.x - 0.5) * 0.4, fi * 3.1 + t * 0.2));
-            float ridge = baseH + (wave - 0.45) * 0.24;
+            float baseH = 0.14 + fi * 0.085;
+            float wave = fbm(vec2(uv.x * (2.1 + fi * 0.45) + t * (0.42 + fi * 0.11) + uScroll * 1.4 + (uMouse.x - 0.5) * 0.45, fi * 3.1 + t * 0.22));
+            float ridge = baseH + (wave - 0.45) * 0.25;
             float dist = abs(uv.y - ridge);
-            float glow = exp(-dist * (18.0 + fi * 4.0)) * (0.34 - fi * 0.045);
-            float fill = smoothstep(ridge + 0.015, ridge - 0.18, uv.y) * (0.09 - fi * 0.015);
-            vec3 tint = (i == 1)
-              ? mix(vec3(0.639, 0.788, 0.322), vec3(0.957, 0.247, 0.369), smoothstep(0.35, 0.85, uv.x) * 0.45)
-              : vec3(0.639, 0.788, 0.322);
+            float glow = exp(-dist * (17.0 + fi * 3.5)) * (0.34 - fi * 0.035);
+            float fill = smoothstep(ridge + 0.015, ridge - 0.18, uv.y) * (0.085 - fi * 0.012);
+
+            vec3 tint = cOlive;
+            if (i == 1) tint = mix(cEmber, cCyan, smoothstep(0.15, 0.85, uv.x));
+            else if (i == 2) tint = mix(cCyan, cViolet, smoothstep(0.2, 0.9, uv.x + sin(t) * 0.15));
+            else if (i == 3) tint = mix(cViolet, cCrim, smoothstep(0.25, 0.85, uv.x));
+            else if (i == 4) tint = mix(cOlive, cCrim, 0.35 + 0.3 * sin(t + uv.x * 2.0));
+
+            // Scroll-linked spectrum blend
+            tint = mix(tint, mix(cCyan, cViolet, clamp(uScroll, 0.0, 1.0)), 0.28 * clamp(uScroll, 0.0, 1.0));
             col += tint * (glow + fill);
           }
 
-          // Horizon aurora bloom
-          float aura = exp(-length((uv - vec2(0.5 + (uMouse.x - 0.5) * 0.18, 0.32)) * vec2(1.1, 2.2)) * 2.2);
-          col += vec3(0.639, 0.788, 0.322) * aura * 0.16;
-          col += vec3(0.957, 0.247, 0.369) * exp(-length((uv - vec2(0.78, 0.28)) * vec2(1.8, 2.4)) * 2.6) * 0.09;
+          // Multi-color horizon aurora bloom
+          float aura1 = exp(-length((uv - vec2(0.45 + (uMouse.x - 0.5) * 0.2, 0.34)) * vec2(1.1, 2.2)) * 2.1);
+          float aura2 = exp(-length((uv - vec2(0.25, 0.28)) * vec2(1.5, 2.3)) * 2.3);
+          float aura3 = exp(-length((uv - vec2(0.78, 0.30)) * vec2(1.5, 2.3)) * 2.3);
+          col += cOlive * aura1 * 0.15;
+          col += cCyan * aura2 * 0.12;
+          col += mix(cCrim, cViolet, 0.45) * aura3 * 0.13;
 
           gl_FragColor = vec4(col, 1.0);
         }
@@ -793,12 +904,15 @@
       const uRes = gl.getUniformLocation(prog, "uRes");
       const uTime = gl.getUniformLocation(prog, "uTime");
       const uMouse = gl.getUniformLocation(prog, "uMouse");
+      const uScroll = gl.getUniformLocation(prog, "uScroll");
       const t0 = performance.now();
 
       function frame(now) {
+        const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         gl.uniform2f(uRes, canvas.width, canvas.height);
         gl.uniform1f(uTime, (now - t0) * 0.001);
         gl.uniform2f(uMouse, mx, my);
+        gl.uniform1f(uScroll, Math.min(1, Math.max(0, window.scrollY / maxS)));
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         requestAnimationFrame(frame);
       }
@@ -806,41 +920,162 @@
     })();
 
     // =========================================================================
-    // 2. ANIMATED ASCII / BINARY DOT-MATRIX SKY (AI Runtime Inspired)
+    // 2. ANIMATED 3D SPINNING MOUSE-MOVABLE ORBITAL CORE + DOT-MATRIX SKY
     // =========================================================================
-    (function initAsciiSky() {
+    (function initKineticBackground() {
       const c = document.getElementById("asciiSky");
       const ctx = c.getContext("2d");
       if (!ctx) return;
-      const glyphs = ["0", "1", "·", "+", "×", "░", "▒", "a", "f", "9", "4"];
-      let cols = 0, rows = 0, step = 28;
+      c.style.opacity = "0.82";
+      const glyphs = ["0", "1", "·", "+", "×", "░", "a", "f", "9", "4"];
+      let cols = 0, rows = 0, step = 30;
+      let targetMx = 0, targetMy = 0, mx = 0, my = 0;
+
+      window.addEventListener("pointermove", (e) => {
+        targetMx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+        targetMy = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      }, { passive: true });
+
+      // Build 3D Fibonacci sphere vertices + nearest-neighbor geodesic mesh edges
+      const N = 68;
+      const pts = [];
+      const golden = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < N; i++) {
+        const y = 1 - (i / (N - 1)) * 2;
+        const r = Math.sqrt(1 - y * y);
+        const theta = golden * i;
+        pts.push([Math.cos(theta) * r, y, Math.sin(theta) * r]);
+      }
+      const edges = [];
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+          const dx = pts[i][0] - pts[j][0];
+          const dy = pts[i][1] - pts[j][1];
+          const dz = pts[i][2] - pts[j][2];
+          if (dx * dx + dy * dy + dz * dz < 0.34) edges.push([i, j]);
+        }
+      }
+
+      // 4 Tilted Concentric Spinning Orbital Rings (Olive, Cyan, Crimson, Violet)
+      const rings = [
+        { radius: 1.35, segs: 84, tiltX: 0.78, tiltZ: 0.28, speed: 0.42, color: "rgba(163, 201, 82, 0.36)", node: "#C6EB73", width: 1.5 },
+        { radius: 1.64, segs: 96, tiltX: -1.12, tiltZ: 0.52, speed: -0.32, color: "rgba(56, 189, 248, 0.30)", node: "#38BDF8", width: 1.3 },
+        { radius: 1.94, segs: 108, tiltX: 0.44, tiltZ: -0.95, speed: 0.23, color: "rgba(244, 63, 94, 0.28)", node: "#F43F5E", width: 1.2 },
+        { radius: 2.25, segs: 116, tiltX: -0.58, tiltZ: 1.15, speed: -0.17, color: "rgba(167, 139, 250, 0.24)", node: "#A78BFA", width: 1.1 },
+      ];
 
       function resize() {
         c.width = c.clientWidth;
         c.height = c.clientHeight;
         cols = Math.ceil(c.width / step);
-        rows = Math.ceil((c.height * 0.56) / step);
+        rows = Math.ceil((c.height * 0.55) / step);
       }
       window.addEventListener("resize", resize);
       resize();
 
+      function rot3D(x, y, z, ax, ay, az) {
+        let y1 = y * Math.cos(ax) - z * Math.sin(ax);
+        let z1 = y * Math.sin(ax) + z * Math.cos(ax);
+        let x2 = x * Math.cos(ay) + z1 * Math.sin(ay);
+        let z2 = -x * Math.sin(ay) + z1 * Math.cos(ay);
+        let x3 = x2 * Math.cos(az) - y1 * Math.sin(az);
+        let y3 = x2 * Math.sin(az) + y1 * Math.cos(az);
+        return [x3, y3, z2];
+      }
+
       function draw(now) {
         ctx.clearRect(0, 0, c.width, c.height);
+        const t = now * 0.001;
+        mx += (targetMx - mx) * 0.06;
+        my += (targetMy - my) * 0.06;
+        const scrollRatio = Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
+
+        // Subtle ASCII dot-matrix sky
         ctx.font = "11px 'JetBrains Mono', monospace";
-        const t = now * 0.0012;
         for (let y = 0; y < rows; y++) {
           const fade = 1 - y / Math.max(1, rows);
           for (let x = 0; x < cols; x++) {
-            const v = Math.sin(x * 0.38 + t) * Math.cos(y * 0.42 - t * 0.65);
-            if (v > 0.35) {
+            const v = Math.sin(x * 0.38 + t * 1.1) * Math.cos(y * 0.42 - t * 0.7);
+            if (v > 0.45) {
               const g = glyphs[(x * 7 + y * 13 + Math.floor(t * 2)) % glyphs.length];
-              ctx.fillStyle = v > 0.82
-                ? `rgba(244, 63, 94, ${(0.28 * fade).toFixed(2)})`
-                : `rgba(163, 201, 82, ${(0.26 * fade).toFixed(2)})`;
+              ctx.fillStyle = v > 0.84
+                ? `rgba(244, 63, 94, ${(0.20 * fade).toFixed(2)})`
+                : `rgba(163, 201, 82, ${(0.18 * fade).toFixed(2)})`;
               ctx.fillText(g, x * step + 8, y * step + 20);
             }
           }
         }
+
+        // 3D Spinning & Mouse-Movable Orbital Gyroscope centered behind Hero
+        const cx = c.width * 0.5 + mx * 64;
+        const cy = c.height * 0.46 + my * 42 - scrollRatio * 90;
+        const scale = Math.min(c.width, c.height) * (0.29 + scrollRatio * 0.08);
+        const fov = 4.2;
+        const ax = t * 0.24 + my * 0.55 + scrollRatio * 1.1;
+        const ay = t * 0.36 + mx * 0.75 + scrollRatio * 1.4;
+        const az = t * 0.12;
+
+        const proj = pts.map(([x, y, z]) => {
+          const [rx, ry, rz] = rot3D(x, y, z, ax, ay, az);
+          const p = fov / (fov + rz + 2.2);
+          return [cx + rx * scale * p, cy + ry * scale * p, rz, p];
+        });
+
+        // Geodesic wireframe edges
+        ctx.lineWidth = 0.85;
+        for (const [i, j] of edges) {
+          const a = proj[i], b = proj[j];
+          const depth = (a[2] + b[2]) * 0.5;
+          const alpha = Math.max(0.04, Math.min(0.28, (0.55 - depth * 0.35) * 0.34));
+          ctx.strokeStyle = `rgba(163, 201, 82, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(a[0], a[1]);
+          ctx.lineTo(b[0], b[1]);
+          ctx.stroke();
+        }
+
+        // Breathing multi-color glowing vertices (ChatGPT-style living dot cloud + spectral colors)
+        const paletteRgb = ["198,235,115", "56,189,248", "167,139,250", "52,211,153", "244,63,94"];
+        const breathe = 1 + Math.sin(t * 1.9) * 0.045;
+        for (let i = 0; i < proj.length; i++) {
+          const [px, py, rz, p] = proj[i];
+          const pulse = 0.78 + 0.32 * Math.sin(t * 2.6 + i * 0.45);
+          const alpha = Math.max(0.12, Math.min(0.86, (0.62 - rz * 0.35) * pulse));
+          const rgb = paletteRgb[(i + Math.floor(scrollRatio * 4)) % paletteRgb.length];
+          ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, Math.max(1.3, 2.5 * p * breathe * pulse), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 4 Concentric Spinning Multi-Color Orbital Rings + Orbiting Energy Nodes
+        for (const ring of rings) {
+          ctx.strokeStyle = ring.color;
+          ctx.lineWidth = ring.width;
+          ctx.beginPath();
+          let nodePt = null;
+          const nodeIdx = Math.floor(((t * Math.abs(ring.speed) * 18) % ring.segs));
+          for (let s = 0; s <= ring.segs; s++) {
+            const ang = (s / ring.segs) * Math.PI * 2 + t * ring.speed;
+            const lx = Math.cos(ang) * ring.radius;
+            const ly = Math.sin(ang) * ring.radius;
+            const [rx, ry, rz] = rot3D(lx, ly, 0, ring.tiltX + my * 0.45, ay * 0.65, ring.tiltZ + mx * 0.35);
+            const p = fov / (fov + rz + 2.2);
+            const sx = cx + rx * scale * p;
+            const sy = cy + ry * scale * p;
+            if (s === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+            if (s === nodeIdx) nodePt = [sx, sy, p];
+          }
+          ctx.stroke();
+          if (nodePt) {
+            ctx.fillStyle = ring.node;
+            ctx.beginPath();
+            ctx.arc(nodePt[0], nodePt[1], 3.8 * nodePt[2], 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
         requestAnimationFrame(draw);
       }
       requestAnimationFrame(draw);
@@ -929,6 +1164,142 @@
         termBody.innerHTML = DEMOS[btn.dataset.demo] || DEMOS.swarm;
       });
     });
+
+    // =========================================================================
+    // 4. COSMOS-GRADE SMOOTH SCROLL, PARALLAX, SPOTLIGHT & TAB TRANSITIONS
+    // =========================================================================
+    (function initCosmosMotionLayer() {
+      // Ambient scroll-reactive aurora backdrop + top multi-color progress beam
+      const aurora = document.createElement("div");
+      aurora.className = "scroll-aurora";
+      document.body.prepend(aurora);
+
+      const beam = document.createElement("div");
+      beam.className = "scroll-beam";
+      document.body.prepend(beam);
+
+      const navPill = document.querySelector(".nav-pill");
+      const heroCenter = document.querySelector(".hero-center");
+      const telemetryBar = document.querySelector(".telemetry-bar");
+      const shaderCanvas = document.getElementById("shaderBg");
+
+      const auroraPalettes = [
+        "radial-gradient(760px 420px at 18% 22%, rgba(163, 201, 82, 0.16), transparent 70%), radial-gradient(640px 380px at 82% 74%, rgba(56, 189, 248, 0.12), transparent 70%)",
+        "radial-gradient(760px 420px at 26% 32%, rgba(56, 189, 248, 0.16), transparent 70%), radial-gradient(640px 380px at 76% 64%, rgba(167, 139, 250, 0.14), transparent 70%)",
+        "radial-gradient(760px 420px at 32% 45%, rgba(244, 63, 94, 0.14), transparent 70%), radial-gradient(640px 380px at 70% 55%, rgba(163, 201, 82, 0.15), transparent 70%)",
+        "radial-gradient(760px 420px at 48% 36%, rgba(167, 139, 250, 0.16), transparent 70%), radial-gradient(640px 380px at 62% 72%, rgba(52, 211, 153, 0.14), transparent 70%)"
+      ];
+      let lastAuroraIdx = -1;
+
+      // Smooth inertial scroll parallax loop
+      let smoothY = window.scrollY;
+      function tickScroll() {
+        const y = window.scrollY;
+        smoothY += (y - smoothY) * 0.11;
+        const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const scrollNorm = Math.min(1, Math.max(0, smoothY / maxS));
+        beam.style.transform = "scaleX(" + scrollNorm.toFixed(4) + ")";
+
+        const idx = Math.min(auroraPalettes.length - 1, Math.floor(scrollNorm * auroraPalettes.length));
+        if (idx !== lastAuroraIdx) {
+          lastAuroraIdx = idx;
+          aurora.style.background = auroraPalettes[idx];
+        }
+        aurora.style.transform = "translate3d(0," + (-scrollNorm * 40).toFixed(1) + "px,0)";
+
+        if (navPill) navPill.classList.toggle("scrolled", smoothY > 40);
+
+        // Hero depth-fade parallax as user scrolls into Live Studio
+        const vh = Math.max(1, window.innerHeight);
+        const p = Math.min(1, Math.max(0, smoothY / (vh * 0.85)));
+        if (heroCenter) {
+          heroCenter.style.transform = "translate3d(0," + (-p * 52).toFixed(1) + "px,0) scale(" + (1 - p * 0.035).toFixed(4) + ")";
+          heroCenter.style.opacity = String(Math.max(0, 1 - p * 1.15).toFixed(3));
+        }
+        if (telemetryBar) {
+          telemetryBar.style.transform = "translate3d(0," + (-p * 26).toFixed(1) + "px,0)";
+          telemetryBar.style.opacity = String(Math.max(0, 1 - p * 0.95).toFixed(3));
+        }
+        if (shaderCanvas) {
+          shaderCanvas.style.transform = "translate3d(0," + (p * 36).toFixed(1) + "px,0) scale(" + (1 + p * 0.06).toFixed(4) + ")";
+        }
+        requestAnimationFrame(tickScroll);
+      }
+      requestAnimationFrame(tickScroll);
+
+      // Staggered Scroll-Reveal Observer for all sections, cards, terminals, and rows
+      const revealTargets = [
+        ...document.querySelectorAll(".sec-head, .terminal, .bento .card, .table-wrap, footer .foot-row")
+      ];
+      revealTargets.forEach((el, idx) => {
+        el.classList.add("sr-item");
+        // Subtle stagger within sibling groups
+        const siblingIdx = Array.from(el.parentElement?.children || []).indexOf(el);
+        if (siblingIdx > 0 && siblingIdx < 6) {
+          el.style.transitionDelay = (siblingIdx * 85) + "ms";
+        }
+      });
+
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add("sr-visible");
+            io.unobserve(e.target);
+          }
+        }
+      }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+      revealTargets.forEach((el) => io.observe(el));
+
+      // Mouse-follow radial spotlight on cards & telemetry cells
+      document.querySelectorAll(".card, .metric-cell").forEach((el) => {
+        el.addEventListener("pointermove", (e) => {
+          const r = el.getBoundingClientRect();
+          el.style.setProperty("--mx", (e.clientX - r.left) + "px");
+          el.style.setProperty("--my", (e.clientY - r.top) + "px");
+        }, { passive: true });
+      });
+
+      // Smooth count-up animation for the 4 hero telemetry metrics
+      const metricDefs = [
+        { el: document.querySelectorAll(".metric-val")[0], end: 991, suffix: "ms", decimals: 0 },
+        { el: document.querySelectorAll(".metric-val")[1], end: 3774, suffix: "/s", decimals: 0, comma: true },
+        { el: document.querySelectorAll(".metric-val")[2], end: 50, suffix: " / 50", decimals: 0 },
+        { el: document.querySelectorAll(".metric-val")[3], end: 1.64, suffix: "ms", decimals: 2 },
+      ];
+      const countStart = performance.now() + 450;
+      const countDur = 1150;
+      function tickCounts(now) {
+        if (now < countStart) { requestAnimationFrame(tickCounts); return; }
+        const u = Math.min(1, (now - countStart) / countDur);
+        const ease = 1 - Math.pow(1 - u, 3);
+        for (const m of metricDefs) {
+          if (!m.el) continue;
+          const v = m.end * ease;
+          const formatted = m.decimals > 0 ? v.toFixed(m.decimals) : (m.comma ? Math.round(v).toLocaleString() : String(Math.round(v)));
+          m.el.textContent = formatted + m.suffix;
+        }
+        if (u < 1) requestAnimationFrame(tickCounts);
+      }
+      requestAnimationFrame(tickCounts);
+
+      // Enhance terminal & install tab switching with smooth fade/slide cross-transition
+      const tb = document.getElementById("termBody");
+      document.querySelectorAll(".term-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!tb) return;
+          tb.classList.add("switching");
+          setTimeout(() => tb.classList.remove("switching"), 130);
+        }, true);
+      });
+      const ic = document.querySelector(".install-cmd");
+      document.querySelectorAll(".install-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!ic) return;
+          ic.classList.add("switching");
+          setTimeout(() => ic.classList.remove("switching"), 110);
+        }, true);
+      });
+    })();
   </script>
 </body>
 </html>
