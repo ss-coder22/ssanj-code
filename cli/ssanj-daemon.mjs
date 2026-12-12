@@ -47,6 +47,7 @@ import { buildProofPrBody, fetchFailingCiRun, parseCiFailureLogs } from "./prCiE
 import { buildDesignToCodeMessage, loadImageAsDataUrl } from "./designToCode.mjs";
 import { runEvalSuite } from "./evalHarness.mjs";
 import { DotEngine, parseIntervalMs } from "./dotEngine.mjs";
+import { CompanionEngine } from "./companionEngine.mjs";
 import {
   StreamToolCallAccumulator,
   buildCoreToolSchemas,
@@ -3979,6 +3980,16 @@ server.on("upgrade", (req, socket) => {
           case "acp/dots.cloudSync":
             replyOk(await getDotEngine().syncWithCloud({ repoFingerprint: p.repoFingerprint ? String(p.repoFingerprint) : null }));
             return;
+          case "acp/companion.list": {
+            const ce = new CompanionEngine();
+            replyOk({ selected: ce.getSelected().id, companions: ce.listCompanions() });
+            return;
+          }
+          case "acp/companion.select": {
+            const ce = new CompanionEngine();
+            replyOk(ce.select(String(p.id || p.companion || "apex-croc")));
+            return;
+          }
           case "acp/lsp.diagnostics": {
             const targetRoot = p.txId ? getTxEngine().getTx(String(p.txId)).worktreePath : WORKSPACE_ROOT;
             const targetAbs = path.resolve(targetRoot, String(p.path || ""));
@@ -6644,6 +6655,27 @@ rl.on("line", (line) => {
         throw new Error(`Post-sync Inbox state wrong: ${JSON.stringify({ approvedLocal, cloudAlert })}`);
       }
       if (firstRun && false) { /* unreachable */ }
+    });
+
+    // v3.4.0 Desktop Companion Test 13: 15 zero-conflict companions + tailored animations + persistence
+    await assertTestAsync("CompanionEngine lists 15 safe companions, selects tailored species animation, and syncs buddy-status", async () => {
+      const compHome = path.join(tmpRoot, "comp-home");
+      const ce = new CompanionEngine({ ssanjHome: compHome });
+      const list = ce.listCompanions();
+      if (list.length !== 15 || !list.some((c) => c.id === "apex-croc") || !list.some((c) => c.id === "capybara")) {
+        throw new Error(`Expected 15 safe companions, got ${list.length}`);
+      }
+      const res = ce.select("emperor-scorpion");
+      if (res.companion.id !== "emperor-scorpion" || res.companion.animStyle !== "stinger_twitch") {
+        throw new Error(`Unexpected selection: ${JSON.stringify(res.companion)}`);
+      }
+      if (ce.getSelected().id !== "emperor-scorpion") {
+        throw new Error("Companion selection did not persist");
+      }
+      const bs = JSON.parse(fs.readFileSync(path.join(compHome, "buddy-status.json"), "utf8"));
+      if (bs.companionId !== "emperor-scorpion" || bs.companionAnimation !== "stinger_twitch") {
+        throw new Error(`Buddy status missing companion sync: ${JSON.stringify(bs)}`);
+      }
     });
   } finally {
     WORKSPACE_ROOT = originalRoot;

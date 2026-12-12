@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SSANJ Code v3.3 — Verifiable, Always-On 5-Plane AI Coding Agent</title>
-  <meta name="description" content="Download SSANJ Code v3.3 & SSANJ.AI: Verifiable, egress-safe AI coding agent with Always-On SSANJ Dots (local + PC-off cloud agents), ACID shadow Git worktrees, SHA-256 cryptographic audit trails, parallel conflict-checked swarms, 1.6ms semantic index, PreToolUse hooks, universal MCP, PR/CI self-healing, and VS Code inline hunk diffs." />
+  <title>SSANJ Code v3.4 — Verifiable, Always-On 6-Plane AI Coding Agent</title>
+  <meta name="description" content="Download SSANJ Code v3.4 & SSANJ.AI: Verifiable, egress-safe AI coding agent with 15 Zero-Conflict Animated Desktop Companions, Always-On SSANJ Dots, ACID shadow Git worktrees, SHA-256 audit trails, parallel swarms, 1.6ms semantic index, and VS Code inline hunk diffs." />
   <meta name="keywords" content="SSANJ Code, SSANJ AI, SSANJ Dots, SSANJ Code download, AI coding agent, always-on background agent, autonomous coding CLI, VS Code AI extension, MCP client, shadow Git worktree, egress firewall, Sanjai Suri" />
   <meta name="author" content="Sanjai Suri (Orbzz.tech)" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -24,9 +24,9 @@
     "name": "SSANJ Code",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Windows, macOS, Linux, WSL",
-    "softwareVersion": "3.3.1",
+    "softwareVersion": "3.4.0",
     "url": "https://ss-coder22.github.io/ssanj-code/",
-    "downloadUrl": "https://github.com/ss-coder22/ssanj-code/releases/download/v3.3.1/ssanj-code-3.3.1.tgz",
+    "downloadUrl": "https://github.com/ss-coder22/ssanj-code/releases/download/v3.4.0/ssanj-code-3.4.0.tgz",
     "author": { "@type": "Person", "name": "Sanjai Suri" },
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
   }
@@ -359,6 +359,64 @@
     .mid { color: var(--amber); }
     .no { color: var(--subtle); }
 
+    /* Desktop Companion Selector (15 Zero-Conflict Animated Pets) */
+    .companion-panel {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(12, 16, 14, 0.92);
+      overflow: hidden;
+      box-shadow: 0 24px 68px rgba(0, 0, 0, 0.65);
+    }
+    .companion-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); background: rgba(16, 21, 18, 0.92);
+    }
+    .pet-mode-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pet-mode-btn {
+      font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+      padding: 6px 12px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--border-subtle); background: transparent; color: var(--muted);
+      transition: all 0.16s ease;
+    }
+    .pet-mode-btn.active {
+      background: rgba(163, 201, 82, 0.15); color: var(--olive-bright); border-color: rgba(163, 201, 82, 0.45);
+    }
+    .companion-list {
+      max-height: 460px; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .pet-row {
+      display: grid; grid-template-columns: 76px 1fr auto; align-items: center; gap: 14px;
+      padding: 10px 14px; border-radius: 12px; cursor: pointer;
+      border: 1px solid transparent; background: rgba(18, 23, 20, 0.55);
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    }
+    .pet-row:hover { background: rgba(24, 32, 26, 0.85); border-color: rgba(163, 201, 82, 0.25); }
+    .pet-row.active { background: rgba(24, 34, 20, 0.92); border-color: rgba(163, 201, 82, 0.52); }
+    .pet-canvas {
+      width: 68px; height: 42px; image-rendering: pixelated; border-radius: 8px;
+      background: rgba(9, 12, 10, 0.85); border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .pet-meta h4 { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pet-anim-pill {
+      font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+      color: var(--olive-bright); background: rgba(163, 201, 82, 0.12);
+      border: 1px solid rgba(163, 201, 82, 0.25); padding: 2px 8px; border-radius: 999px;
+    }
+    .pet-meta p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .pet-radio {
+      width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--subtle);
+      display: grid; place-items: center; transition: all 0.16s ease;
+    }
+    .pet-row.active .pet-radio { border-color: var(--olive); background: var(--olive); }
+    .pet-row.active .pet-radio::after {
+      content: ""; width: 7px; height: 7px; border-radius: 50%; background: #070908;
+    }
+    .companion-foot {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 18px; border-top: 1px solid var(--border-subtle); background: rgba(9, 12, 10, 0.95);
+      font-family: var(--mono); font-size: 12.5px;
+    }
+
     /* Footer */
     footer {
       border-top: 1px solid var(--border-subtle); padding: 44px 0;
@@ -485,17 +543,18 @@
       <a class="brand" href="#">
         <img class="brand-icon" src="./ssanj-croc.png" alt="SSANJ OG Pixel Apex Crocodile" />
         <span class="brand-name">SSANJ<span>.AI</span></span>
-        <span class="brand-ver">v3.3</span>
+        <span class="brand-ver">v3.4</span>
       </a>
       <div class="nav-links">
         <a href="#terminal-demo">Live Studio</a>
         <a href="#architecture">6-Plane Engine</a>
+        <a href="#companions">Companions</a>
         <a href="#benchmarks">Benchmarks</a>
         <a href="#compare">Compare</a>
       </div>
       <div class="nav-actions">
         <a id="githubLink" class="btn btn-glass" href="https://github.com/ss-coder22/ssanj-code" target="_blank" rel="noreferrer">GitHub</a>
-        <a id="webStudioLink" class="btn btn-primary" href="https://github.com/ss-coder22/ssanj-code/releases/latest" target="_blank" rel="noreferrer">Download v3.3</a>
+        <a id="webStudioLink" class="btn btn-primary" href="https://github.com/ss-coder22/ssanj-code/releases/latest" target="_blank" rel="noreferrer">Download v3.4</a>
       </div>
     </nav>
   </div>
@@ -510,7 +569,7 @@
       <div class="hero-center">
         <div class="trust-pill">
           <span class="pulse-dot"></span>
-          ZERO-TRUST 6-PLANE ENGINE · 47/47 SELF-TESTS · ALWAYS-ON DOTS
+          ZERO-TRUST 6-PLANE ENGINE · 48/48 SELF-TESTS · 15 SAFE COMPANIONS
         </div>
 
         <h1 class="pixel-hero">
@@ -521,25 +580,26 @@
         <p class="hero-sub">
           Autonomous engineering built for security-sensitive repositories — combining
           <strong>ACID shadow Git worktrees</strong>, a <strong>wire-level egress firewall</strong>,
-          <strong>SHA-256 hash-chained audit trails</strong>, <strong>Always-On SSANJ Dots (local + PC-off cloud cron)</strong>, parallel swarms, universal MCP, and VS Code inline hunk diffs.
+          <strong>SHA-256 hash-chained audit trails</strong>, <strong>Always-On SSANJ Dots</strong>, <strong>15 Animated Desktop Companions</strong>, parallel swarms, universal MCP, and VS Code inline hunk diffs.
         </p>
 
         <div class="install-shell">
           <div class="install-tabs" role="tablist">
             <button class="install-tab active" data-install="cli">Terminal CLI</button>
-            <button class="install-tab" data-install="dots">SSANJ Dots Daemon</button>
+            <button class="install-tab" data-install="dots">SSANJ Dots</button>
+            <button class="install-tab" data-install="companion">Desktop Companion</button>
             <button class="install-tab" data-install="vscode">VS Code Studio</button>
             <button class="install-tab" data-install="eval">Run Eval Suite</button>
             <button class="install-tab" data-install="bench">Heavy-Load Bench</button>
           </div>
           <div class="install-row">
-            <div class="install-cmd"><span class="p">$</span><span id="installCmdText">npm i -g https://github.com/ss-coder22/ssanj-code/releases/download/v3.3.1/ssanj-code-3.3.1.tgz</span></div>
+            <div class="install-cmd"><span class="p">$</span><span id="installCmdText">npm i -g https://github.com/ss-coder22/ssanj-code/releases/download/v3.4.0/ssanj-code-3.4.0.tgz</span></div>
             <button class="copy-btn" id="copyBtn">Copy</button>
           </div>
         </div>
 
         <div class="hero-ctas">
-          <a id="heroDownloadCta" class="btn btn-primary" href="https://github.com/ss-coder22/ssanj-code/releases/latest" target="_blank" rel="noreferrer">Download SSANJ Code v3.3</a>
+          <a id="heroDownloadCta" class="btn btn-primary" href="https://github.com/ss-coder22/ssanj-code/releases/latest" target="_blank" rel="noreferrer">Download SSANJ Code v3.4</a>
           <a id="heroWebCta" class="btn btn-glass" href="https://orbzz.tech/ai">Launch SSANJ.AI Web</a>
         </div>
       </div>
@@ -579,8 +639,8 @@
         <div class="terminal">
           <div class="term-bar">
             <div class="term-dots"><i></i><i></i><i></i></div>
-            <div class="term-title">ssanj-code v3.3.1 — Always-On 6-Plane Zero-Trust Engine</div>
-            <div class="term-title" style="color:var(--olive-bright);">47/47 TESTS + D1 E2E PASS</div>
+            <div class="term-title">ssanj-code v3.4.0 — Always-On 6-Plane Zero-Trust Engine</div>
+            <div class="term-title" style="color:var(--olive-bright);">48/48 TESTS + D1 E2E PASS</div>
           </div>
           <div class="term-tabs">
             <button class="term-tab active" data-demo="swarm">/swarm</button>
@@ -671,6 +731,35 @@
       </div>
     </section>
 
+    <!-- DESKTOP COMPANION (15 ZERO-CONFLICT SAFE ANIMATED PETS) -->
+    <section class="band" id="companions">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">Zero-Conflict Mascot Roster · Screened Against AI/CLI Trademarks</div>
+          <h2>Choose Your Desktop Companion.</h2>
+          <p class="sec-desc">
+            Pick any of 15 trademark-clear originals — each with tailored pixel animations (jaw snaps, wing flaps, gill pulses, stinger twitches, and orb balance) synced live to CLI &amp; Windows Desktop.
+          </p>
+        </div>
+
+        <div class="companion-panel">
+          <div class="companion-top">
+            <div style="font-size:13.5px;font-weight:700;">15 Safe Original Pets <span id="activeCompanionPill" style="color:var(--olive-bright);font-family:var(--mono);font-size:12px;margin-left:8px;">Active: 01 Apex Crocodile</span></div>
+            <div class="pet-mode-tabs">
+              <button class="pet-mode-btn active" data-petmode="idle">Idle</button>
+              <button class="pet-mode-btn" data-petmode="working">Working</button>
+              <button class="pet-mode-btn" data-petmode="alert">Alert</button>
+            </div>
+          </div>
+          <div class="companion-list" id="companionList"></div>
+          <div class="companion-foot">
+            <div><span style="color:var(--olive);margin-right:8px;">$</span><span id="companionCmdText">/companion select apex-croc</span></div>
+            <button class="copy-btn" id="copyCompanionBtn">Copy Command</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- HEAVY-LOAD BENCHMARKS -->
     <section class="band" id="benchmarks">
       <div class="container">
@@ -707,7 +796,7 @@
       <div class="container">
         <div class="sec-head">
           <div class="sec-kicker">Transparent Engineering Comparison</div>
-          <h2>How SSANJ Code v3.3 Stacks Up.</h2>
+          <h2>How SSANJ Code v3.4 Stacks Up.</h2>
         </div>
 
         <div class="table-wrap">
@@ -715,7 +804,7 @@
             <thead>
               <tr>
                 <th>Capability</th>
-                <th class="ssanj-col">SSANJ Code v3.3</th>
+                <th class="ssanj-col">SSANJ Code v3.4</th>
                 <th>Claude Code</th>
                 <th>Antigravity</th>
                 <th>Cline</th>
@@ -789,9 +878,9 @@
   <footer>
     <div class="container">
       <div class="foot-row">
-        <div>© 2026 Sanjai Suri · <strong>SSANJ.AI &amp; SSANJ Code v3.3</strong>. All Rights Reserved. Independent original work.</div>
+        <div>© 2026 Sanjai Suri · <strong>SSANJ.AI &amp; SSANJ Code v3.4</strong>. All Rights Reserved. Independent original work.</div>
         <div class="foot-links">
-          <a href="https://github.com/ss-coder22/ssanj-code/releases/latest" target="_blank" rel="noreferrer">Download v3.3</a>
+          <a href="https://github.com/ss-coder22/ssanj-code/releases/latest" target="_blank" rel="noreferrer">Download v3.4</a>
           <a href="https://github.com/ss-coder22/ssanj-code/blob/main/BENCHMARKS.md" target="_blank" rel="noreferrer">Benchmarks</a>
           <a href="https://github.com/ss-coder22/ssanj-code/blob/main/LEGAL_NOTICE.md" target="_blank" rel="noreferrer">Legal &amp; Copyright</a>
           <a href="https://github.com/ss-coder22/ssanj-code/blob/main/SECURITY.md" target="_blank" rel="noreferrer">Security</a>
@@ -1110,8 +1199,9 @@
     // 3. INSTALL SWITCHER & INTERACTIVE TERMINAL DEMOS
     // =========================================================================
     const INSTALL_COMMANDS = {
-      cli: "npm i -g https://github.com/ss-coder22/ssanj-code/releases/download/v3.3.1/ssanj-code-3.3.1.tgz",
+      cli: "npm i -g https://github.com/ss-coder22/ssanj-code/releases/download/v3.4.0/ssanj-code-3.4.0.tgz",
       dots: "ssanj --dots-daemon   # always-on background runner + PC-off D1 cloud sync",
+      companion: "ssanj --companion   # choose from 15 animated zero-conflict pets",
       vscode: "code --install-extension ssanj-code-acp-3.1.1.vsix",
       eval: "ssanj --eval   # runs isolated shadow worktree pass@1 eval suite",
       bench: "ssanj --benchmark   # runs 10-worktree + 100-req egress storm stress suite"
@@ -1337,6 +1427,152 @@
           setTimeout(() => ic.classList.remove("switching"), 110);
         }, true);
       });
+    })();
+
+    // =========================================================================
+    // 5. DESKTOP COMPANION — 15 SAFE ANIMATED SPRITE RENDERER
+    // =========================================================================
+    (function initDesktopCompanions() {
+      const PAL = {
+        O: "#A3C952", B: "#C6EB73", D: "#4D681D", K: "#0D0F0E", G: "#1F2937",
+        S: "#475569", W: "#F8FAFC", R: "#F43F5E", P: "#FDA4AF", C: "#38BDF8",
+        E: "#0284C7", Y: "#FACC15", A: "#F59E0B", V: "#A78BFA", N: "#92684A",
+        T: "#C49A6C", Q: "#E5E7EB"
+      };
+      const PETS = [
+        { id: "apex-croc", num: 1, name: "Apex Crocodile", animLabel: "Jaw Snap & Blink", tagline: "Your OG armored 5-plane guard with interlocking jaws.", spd: 1.0, ay: 1.5, ax: 0,
+          idle: ["....DD..DD........","...OOOOOOOOO......","..OBBBBBBOOYKOO...",".OOOOOOOOWWWWWWO..",".ODDDDDDORRRRRRO..",".OOOOOOOOWWWWWWO..","..ODDDDDDDDDDDDO..","...DD.DD...DD.DD.."],
+          animA: ["....DD..DD........","...OOOOOOOOO......","..OBBBBBBOOYKOO...",".OOOOOOOOWWWWWWO..",".ODDDDDDORRRRRRO..",".OOOOOOOOWWWWWWO..","..ODDDDDDDDDDDDO..","..DD..DD..DD..DD.."],
+          action: ["....DD..DD........","...OOOOOOOOO..OO..","..OBBBBBBOOYKOO...",".OOOOOOOOWWWWWWO..",".ODDDDDDRRRRRRRO..",".ODDDDDDRRRRRRRO..",".OOOOOOOOWWWWWWO..","..DD..DD...DD.DD.."] },
+        { id: "hammerhead", num: 2, name: "Hammerhead Shark", animLabel: "Fin Weave & Glide", tagline: "360 telemetry sweeper scanning diffs at full speed.", spd: 1.2, ay: 1.2, ax: 2.0,
+          idle: ["......SS..........",".CC..SSSS..CC.....","YCKSSSSSSSKCY.....",".CCSSSSSSSSCC.....","...SSWWWWWSS......","..SSRRRRRRRSS.....",".SS..SSSS..SS.....",".....S..S........."],
+          animA: [".......SS.........",".CC...SSSS..CC....","YCKSSSSSSSKCY.....",".CC.SSSSSSSS.CC...","....SSWWWWWSS.....","...SSRRRRRRRSS....","....SS.SSSS.SS....","......S...S......."],
+          action: ["......CC..........",".CC..CCCC..CC.....","YCKCCCCCCCCKY.....",".CCSSSSSSSSCC.....","..SSWWWWWWWSS.....","..SSRRRRRRRSS.....",".SS..SSSS..SS.....","....S....S........"] },
+        { id: "mosasaurus", num: 3, name: "Mosasaurus", animLabel: "Submerged Surge & Bite", tagline: "Deep-stack prehistoric hunter built for massive monorepos.", spd: 1.05, ay: 1.6, ax: 1.5,
+          idle: ["....EEEEEE........","..EECCCCCCEE......",".EECYKEEEEEEWWO...",".EEEEEECCCCCCWWO..","..EEEEERRRRRRRO...","...EEEWWWWWWWWO...","..CC..EEEE..CC....","......E..E........"],
+          animA: [".....EEEEEE.......","...EECCCCCCEE.....","..EECYKEEEEEEWWO..",".EEEEEEECCCCCCWO..","...EEEEERRRRRRO...","....EEEWWWWWWWO...",".CC...EEEE..CC....",".......E..E......."],
+          action: ["....CCCCCC........","..EECCCCCCEE......",".EECYKEEEEEEWWWO..",".EEEEEERRRRRRRRO..","..EEEEERRRRRRRRO..","...EEEWWWWWWWWWO..",".CC...EEEE...CC...",".....E....E......."] },
+        { id: "pteranodon", num: 4, name: "Pteranodon", animLabel: "Crested Wing Flap", tagline: "High-altitude sky scout watching PRs and CI pipelines.", spd: 1.35, ay: 2.6, ax: 1.5,
+          idle: ["......AA..........",".BB..OOYYAAA......","BOOOOOOYKOOOOOO...","..BOOOOOOOOOOB....","...DDDDDDDDDD.....",".....OO..OO.......",".....Y....Y.......",".................."],
+          animA: [".BB...AA.....BB...","BOOO.OOYYAAA.OOOB.",".BOOOOOOYKOOOOOB..","...OOOOOOOOOOO....",".....DDDDDDD......","......O...O.......","......Y...Y.......",".................."],
+          action: ["BB....AA.......BB.","BOOOO.OOYYAA.OOOOB","..BOOOOOOYKOOOOB..","....OOOOOOOOOO....",".....DDDDDDDD.....","....OO....OO......","....Y......Y......",".................."] },
+        { id: "spinosaurus", num: 5, name: "Spinosaurus", animLabel: "Sail Ripple & Prowl", tagline: "Serrated-sail powerhouse for multi-file refactors.", spd: 0.9, ay: 1.0, ax: 1.0,
+          idle: ["...AA.AA.AA.......","..DOOOOOOOOD......",".DOOOOOOOOBOYKOO..",".OOOOOOOOOOWWWWWO.","..DDDDDDDDORRRRRO.","..OOO.OOO..WWWWWO.","..DD...DD.........","..WW...WW........."],
+          animA: ["....AA.AA.AA......","..DOOOOOOOOD......",".DOOOOOOOOBOYKOO..",".OOOOOOOOOOWWWWWO.","..DDDDDDDDORRRRRO.","...OO..OO..WWWWWO.","..DD....DD........","..WW....WW........"],
+          action: ["...RR.RR.RR.......","..DOOOOOOOOD......",".DOOOOOOOOBOYKOO..",".OOOOOOOOOOWWWWWO.","..DDDDDDDDRRRRRRO.","..OOO.OOO.RRRRRRO.","..DD...DD..WWWWWO.","..WW...WW........."] },
+        { id: "emperor-scorpion", num: 6, name: "Emperor Scorpion", animLabel: "Pincer Clip & Stinger Twitch", tagline: "Zero-trust pincer guard defending secrets and hooks.", spd: 1.25, ay: 0.9, ax: 1.5,
+          idle: ["..........BBB.....",".........BO..O....","..GG.....G...O....",".G..G.GGGGGGGO....",".G..GGGGKYGGGG....","..GGGGGGGGGGGG....","...G.G.G..G.G.....","..G..G.G..G..G...."],
+          animA: [".........BBB......","........BO..O.....",".GG.....G...O.....","G..G..GGGGGGGO....","G..G.GGGKYGGGG....",".GGGGGGGGGGGGG....","..G.G.G...G.G.....",".G..G.G...G..G...."],
+          action: [".........RRRR.....","........BO..O.....","GG......G...O.....","G.G...GGGGGGGO....","GG..GGGGKYGGGG....","..GGGGGGGGGGGG....","..G.G.G...G.G.....",".G..G.G...G..G...."] },
+        { id: "obsidian-wyvern", num: 7, name: "Obsidian Wyvern", animLabel: "Horned Hover & Glow", tagline: "Horned swarm guardian with glowing olive fire.", spd: 1.25, ay: 2.4, ax: 1.0,
+          idle: ["...AA......AA.....","..GGGGGGGGGGGG....",".GGGGOKGGKOGGGG...","GGGGGGGGGGGGGGGG..","G..GGGOOOOGGG..G..","...GGGWWWWGGG.....","....GG....GG......","...AA......AA....."],
+          animA: [".G.AA......AA.G...","GG.GGGGGGGGGG.GG..","GGGG.OKGGKO.GGGG..",".GGGGGGGGGGGGGG...","...GGGOOOOGGG.....","...GGGWWWWGGG.....","....GG....GG......","...AA......AA....."],
+          action: ["...YY......YY.....","..GGGGGGGGGGGG....","GGGGGOKGGKOGGGGG..","GGG.GGGGGGGG.GGG..","....GGBBBBG..BBB..","...GGGWWWWG.BOOB..","....GG....GG......","...YY......YY....."] },
+        { id: "armored-pangolin", num: 8, name: "Armored Pangolin", animLabel: "Armor Tuck & Roll", tagline: "Curls cleanly into an unbreakable shadow worktree.", spd: 0.95, ay: 1.1, ax: 1.4,
+          idle: [".....DDDDDD.......","...DDOOBBOODD.....","..QQOODDOODDOO....",".QQKOOOOOOOOOOD...",".QQQQDDDDDDDDDD...","..QQ..DD...DD.....","......QQ...QQ.....",".................."],
+          animA: ["......DDDDDD......","....DDOOBBOODD....","..QQOODDOODDOO....",".QQKOOOOOOOOOODD..",".QQQQDDDDDDDDDD...","...QQ..DD...DD....",".......QQ...QQ....",".................."],
+          action: [".....BBBBBB.......","...BBOODDOOBB.....","..DOODDOODDOOD....",".DOOBBDOOBBDOOD...","..DDDDDDDDDDDD....","....DDDDDDDD......","..................",".................."] },
+        { id: "luna-moth", num: 9, name: "Luna Moth", animLabel: "Feathered Wing Flutter", tagline: "Calm matte-olive nocturnal wingman for deep work.", spd: 1.5, ay: 2.5, ax: 1.4,
+          idle: [".....AA..AA.......",".BBBB.GGGG.BBBB...","BOOOOOOKKOOOOOOB..",".BOOOOGGGGOOOOB...","..DDDOOOOOODDD....","...DD.GGGG.DD.....","...B........B.....",".................."],
+          animA: [".....AA..AA.......","..BBB.GGGG.BBB....","..BOOOOKKOOOOB....","..BOOOOGGGOOOB....","...DDDOOOODDD.....","....D.GGGG.D......","....B......B......",".................."],
+          action: [".....YY..YY.......","BBBB..GGGG..BBBB..","BOOOOOOKKOOOOOOB..","BOOOOYGGGGYOOOOB..","..DDDOOOOOODDD....","..DD..GGGG..DD....","..B..........B....",".................."] },
+        { id: "manta-ray", num: 10, name: "Manta Ray", animLabel: "Wingtip Wave Glide", tagline: "Zero-friction stealth glider across multi-repo diffs.", spd: 1.1, ay: 1.6, ax: 2.2,
+          idle: ["......CCCC........","...CCCEEEECCC.....",".CCEEOOKKOOCEECC..","CEEEEOOOOOOEEEEEC.","...CCEEEEEECC.....",".....CEEEEC.......",".......CC.........",".......C.........."],
+          animA: [".C....CCCC.....C..","CC..CCEEEECC...CC.",".CCEEOOKKOOCEECC..","..EEEEOOOOOEEEE...","....CCEEEECC......",".....CEEEEC.......",".......CC.........","........C........."],
+          action: ["......BBBB........","...CCCEEEECCC.....",".CCEEOKKKKOCEECC..","CEEEEOOBBOOEEEEEC.","...CCEEEEEECC.....",".....CEEEEC.......","......C..C........",".......CC........."] },
+        { id: "axolotl", num: 11, name: "Axolotl", animLabel: "Coral Gill Pulse & Float", tagline: "Self-healing CI companion with bright coral gills.", spd: 1.2, ay: 1.8, ax: 0.8,
+          idle: [".R..QQQQQQ..R.....","RR.QQKQQKQQ.RR....",".R.QQPWWPQQ.R.....","...QQOOOOQQ.......","..QQOOOOOOQQ......","...QQ....QQ.......","...QQ....QQ.......",".................."],
+          animA: ["R...QQQQQQ...R....",".RRQQKQQKQQRR.....","R..QQPWWPQQ..R....","...QQOOOOQQ.......","..QQOOOOOOQQ......","....QQ..QQ........","...QQ....QQ.......",".................."],
+          action: [".P..QQQQQQ..P.....","PP.QQKPPKQQ.PP....",".P.QQPRRPQQ.P.....","..QQOOOOOOQQ......","..QQOOBBOOQQ......","...QQ....QQ.......","....QQ..QQ........",".................."] },
+        { id: "neon-jellyfish", num: 12, name: "Neon Jellyfish", animLabel: "Bell Pulse & Drift", tagline: "Bioluminescent observer streaming Always-On Dot pulses.", spd: 0.95, ay: 2.5, ax: 1.1,
+          idle: ["....CCCCCCCC......","..CCBBBBBBBBCC....",".CCBOOKKKKOOBCC...",".CCBOOOOOOOOBCC...","..EEEEEEEEEEEE....","...C..E..C..E.....","..C...E...C..E....","...B.......B......"],
+          animA: [".....CCCCCC.......","...CCBBBBBBCC.....","..CCBOOKKKOOBCC...","..CCBOOOOOOOBCC...","...EEEEEEEEEE.....","..C...E..C...E....","...C..E...C..E....","....B......B......"],
+          action: ["....BBBBBBBB......","..CCVVVVVVVVCC....",".CCBOOKKKKOOBCC...",".CCVVOOOOOOVVCC...","..CCCCCCCCCCCC....","..B..C..B..C......","...B..C..B..C.....","..B..........B...."] },
+        { id: "fruit-bat", num: 13, name: "Fruit Bat", animLabel: "Ear Twitch & Hover", tagline: "Dark-mode native scout hovering silently over diffs.", spd: 1.4, ay: 2.3, ax: 1.2,
+          idle: ["....G......G......",".G..GGGGGGGG..G...","GG.GGGOKKOGGG.GG..","GGGGGGGGGGGGGGGG..",".GG.GGGWWGGG.GG...","....GGGGGGGG......",".....G....G.......",".................."],
+          animA: ["....G......G......","GG..GGGGGGGG..GG..",".GGGGGOKKOGGGGG...","..GGGGGGGGGGGG....","....GGGWWGGG......","....GGGGGGGG......",".....G....G.......",".................."],
+          action: ["....Y......Y......","GGG.GGGGGGGG.GGG..","GGGGGGOKKOGGGGGG..",".GG.GGGGGGGG.GG...","....GGGRRGGG......","....GGGGGGGG......",".....Y....Y.......",".................."] },
+        { id: "obsidian-wolf", num: 14, name: "Obsidian Wolf Pup", animLabel: "Tail Wag & Happy Hop", tagline: "Loyal pack tracker with bright matte-olive eyes.", spd: 1.3, ay: 1.8, ax: 0.6,
+          idle: ["..GG......GG......","..GGGGGGGGGG......","..GGOKGGKOGG......","..GGGQQQQGGG..G...","...GGQQQQGG..G....","...GGGGGGGGGG.....","...GG......GG.....","...QQ......QQ....."],
+          animA: ["..GG......GG......","..GGGGGGGGGG......","..GGOKGGKOGG...G..","..GGGQQQQGGG..G...","...GGQQQQGGGG.....","...GGGGGGGGGG.....","..GG........GG....","..QQ........QQ...."],
+          action: ["..BB......BB......","..GGGGGGGGGG......","..GGBKGGKBGG...B..","..GGGQQQQGGG..G...","...GGQRRQGGGG.....","...GGGGGGGGGG.....","..GG........GG....","..QQ........QQ...."] },
+        { id: "capybara", num: 15, name: "Capybara", animLabel: "Orb Balance & Slow Blink", tagline: "Unbothered zen companion balancing a calm olive orb.", spd: 0.75, ay: 0.9, ax: 0.3,
+          idle: ["......BOO.........","....NNNNNNNN......","..NNTTNNNNTTNN....",".NNKNNNNNNNNKNN...",".NNNNNNKKNNNNNN...","..NNNNNNNNNNNN....","...NN......NN.....","...TT......TT....."],
+          animA: ["......OBO.........","....NNNNNNNN......","..NNTTNNNNTTNN....",".NNKNNNNNNNNKNN...",".NNNNNNKKNNNNNN...","..NNNNNNNNNNNN....","....NN....NN......","....TT....TT......"],
+          action: ["......BBB.........","....NNNNNNNN......","..NNTTNNNNTTNN....",".NNBNNNNNNNNBNN...",".NNNNNNPPNNNNNN...","..NNNNNNNNNNNN....","...NN......NN.....","...TT......TT....."] }
+      ];
+
+      const listEl = document.getElementById("companionList");
+      const cmdEl = document.getElementById("companionCmdText");
+      const pillEl = document.getElementById("activeCompanionPill");
+      const copyPetBtn = document.getElementById("copyCompanionBtn");
+      if (!listEl) return;
+
+      let selectedId = "apex-croc";
+      let petMode = "idle";
+      const canvases = [];
+
+      PETS.forEach((p) => {
+        const row = document.createElement("div");
+        row.className = "pet-row" + (p.id === selectedId ? " active" : "");
+        row.dataset.id = p.id;
+        row.innerHTML =
+          `<canvas class="pet-canvas" width="68" height="42"></canvas>` +
+          `<div class="pet-meta"><h4>${String(p.num).padStart(2, "0")}. ${p.name} <span class="pet-anim-pill">${p.animLabel}</span></h4><p>${p.tagline}</p></div>` +
+          `<div class="pet-radio" aria-hidden="true"></div>`;
+        row.addEventListener("click", () => {
+          selectedId = p.id;
+          document.querySelectorAll(".pet-row").forEach((r) => r.classList.toggle("active", r.dataset.id === selectedId));
+          cmdEl.textContent = "/companion select " + p.id;
+          pillEl.textContent = "Active: " + String(p.num).padStart(2, "0") + " " + p.name;
+        });
+        listEl.appendChild(row);
+        canvases.push({ pet: p, cv: row.querySelector("canvas") });
+      });
+
+      document.querySelectorAll(".pet-mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          petMode = btn.dataset.petmode || "idle";
+          document.querySelectorAll(".pet-mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      copyPetBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(cmdEl.textContent);
+          copyPetBtn.textContent = "Copied ✓";
+          setTimeout(() => (copyPetBtn.textContent = "Copy Command"), 1500);
+        } catch {}
+      });
+
+      function animPets(now) {
+        const t = now * 0.004;
+        for (const item of canvases) {
+          const { pet, cv } = item;
+          const ctx = cv.getContext("2d");
+          ctx.clearRect(0, 0, cv.width, cv.height);
+          const mul = petMode === "alert" ? 1.8 : petMode === "working" ? 1.35 : 1.0;
+          const step = Math.floor(t * pet.spd * mul * 2.4) % 4;
+          const rows = petMode === "alert" ? (step % 2 === 0 ? pet.action : pet.animA)
+            : petMode === "working" ? (step % 2 === 0 ? pet.animA : pet.idle)
+            : (step === 2 ? pet.animA : pet.idle);
+          const ox = 7 + Math.sin(t * pet.spd * mul) * pet.ax;
+          const oy = 9 + Math.sin(t * pet.spd * mul * 1.3) * pet.ay;
+          const px = 3;
+          for (let r = 0; r < rows.length; r++) {
+            const line = rows[r];
+            for (let c = 0; c < line.length; c++) {
+              const col = PAL[line[c]];
+              if (col) {
+                ctx.fillStyle = col;
+                ctx.fillRect(Math.round(ox + c * px), Math.round(oy + r * px), px, px);
+              }
+            }
+          }
+        }
+        requestAnimationFrame(animPets);
+      }
+      requestAnimationFrame(animPets);
     })();
   </script>
 </body>

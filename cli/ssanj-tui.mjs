@@ -36,6 +36,7 @@ import { buildProofPrBody, createProofPr, fetchFailingCiRun } from "./prCiEngine
 import { buildDesignToCodeMessage, loadImageAsDataUrl } from "./designToCode.mjs";
 import { runEvalSuite } from "./evalHarness.mjs";
 import { DotEngine } from "./dotEngine.mjs";
+import { CompanionEngine, renderCompanionAnsi } from "./companionEngine.mjs";
 import {
   StreamToolCallAccumulator,
   buildCoreToolSchemas,
@@ -104,6 +105,7 @@ function parseCliArgs(argv) {
     else if (a === "-v" || a === "--version") opts.version = true;
     else if (a === "--doctor") opts.doctor = true;
     else if (a === "--dots") opts.dotsInbox = true;
+    else if (a === "--companion") opts.companionMenu = true;
     else if (a === "--demo-run") opts.demoRun = true;
     else if ((a === "-p" || a === "--print") && argv[i + 1]) opts.printPrompt = String(argv[++i]);
     else if (a === "--port" && argv[i + 1]) opts.port = Number(argv[++i]) || 4199;
@@ -303,6 +305,7 @@ class SsanjTuiApp {
         return typeof res === "string" ? res : String(res?.text || "");
       },
     });
+    this.companionEngine = new CompanionEngine();
     this.swarmOrchestrator = new SwarmOrchestrator({
       workspaceRoot: this.workspaceRoot,
       txEngine: this.txEngine,
@@ -419,6 +422,7 @@ class SsanjTuiApp {
       `${C.olive}/design <img.png> [url] [notes]${C.reset}    Design-to-Code visual mockup input + live /browser DOM verification`,
       `${C.olive}/eval${C.reset}                              Run SWE-bench-lite / private repo eval suite (pass@1, latency, cost)`,
       `${C.olive}/dot [create|list|run|inbox|approve|cloud]${C.reset} Always-On Local + PC-Off Cloud Dots`,
+      `${C.olive}/companion [select <id|#>|preview|gui]${C.reset}  Choose Desktop Companion (15 Zero-Conflict Pets)`,
       `${C.olive}/browser <url>${C.reset} | ${C.olive}/debug-ui <url>${C.reset}   Isolated Chromium + live CDP DevTools + @eN refs`,
       `${C.olive}/profile-ui <url>${C.reset} | ${C.olive}/record-test <n>${C.reset} Core Web Vitals (.har + PNG) & Playwright .spec.ts export`,
       `${C.olive}/memory [search|list|expire <id>]${C.reset}  Living Time-Aware Institutional Memory`,
@@ -1703,6 +1707,93 @@ class SsanjTuiApp {
       child.on("exit", (code) => process.exit(code ?? 0));
       return;
     }
+    if (trimmed === "/companion" || trimmed.startsWith("/companion ") || trimmed === "/pet" || trimmed.startsWith("/pet ")) {
+      const rest = trimmed.replace(/^\/(?:companion|pet)\s*/i, "").trim();
+      const parts = rest ? rest.split(/\s+/) : [];
+      const sub = (parts[0] || "list").toLowerCase();
+
+      if (sub === "gui" || sub === "picker" || sub === "open") {
+        const exeWin = "C:\\Users\\sanja\\Desktop\\SSANJ-Croc-Buddy\\SSANJ Croc Buddy.exe";
+        if (process.platform === "win32" && fs.existsSync(exeWin)) {
+          spawn(exeWin, ["--picker"], { detached: true, stdio: "ignore" }).unref();
+          console.log(`${C.olive}✓ Opened Windows Desktop Companion Picker.${C.reset}`);
+        } else if (process.platform === "linux" && fs.existsSync("/mnt/c/Users/sanja/Desktop/SSANJ-Croc-Buddy/SSANJ Croc Buddy.exe")) {
+          spawn("powershell.exe", ["-NoProfile", "-Command", "Start-Process 'C:\\Users\\sanja\\Desktop\\SSANJ-Croc-Buddy\\SSANJ Croc Buddy.exe' -ArgumentList '--picker'"], { detached: true, stdio: "ignore" }).unref();
+          console.log(`${C.olive}✓ Opened Windows Desktop Companion Picker.${C.reset}`);
+        } else {
+          console.log(`${C.amber}Desktop Companion binary not found on this host — pick right here with:${C.reset} ${C.olive}/companion select <1-15>${C.reset}`);
+        }
+        return;
+      }
+
+      if (sub === "preview" && parts[1]) {
+        const list = this.companionEngine.listCompanions();
+        const raw = parts.slice(1).join(" ").toLowerCase();
+        const found = list.find((c) => c.id === raw || String(c.num) === raw || c.name.toLowerCase().includes(raw));
+        if (!found) { console.log(`${C.coral}Companion '${parts[1]}' not found.${C.reset}`); return; }
+        const idleLines = renderCompanionAnsi(found.id, "idle");
+        const actLines = renderCompanionAnsi(found.id, "action");
+        renderBox(
+          `Desktop Companion Preview · #${found.num} ${found.name} [${found.animLabel}]`,
+          [
+            `${C.muted}${found.tagline}${C.reset}`,
+            "",
+            `${C.olive}Idle Pose:${C.reset}               ${C.amber}Tailored Motion (${found.animStyle}):${C.reset}`,
+            ...idleLines.map((l, i) => `  ${l}       ${actLines[i] || ""}`),
+          ],
+          C.olive,
+        );
+        return;
+      }
+
+      if ((sub === "select" || sub === "set") && parts[1]) {
+        const targetArg = parts.slice(1).join(" ");
+        const { companion } = this.companionEngine.select(targetArg);
+        renderBox(
+          `✓ Active Desktop Companion → #${companion.num} ${companion.name}`,
+          [
+            ...renderCompanionAnsi(companion.id, "action").map((l) => `  ${l}`),
+            "",
+            `${C.olive}Animation:${C.reset} ${companion.animLabel} (${companion.animStyle}) · ${C.muted}${companion.tagline}${C.reset}`,
+            `${C.muted}Synced to ~/.ssanj/companion.json + Desktop Buddy live.${C.reset}`,
+          ],
+          C.olive,
+        );
+        return;
+      }
+
+      if (parts.length === 1 && sub !== "list") {
+        const { companion } = this.companionEngine.select(rest);
+        renderBox(
+          `✓ Active Desktop Companion → #${companion.num} ${companion.name}`,
+          [
+            ...renderCompanionAnsi(companion.id, "action").map((l) => `  ${l}`),
+            "",
+            `${C.olive}Animation:${C.reset} ${companion.animLabel} (${companion.animStyle}) · ${C.muted}${companion.tagline}${C.reset}`,
+          ],
+          C.olive,
+        );
+        return;
+      }
+
+      const active = this.companionEngine.getSelected();
+      const all = this.companionEngine.listCompanions();
+      renderBox(
+        `Desktop Companion · 15 Zero-Conflict Pets (Active: #${active.num} ${active.name})`,
+        [
+          ...renderCompanionAnsi(active.id, "idle").map((l) => `  ${l}`),
+          "",
+          ...all.map((c) => {
+            const mark = c.id === active.id ? `${C.olive}●` : `${C.muted}○`;
+            return `${mark}${C.reset} ${C.bold}${String(c.num).padStart(2, "0")}${C.reset} ${C.fg}${c.name.padEnd(18)}${C.reset} ${C.olive}[${c.animLabel}]${C.reset} ${C.muted}${c.tagline}${C.reset}`;
+          }),
+          "",
+          `${C.olive}Switch:${C.reset} /companion select <1-15|id>  ·  ${C.olive}Preview:${C.reset} /companion preview <id>  ·  ${C.olive}GUI Picker:${C.reset} /companion gui`,
+        ],
+        C.olive,
+      );
+      return;
+    }
     if (trimmed === "/web") {
       console.log(`${C.olive}Web Sync Deep Link:${C.reset} ${C.fg}${this.opts.apiUrl}/ai?c=${encodeURIComponent(this.sessionId)}${C.reset}`);
       return;
@@ -1744,6 +1835,9 @@ class SsanjTuiApp {
     this.renderBanner();
     if (this.opts.dotsInbox) {
       await this.handleCommand("/dot inbox");
+    }
+    if (this.opts.companionMenu) {
+      await this.handleCommand("/companion");
     }
     this.rl = readline.createInterface({
       input: process.stdin,

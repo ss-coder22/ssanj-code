@@ -21,14 +21,15 @@ const args = process.argv.slice(2);
 
 if (args.includes("--help") || args.includes("-h")) {
   console.log(`
-SSANJ Code v3.2.0 — Verifiable, Egress-Safe 5-Plane AI Coding Agent
+SSANJ Code v3.4.0 — Verifiable, Egress-Safe 6-Plane AI Coding Agent
 
 Usage:
-  ssanj                     Launch SSANJ Studio v3.2 (full-screen Croc UI locally; lean 5-Plane REPL in npm package)
-  ssanj --code              Launch lightweight inline 5-Plane REPL directly
+  ssanj                     Launch SSANJ Studio (full-screen Croc UI locally; lean 6-Plane REPL in npm package)
+  ssanj --code              Launch lightweight inline 6-Plane REPL directly
   ssanj -p "<prompt>"       Headless one-shot print / CI mode
   ssanj --demo-run          Run live 5-Plane Shadow Worktree + AST/LSP + Proof Bundle demo
   ssanj --dots-daemon       Start Always-On Proactive Background Agents ("SSANJ Dots") runner
+  ssanj --companion         Open the 15 Zero-Conflict Desktop Companion selector
   ssanj --benchmark         Run heavy-load systems stress benchmark
   ssanj --eval              Run automated SWE-bench-lite / private repo eval harness
   ssanj --daemon [flags]    Start hardened localhost ACP/CDP Daemon (ws://127.0.0.1:4199)
@@ -47,6 +48,7 @@ const wantsInlineCode =
   args.includes("--demo-run") ||
   args.includes("--doctor") ||
   args.includes("--dots") ||
+  args.includes("--companion") ||
   args.includes("--inline") ||
   args.includes("--role") ||
   args.includes("--gear") ||
