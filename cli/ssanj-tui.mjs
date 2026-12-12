@@ -418,7 +418,7 @@ class SsanjTuiApp {
       `${C.olive}/pr [title]${C.reset} | ${C.olive}/fix-ci [runId]${C.reset}      Create GitHub PR with Proof Bundle or self-heal failing CI in shadow tx`,
       `${C.olive}/design <img.png> [url] [notes]${C.reset}    Design-to-Code visual mockup input + live /browser DOM verification`,
       `${C.olive}/eval${C.reset}                              Run SWE-bench-lite / private repo eval suite (pass@1, latency, cost)`,
-      `${C.olive}/dot [create|list|run|inbox|approve]${C.reset} Manage Always-On Proactive Background Agents ("SSANJ Dots")`,
+      `${C.olive}/dot [create|list|run|inbox|approve|cloud]${C.reset} Always-On Local + PC-Off Cloud Dots`,
       `${C.olive}/browser <url>${C.reset} | ${C.olive}/debug-ui <url>${C.reset}   Isolated Chromium + live CDP DevTools + @eN refs`,
       `${C.olive}/profile-ui <url>${C.reset} | ${C.olive}/record-test <n>${C.reset} Core Web Vitals (.har + PNG) & Playwright .spec.ts export`,
       `${C.olive}/memory [search|list|expire <id>]${C.reset}  Living Time-Aware Institutional Memory`,
@@ -1475,16 +1475,52 @@ class SsanjTuiApp {
         const name = tokens[1] && !tokens[1].startsWith("--") ? tokens[1] : `patrol-${Date.now().toString(36).slice(-3)}`;
         const presetMatch = rest.match(/--preset\s+([a-z0-9_-]+)/i);
         const intMatch = rest.match(/--interval\s+([a-z0-9.]+)/i);
+        const targetMatch = rest.match(/--target\s+(\S+)/i);
         const preset = presetMatch ? presetMatch[1] : "security-patrol";
         const interval = intMatch ? intMatch[1] : "15m";
+        const targetUrl = targetMatch ? targetMatch[1] : null;
         const cleanedGoal = rest
           .replace(/^create\s*/i, "")
           .replace(/--preset\s+\S+/gi, "")
           .replace(/--interval\s+\S+/gi, "")
+          .replace(/--target\s+\S+/gi, "")
           .replace(name, "")
           .trim();
-        const dot = this.dotEngine.createDot({ name, preset, interval, goal: cleanedGoal });
-        console.log(`${C.olive}✓ Created Always-On Dot:${C.reset} ${C.bold}${dot.dotId}${C.reset} (${dot.preset} · every ${Math.round(dot.intervalMs / 1000)}s · boundaries: approval required for edits)`);
+        const dot = this.dotEngine.createDot({ name, preset, interval, goal: cleanedGoal, targetUrl });
+        console.log(`${C.olive}✓ Created Always-On Dot:${C.reset} ${C.bold}${dot.dotId}${C.reset} (${dot.preset} · every ${Math.round(dot.intervalMs / 1000)}s${dot.targetUrl ? ` · target=${dot.targetUrl}` : ""})`);
+        return;
+      }
+
+      if (sub === "target" && tokens[1] && tokens[2]) {
+        const updated = this.dotEngine.setDotTarget(tokens[1], tokens[2]);
+        console.log(`${C.olive}✓ Set Cloud/Probe target on ${updated.dotId}:${C.reset} ${updated.targetUrl}`);
+        return;
+      }
+
+      if (sub === "cloud") {
+        const action = (tokens[1] || "status").toLowerCase();
+        if (action === "login" && tokens[2]) {
+          const apiUrl = tokens[3] || "https://orbzz.tech";
+          const saved = this.dotEngine.saveCloudConfig({ cliToken: tokens[2], apiUrl, enabled: true });
+          console.log(`${C.olive}✓ Linked Cloud Dots account:${C.reset} ${saved.apiUrl} (token stored 0600 locally). Run ${C.olive}/dot cloud sync${C.reset} to sync to orbzz-db D1.`);
+          return;
+        }
+        if (action === "logout") {
+          this.dotEngine.clearCloudConfig();
+          console.log(`${C.amber}✓ Cleared Cloud Dots sync credentials.${C.reset}`);
+          return;
+        }
+        if (action === "sync") {
+          const synced = await this.dotEngine.syncWithCloud({ repoFingerprint: this.repoProfile?.repoFingerprint || null });
+          if (synced.skipped) {
+            console.log(`${C.amber}Cloud Sync not linked.${C.reset} Pair with: ${C.olive}/dot cloud login <ssanj_cli_token> [https://orbzz.tech]${C.reset}`);
+          } else {
+            console.log(`${C.olive}✓ Synced with SSANJ Cloud Dots:${C.reset} ${synced.cloudDots} cloud dot(s) · ${synced.newCloudAlerts} new alert(s) · ${synced.remoteDecisionsApplied} remote approval(s) applied.`);
+          }
+          return;
+        }
+        const cfg = this.dotEngine.loadCloudConfig();
+        console.log(`${C.olive}Cloud Dots Status:${C.reset} ${cfg.enabled ? C.olive + "CONNECTED" : C.amber + "LOCAL ONLY"}${C.reset} · endpoint=${cfg.apiUrl} · lastSync=${cfg.lastSyncedAt || "never"}`);
         return;
       }
 

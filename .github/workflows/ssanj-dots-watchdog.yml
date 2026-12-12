@@ -1,0 +1,23 @@
+name: SSANJ Dots Always-On Cloud Watchdog
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ssanj-dots-tick:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run One-Shot SSANJ Dots Watchdog
+        env:
+          SSANJ_CLOUD_TOKEN: ${{ secrets.SSANJ_CLOUD_TOKEN }}
+        run: |
+          node cli/dotDaemon.mjs --once

@@ -43,6 +43,18 @@ export const DOT_PRESETS = {
     defaultIntervalMs: 30 * 60 * 1000,
     boundaries: { autoReadOnly: true, requireApprovalForEdits: true, maxCostPerRunUsd: 0.05 },
   },
+  "cloud-url-watch": {
+    preset: "cloud-url-watch",
+    description: "PC-off Cloudflare Cron monitor polling an HTTPS endpoint/API health check and alerting Desktop Croc Buddy",
+    defaultIntervalMs: 5 * 60 * 1000,
+    boundaries: { autoReadOnly: true, requireApprovalForEdits: true, maxCostPerRunUsd: 0 },
+  },
+  "github-pr-watch": {
+    preset: "github-pr-watch",
+    description: "PC-off Cloudflare Cron monitor watching a GitHub owner/repo for new issues, PRs, and CI posture",
+    defaultIntervalMs: 10 * 60 * 1000,
+    boundaries: { autoReadOnly: true, requireApprovalForEdits: true, maxCostPerRunUsd: 0.05 },
+  },
   custom: {
     preset: "custom",
     description: "Custom proactive agent running user goal asynchronously with persistent memory and approval boundaries",
@@ -96,9 +108,49 @@ export class DotEngine {
     this.workspaceRoot = path.resolve(workspaceRoot);
     this.ssanjHome = opts.ssanjHome || path.join(os.homedir(), ".ssanj");
     this.storePath = opts.storePath || path.join(this.ssanjHome, "dots.json");
+    this.cloudConfigPath = opts.cloudConfigPath || path.join(this.ssanjHome, "dots-cloud.json");
     this.buddyStatusPath = opts.buddyStatusPath || path.join(this.ssanjHome, "buddy-status.json");
     this.headlessModelFn = typeof opts.headlessModelFn === "function" ? opts.headlessModelFn : null;
     this.txEngine = opts.txEngine || null;
+  }
+
+  loadCloudConfig() {
+    const envToken = String(process.env.SSANJ_CLOUD_TOKEN || "").trim();
+    const envUrl = String(process.env.SSANJ_CLOUD_URL || "https://orbzz.tech").trim().replace(/\/+$/, "");
+    let fileCfg = null;
+    try {
+      if (fs.existsSync(this.cloudConfigPath)) {
+        fileCfg = JSON.parse(fs.readFileSync(this.cloudConfigPath, "utf8"));
+      }
+    } catch {}
+    const cliToken = envToken || String(fileCfg?.cliToken || "").trim();
+    const apiUrl = String(fileCfg?.apiUrl || envUrl || "https://orbzz.tech").trim().replace(/\/+$/, "");
+    return {
+      enabled: Boolean(cliToken && (fileCfg?.enabled ?? true)),
+      apiUrl,
+      cliToken,
+      lastSyncedAt: fileCfg?.lastSyncedAt || null,
+    };
+  }
+
+  saveCloudConfig({ apiUrl = "https://orbzz.tech", cliToken = "", enabled = true } = {}) {
+    fs.mkdirSync(path.dirname(this.cloudConfigPath), { recursive: true });
+    const next = {
+      enabled: Boolean(enabled && cliToken),
+      apiUrl: String(apiUrl || "https://orbzz.tech").trim().replace(/\/+$/, ""),
+      cliToken: String(cliToken || "").trim(),
+      lastSyncedAt: this.loadCloudConfig().lastSyncedAt || null,
+      updatedAt: new Date().toISOString(),
+    };
+    fs.writeFileSync(this.cloudConfigPath, JSON.stringify(next, null, 2) + "\n", { mode: 0o600 });
+    return { enabled: next.enabled, apiUrl: next.apiUrl, updatedAt: next.updatedAt };
+  }
+
+  clearCloudConfig() {
+    try {
+      if (fs.existsSync(this.cloudConfigPath)) fs.unlinkSync(this.cloudConfigPath);
+    } catch {}
+    return { cleared: true };
   }
 
   _getTxEngine() {
@@ -167,7 +219,7 @@ export class DotEngine {
     return Object.values(DOT_PRESETS);
   }
 
-  createDot({ name, preset = "custom", goal = "", interval = "15m", workspaceRoot = null, boundaries = null }) {
+  createDot({ name, preset = "custom", goal = "", interval = "15m", workspaceRoot = null, boundaries = null, targetUrl = null, cloudProviderId = null }) {
     const state = this._loadState();
     const presetCfg = DOT_PRESETS[preset] || DOT_PRESETS.custom;
     const cleanName = sanitizeId(name || presetCfg.preset) || `dot-${crypto.randomBytes(2).toString("hex")}`;
@@ -181,6 +233,8 @@ export class DotEngine {
       preset: presetCfg.preset,
       goal: String(goal || presetCfg.description).trim(),
       workspaceRoot: workspaceRoot ? path.resolve(workspaceRoot) : this.workspaceRoot,
+      targetUrl: targetUrl ? String(targetUrl).trim() : null,
+      cloudProviderId: cloudProviderId ? String(cloudProviderId).trim() : null,
       intervalMs,
       status: "ACTIVE",
       boundaries: {
@@ -196,6 +250,15 @@ export class DotEngine {
     };
 
     state.dots.push(dot);
+    this._saveState(state);
+    return dot;
+  }
+
+  setDotTarget(dotId, targetUrl) {
+    const state = this._loadState();
+    const dot = state.dots.find((d) => d.dotId === dotId || d.name === dotId);
+    if (!dot) throw new Error(`SSANJ Dot '${dotId}' not found.`);
+    dot.targetUrl = targetUrl ? String(targetUrl).trim() : null;
     this._saveState(state);
     return dot;
   }
@@ -343,6 +406,44 @@ export class DotEngine {
             summary: ci.message || "Zero failing GitHub Actions runs.",
           });
         }
+      } else if (dot.preset === "cloud-url-watch" || dot.preset === "github-pr-watch") {
+        const rawTarget = String(dot.targetUrl || "").trim();
+        if (!rawTarget) {
+          outcome = "SKIPPED";
+          inboxEntry = this._pushInbox(state, dot, {
+            severity: "warning",
+            requiresApproval: false,
+            title: `${dot.name} Missing Target`,
+            summary: `Set target via '/dot target ${dot.dotId} <https://...|owner/repo>' so local + cloud cron can probe it.`,
+          });
+        } else {
+          const safeUrl = /^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(rawTarget)
+            ? `https://api.github.com/repos/${rawTarget}`
+            : rawTarget;
+          if (!/^https:\/\//i.test(safeUrl)) {
+            throw new Error(`Blocked non-HTTPS cloud target: ${safeUrl}`);
+          }
+          const t0 = Date.now();
+          const resp = await fetch(safeUrl, { headers: { "User-Agent": "SSANJ-Dots/3.3" }, signal: AbortSignal.timeout(8000) });
+          const ms = Date.now() - t0;
+          if (!resp.ok) {
+            outcome = "ALERT";
+            inboxEntry = this._pushInbox(state, dot, {
+              severity: resp.status >= 500 ? "critical" : "warning",
+              requiresApproval: true,
+              title: `${dot.name} Alert (HTTP ${resp.status})`,
+              summary: `GET ${safeUrl} returned HTTP ${resp.status} in ${ms}ms.`,
+              suggestedAction: `/debug-ui ${safeUrl}`,
+            });
+          } else {
+            inboxEntry = this._pushInbox(state, dot, {
+              severity: "info",
+              requiresApproval: false,
+              title: `${dot.name} Healthy (HTTP ${resp.status})`,
+              summary: `GET ${safeUrl} responded OK in ${ms}ms.`,
+            });
+          }
+        }
       } else {
         // Custom proactive goal — uses headless LLM if available, respecting boundaries & persistent memory
         let replyText = `Proactive check complete for goal: ${dot.goal}`;
@@ -429,5 +530,133 @@ export class DotEngine {
 
     this._saveState(state);
     return { item, txResult };
+  }
+
+  /**
+   * Bidirectional Phase-3 Cloud Sync with orbzz.tech D1 (`POST /api/dots/sync`).
+   * Pushes local Dots & Inbox, pulls PC-off cloud check-ins, and resolves any remote approvals locally.
+   */
+  async syncWithCloud({ fetchImpl = fetch, repoFingerprint = null } = {}) {
+    const cfg = this.loadCloudConfig();
+    if (!cfg.enabled || !cfg.cliToken) {
+      return { synced: false, skipped: true, reason: "cloud_not_configured" };
+    }
+
+    const state = this._loadState();
+    const res = await fetchImpl(`${cfg.apiUrl}/api/dots/sync`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${cfg.cliToken}`,
+      },
+      body: JSON.stringify({
+        repoFingerprint,
+        dots: state.dots,
+        inbox: state.inbox,
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+
+    if (!res.ok) {
+      const msg = (await res.text().catch(() => "")).slice(0, 200);
+      throw new Error(`Cloud sync HTTP ${res.status}: ${msg || res.statusText}`);
+    }
+
+    const data = await res.json();
+    const cloudDots = Array.isArray(data?.dots) ? data.dots : [];
+    const cloudInbox = Array.isArray(data?.inbox) ? data.inbox : [];
+    let mergedDots = 0;
+    let newCloudAlerts = 0;
+    const remoteDecisions = [];
+
+    for (const cd of cloudDots) {
+      const local = state.dots.find((d) => d.dotId === cd.dotId);
+      if (!local) {
+        state.dots.push({
+          dotId: cd.dotId,
+          name: cd.name,
+          preset: cd.preset,
+          goal: cd.goal,
+          workspaceRoot: this.workspaceRoot,
+          targetUrl: cd.targetUrl || null,
+          cloudProviderId: cd.cloudProviderId || null,
+          intervalMs: cd.intervalMs || 900_000,
+          status: cd.status || "ACTIVE",
+          boundaries: cd.boundaries || { autoReadOnly: true, requireApprovalForEdits: true },
+          memoryNotes: Array.isArray(cd.memoryNotes) ? cd.memoryNotes : [],
+          runCount: Number(cd.runCount || 0),
+          lastRunAt: cd.lastRunAt || null,
+          nextRunAt: cd.nextRunAt || null,
+          lastStatus: cd.lastStatus || "IDLE",
+          createdAt: cd.createdAt || new Date().toISOString(),
+        });
+        mergedDots++;
+      } else {
+        if (Number(cd.runCount || 0) > Number(local.runCount || 0)) {
+          local.runCount = Number(cd.runCount);
+          local.lastRunAt = cd.lastRunAt || local.lastRunAt;
+          local.lastStatus = cd.lastStatus || local.lastStatus;
+        }
+        if (Array.isArray(cd.memoryNotes) && cd.memoryNotes.length > local.memoryNotes.length) {
+          local.memoryNotes = cd.memoryNotes.slice(-20);
+        }
+        if (cd.targetUrl && !local.targetUrl) local.targetUrl = cd.targetUrl;
+      }
+    }
+
+    for (const ci of cloudInbox) {
+      const localItem = state.inbox.find((i) => i.inboxId === ci.inboxId);
+      if (!localItem) {
+        state.inbox.push({
+          inboxId: ci.inboxId,
+          dotId: ci.dotId,
+          dotName: ci.dotName,
+          preset: ci.preset,
+          severity: ci.severity || "info",
+          status: ci.status || "UNREAD",
+          title: ci.title,
+          summary: ci.summary,
+          txId: ci.txId || null,
+          suggestedAction: ci.suggestedAction || null,
+          sourceOrigin: ci.sourceOrigin || "cloud",
+          createdAt: ci.createdAt || new Date().toISOString(),
+          decidedAt: ci.decidedAt || null,
+        });
+        newCloudAlerts++;
+      } else if (
+        ["UNREAD", "AWAITING_APPROVAL"].includes(localItem.status) &&
+        ["APPROVED", "REJECTED", "READ"].includes(ci.status)
+      ) {
+        remoteDecisions.push({ inboxId: ci.inboxId, status: ci.status });
+      }
+    }
+
+    if (state.inbox.length > 200) state.inbox = state.inbox.slice(-200);
+    this._saveState(state);
+
+    // Apply any remote cloud Inbox decisions (including staged shadow tx commits/rollbacks)
+    for (const dec of remoteDecisions) {
+      try {
+        this.decideInboxItem(dec.inboxId, dec.status);
+      } catch {}
+    }
+
+    // Update lastSyncedAt timestamp on cloud config
+    try {
+      const updatedCfg = {
+        ...this.loadCloudConfig(),
+        lastSyncedAt: data?.syncedAt || new Date().toISOString(),
+      };
+      fs.writeFileSync(this.cloudConfigPath, JSON.stringify(updatedCfg, null, 2) + "\n", { mode: 0o600 });
+    } catch {}
+
+    return {
+      synced: true,
+      syncedAt: data?.syncedAt || new Date().toISOString(),
+      cloudDots: cloudDots.length,
+      mergedDots,
+      newCloudAlerts,
+      remoteDecisionsApplied: remoteDecisions.length,
+    };
   }
 }

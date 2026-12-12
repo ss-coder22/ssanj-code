@@ -53,11 +53,29 @@ const engine = new DotEngine(workspaceRoot, { headlessModelFn });
 
 async function cycle() {
   try {
+    const cloudCfg = engine.loadCloudConfig();
+    if (cloudCfg.enabled) {
+      try {
+        const preSync = await engine.syncWithCloud();
+        if (preSync.remoteDecisionsApplied > 0 || preSync.newCloudAlerts > 0) {
+          console.log(`[SSANJ Cloud Dots] Synced ${preSync.newCloudAlerts} cloud alert(s), applied ${preSync.remoteDecisionsApplied} remote approval(s).`);
+        }
+      } catch (syncErr) {
+        console.warn(`[SSANJ Cloud Dots] Pre-sync warning: ${syncErr instanceof Error ? syncErr.message : String(syncErr)}`);
+      }
+    }
+
     const res = await engine.tickDueDots();
     if (res.dueCount > 0) {
       for (const item of res.ran) {
         console.log(`[SSANJ Dot] ${item.dot.name} (${item.dot.preset}) -> ${item.inboxItem?.title || item.dot.lastStatus}`);
       }
+    }
+
+    if (cloudCfg.enabled && res.dueCount > 0) {
+      try {
+        await engine.syncWithCloud();
+      } catch {}
     }
   } catch (err) {
     console.error(`[SSANJ Dots Daemon] Tick error: ${err instanceof Error ? err.message : String(err)}`);

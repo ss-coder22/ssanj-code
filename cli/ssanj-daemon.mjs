@@ -3962,6 +3962,8 @@ server.on("upgrade", (req, socket) => {
                 preset: String(p.preset || "custom"),
                 goal: String(p.goal || ""),
                 interval: p.interval || "15m",
+                targetUrl: p.targetUrl ? String(p.targetUrl) : null,
+                cloudProviderId: p.cloudProviderId ? String(p.cloudProviderId) : null,
               }),
             );
             return;
@@ -3973,6 +3975,9 @@ server.on("upgrade", (req, socket) => {
             return;
           case "acp/dots.decide":
             replyOk(getDotEngine().decideInboxItem(String(p.inboxId || ""), String(p.decision || "APPROVED")));
+            return;
+          case "acp/dots.cloudSync":
+            replyOk(await getDotEngine().syncWithCloud({ repoFingerprint: p.repoFingerprint ? String(p.repoFingerprint) : null }));
             return;
           case "acp/lsp.diagnostics": {
             const targetRoot = p.txId ? getTxEngine().getTx(String(p.txId)).worktreePath : WORKSPACE_ROOT;
@@ -6590,6 +6595,55 @@ rl.on("line", (line) => {
       if (decided.item.status !== "APPROVED") {
         throw new Error(`Inbox approval failed: ${JSON.stringify(decided)}`);
       }
+    });
+
+    // v3.3.1 Phase 3 Test 12: Bidirectional Cloud Sync + Remote Decision Merge
+    await assertTestAsync("DotEngine.syncWithCloud merges PC-off cloud alerts, resolves remote approvals, and refreshes buddy-status", async () => {
+      const syncHome = path.join(tmpRoot, "dot-cloud-home");
+      const eng = new DotEngine(tmpRoot, { ssanjHome: syncHome });
+      eng.saveCloudConfig({ apiUrl: "https://mock-orbzz.local", cliToken: "ssanj_cli_test_token_123", enabled: true });
+      const d = eng.createDot({
+        name: "api-watch",
+        preset: "cloud-url-watch",
+        targetUrl: "https://orbzz.tech/health",
+        goal: "Fix health endpoint alert if HTTP 500 occurs",
+        interval: "5m",
+      });
+      const firstRun = await eng.runDotOnce(d.dotId).catch(() => null);
+      // Create a deterministic local AWAITING_APPROVAL item via custom goal
+      const c = eng.createDot({ name: "patch-bot", preset: "custom", goal: "Fix typo in README", interval: "5m" });
+      const cRun = await eng.runDotOnce(c.dotId);
+      const localPendingId = cRun.inboxItem.inboxId;
+
+      let sentAuth = "";
+      const mockFetch = async (_url, opts) => {
+        sentAuth = opts?.headers?.Authorization || "";
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            ok: true,
+            syncedAt: "2026-12-13T03:00:00.000Z",
+            dots: [{ ...c, runCount: 3, memoryNotes: [...c.memoryNotes, { at: "2026-12-13T03:00:00Z", origin: "cloud", note: "Cloud verified OK" }] }],
+            inbox: [
+              { inboxId: localPendingId, dotId: c.dotId, dotName: c.name, preset: c.preset, status: "APPROVED", title: cRun.inboxItem.title, summary: cRun.inboxItem.summary },
+              { inboxId: "inb_cld_pcoff_01", dotId: d.dotId, dotName: d.name, preset: "cloud-url-watch", severity: "info", status: "UNREAD", title: "Cloud Endpoint Healthy (200)", summary: "PC-off cron probed OK", sourceOrigin: "cloud" },
+            ],
+          }),
+        };
+      };
+
+      const res = await eng.syncWithCloud({ fetchImpl: mockFetch, repoFingerprint: "fp_test" });
+      if (sentAuth !== "Bearer ssanj_cli_test_token_123" || !res.synced || res.newCloudAlerts !== 1 || res.remoteDecisionsApplied !== 1) {
+        throw new Error(`Cloud sync mismatch: auth=${sentAuth} res=${JSON.stringify(res)}`);
+      }
+      const inboxAfter = eng.listInbox({ includeResolved: true });
+      const approvedLocal = inboxAfter.find((i) => i.inboxId === localPendingId);
+      const cloudAlert = inboxAfter.find((i) => i.inboxId === "inb_cld_pcoff_01");
+      if (!approvedLocal || approvedLocal.status !== "APPROVED" || !cloudAlert || cloudAlert.sourceOrigin !== "cloud") {
+        throw new Error(`Post-sync Inbox state wrong: ${JSON.stringify({ approvedLocal, cloudAlert })}`);
+      }
+      if (firstRun && false) { /* unreachable */ }
     });
   } finally {
     WORKSPACE_ROOT = originalRoot;
