@@ -35,6 +35,7 @@ import { HooksEngine } from "./hooksEngine.mjs";
 import { buildProofPrBody, createProofPr, fetchFailingCiRun } from "./prCiEngine.mjs";
 import { buildDesignToCodeMessage, loadImageAsDataUrl } from "./designToCode.mjs";
 import { runEvalSuite } from "./evalHarness.mjs";
+import { DotEngine } from "./dotEngine.mjs";
 import {
   StreamToolCallAccumulator,
   buildCoreToolSchemas,
@@ -91,6 +92,7 @@ function parseCliArgs(argv) {
     gear: "guided",
     sessionId: null,
     printPrompt: null,
+    dotsInbox: false,
     doctor: false,
     demoRun: false,
     help: false,
@@ -101,6 +103,7 @@ function parseCliArgs(argv) {
     if (a === "-h" || a === "--help") opts.help = true;
     else if (a === "-v" || a === "--version") opts.version = true;
     else if (a === "--doctor") opts.doctor = true;
+    else if (a === "--dots") opts.dotsInbox = true;
     else if (a === "--demo-run") opts.demoRun = true;
     else if ((a === "-p" || a === "--print") && argv[i + 1]) opts.printPrompt = String(argv[++i]);
     else if (a === "--port" && argv[i + 1]) opts.port = Number(argv[++i]) || 4199;
@@ -293,6 +296,13 @@ class SsanjTuiApp {
         });
       },
     });
+    this.dotEngine = new DotEngine(this.workspaceRoot, {
+      txEngine: this.txEngine,
+      headlessModelFn: async (sys, msgs) => {
+        const res = await this.completeHeadlessModel(sys, msgs, null);
+        return typeof res === "string" ? res : String(res?.text || "");
+      },
+    });
     this.swarmOrchestrator = new SwarmOrchestrator({
       workspaceRoot: this.workspaceRoot,
       txEngine: this.txEngine,
@@ -408,6 +418,7 @@ class SsanjTuiApp {
       `${C.olive}/pr [title]${C.reset} | ${C.olive}/fix-ci [runId]${C.reset}      Create GitHub PR with Proof Bundle or self-heal failing CI in shadow tx`,
       `${C.olive}/design <img.png> [url] [notes]${C.reset}    Design-to-Code visual mockup input + live /browser DOM verification`,
       `${C.olive}/eval${C.reset}                              Run SWE-bench-lite / private repo eval suite (pass@1, latency, cost)`,
+      `${C.olive}/dot [create|list|run|inbox|approve]${C.reset} Manage Always-On Proactive Background Agents ("SSANJ Dots")`,
       `${C.olive}/browser <url>${C.reset} | ${C.olive}/debug-ui <url>${C.reset}   Isolated Chromium + live CDP DevTools + @eN refs`,
       `${C.olive}/profile-ui <url>${C.reset} | ${C.olive}/record-test <n>${C.reset} Core Web Vitals (.har + PNG) & Playwright .spec.ts export`,
       `${C.olive}/memory [search|list|expire <id>]${C.reset}  Living Time-Aware Institutional Memory`,
@@ -1446,6 +1457,110 @@ class SsanjTuiApp {
       );
       return;
     }
+    if (trimmed === "/dot" || trimmed.startsWith("/dot ") || trimmed === "/dots" || trimmed.startsWith("/dots ")) {
+      const rest = trimmed.replace(/^\/dots?\s*/, "").trim();
+      const tokens = rest ? rest.split(/\s+/) : [];
+      const sub = (tokens[0] || "list").toLowerCase();
+
+      if (sub === "presets") {
+        renderBox(
+          "SSANJ Dots Always-On Presets",
+          this.dotEngine.listPresets().map((p) => `${C.olive}${p.preset.padEnd(16)}${C.reset} ${C.muted}${p.description}${C.reset}`),
+          C.olive,
+        );
+        return;
+      }
+
+      if (sub === "create") {
+        const name = tokens[1] && !tokens[1].startsWith("--") ? tokens[1] : `patrol-${Date.now().toString(36).slice(-3)}`;
+        const presetMatch = rest.match(/--preset\s+([a-z0-9_-]+)/i);
+        const intMatch = rest.match(/--interval\s+([a-z0-9.]+)/i);
+        const preset = presetMatch ? presetMatch[1] : "security-patrol";
+        const interval = intMatch ? intMatch[1] : "15m";
+        const cleanedGoal = rest
+          .replace(/^create\s*/i, "")
+          .replace(/--preset\s+\S+/gi, "")
+          .replace(/--interval\s+\S+/gi, "")
+          .replace(name, "")
+          .trim();
+        const dot = this.dotEngine.createDot({ name, preset, interval, goal: cleanedGoal });
+        console.log(`${C.olive}✓ Created Always-On Dot:${C.reset} ${C.bold}${dot.dotId}${C.reset} (${dot.preset} · every ${Math.round(dot.intervalMs / 1000)}s · boundaries: approval required for edits)`);
+        return;
+      }
+
+      if (sub === "run" && tokens[1]) {
+        console.log(`${C.olive}[SSANJ Dot]${C.reset} Running proactive cycle for ${tokens[1]}...`);
+        const res = await this.dotEngine.runDotOnce(tokens[1]);
+        const icon = res.inboxItem?.severity === "critical" ? C.coral : res.inboxItem?.severity === "warning" ? C.amber : C.olive;
+        console.log(`${icon}✓ ${res.dot.name}:${C.reset} ${res.inboxItem?.title} — ${C.muted}${res.inboxItem?.summary}${C.reset}`);
+        return;
+      }
+
+      if (sub === "tick") {
+        const res = await this.dotEngine.tickDueDots();
+        console.log(`${C.olive}✓ Checked scheduled Dots:${C.reset} ${res.dueCount} due · ${res.ran.length} executed.`);
+        return;
+      }
+
+      if (sub === "pause" && tokens[1]) {
+        const d = this.dotEngine.setDotStatus(tokens[1], "PAUSED");
+        console.log(`${C.amber}⏸ Paused Dot:${C.reset} ${d.dotId}`);
+        return;
+      }
+      if (sub === "resume" && tokens[1]) {
+        const d = this.dotEngine.setDotStatus(tokens[1], "ACTIVE");
+        console.log(`${C.olive}▶ Resumed Dot:${C.reset} ${d.dotId}`);
+        return;
+      }
+      if ((sub === "remove" || sub === "rm") && tokens[1]) {
+        const r = this.dotEngine.removeDot(tokens[1]);
+        console.log(`${r.removed ? C.olive + "✓ Removed" : C.amber + "Not found:"}${C.reset} ${tokens[1]}`);
+        return;
+      }
+
+      if (sub === "approve" && tokens[1]) {
+        const r = this.dotEngine.decideInboxItem(tokens[1], "APPROVED");
+        console.log(`${C.olive}✓ Approved check-in ${r.item.inboxId}:${C.reset} ${r.item.title}`);
+        return;
+      }
+      if (sub === "reject" && tokens[1]) {
+        const r = this.dotEngine.decideInboxItem(tokens[1], "REJECTED");
+        console.log(`${C.coral}✕ Rejected check-in ${r.item.inboxId}:${C.reset} ${r.item.title}`);
+        return;
+      }
+
+      if (sub === "inbox") {
+        const items = this.dotEngine.listInbox({ limit: 15, includeResolved: false });
+        renderBox(
+          `SSANJ Dots Proactive Inbox (${items.length} active check-in(s))`,
+          items.length === 0
+            ? [`${C.muted}Inbox is clear. Create one with: ${C.olive}/dot create ci --preset ci-watchdog --interval 10m${C.reset}`]
+            : items.map((it) => {
+                const badge = it.status === "AWAITING_APPROVAL" ? `${C.coral}[APPROVE?]${C.reset}` : `${C.olive}[INFO]${C.reset}`;
+                return `${badge} ${C.bold}${it.inboxId}${C.reset} (${it.dotName}) · ${C.fg}${it.title}${C.reset}\n      ${C.muted}${it.summary.slice(0, 120)}${C.reset}`;
+              }),
+          items.some((x) => x.status === "AWAITING_APPROVAL") ? C.coral : C.olive,
+        );
+        return;
+      }
+
+      const listRes = this.dotEngine.listDots();
+      renderBox(
+        `Always-On SSANJ Dots (${listRes.dots.length}) · Unread=${listRes.inboxSummary.unread} · Approvals=${listRes.inboxSummary.awaitingApproval}`,
+        listRes.dots.length === 0
+          ? [
+              `${C.muted}No Always-On Dots configured yet.${C.reset}`,
+              `${C.olive}Try:${C.reset} /dot create guard --preset security-patrol --interval 15m`,
+              `${C.olive}Or:${C.reset}  /dot presets  ·  ssanj --dots-daemon`,
+            ]
+          : listRes.dots.map(
+              (d) =>
+                `${d.status === "ACTIVE" ? C.olive + "●" : C.amber + "○"}${C.reset} ${C.bold}${d.dotId}${C.reset} [${d.preset}] every ${Math.round(d.intervalMs / 1000)}s · runs=${d.runCount} · last=${d.lastStatus}`,
+            ),
+        C.olive,
+      );
+      return;
+    }
     if (trimmed.startsWith("/memory")) {
       const parts = trimmed.split(/\s+/);
       const sub = parts[1] || "list";
@@ -1591,6 +1706,9 @@ class SsanjTuiApp {
     this.daemonChild = daemonInfo.child;
 
     this.renderBanner();
+    if (this.opts.dotsInbox) {
+      await this.handleCommand("/dot inbox");
+    }
     this.rl = readline.createInterface({
       input: process.stdin,
       output: process.stdout,

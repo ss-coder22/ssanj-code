@@ -46,6 +46,7 @@ import { HooksEngine } from "./hooksEngine.mjs";
 import { buildProofPrBody, fetchFailingCiRun, parseCiFailureLogs } from "./prCiEngine.mjs";
 import { buildDesignToCodeMessage, loadImageAsDataUrl } from "./designToCode.mjs";
 import { runEvalSuite } from "./evalHarness.mjs";
+import { DotEngine, parseIntervalMs } from "./dotEngine.mjs";
 import {
   StreamToolCallAccumulator,
   buildCoreToolSchemas,
@@ -281,6 +282,14 @@ function getHooksEngine() {
     hooksEngine = new HooksEngine(WORKSPACE_ROOT);
   }
   return hooksEngine;
+}
+
+let dotEngine = null;
+function getDotEngine() {
+  if (!dotEngine || dotEngine.workspaceRoot !== WORKSPACE_ROOT) {
+    dotEngine = new DotEngine(WORKSPACE_ROOT, { txEngine: getTxEngine() });
+  }
+  return dotEngine;
 }
 
 function getSwarmOrchestrator() {
@@ -3940,6 +3949,31 @@ server.on("upgrade", (req, socket) => {
               }),
             );
             return;
+          case "acp/dots.list":
+            replyOk(getDotEngine().listDots());
+            return;
+          case "acp/dots.presets":
+            replyOk({ presets: getDotEngine().listPresets() });
+            return;
+          case "acp/dots.create":
+            replyOk(
+              getDotEngine().createDot({
+                name: String(p.name || ""),
+                preset: String(p.preset || "custom"),
+                goal: String(p.goal || ""),
+                interval: p.interval || "15m",
+              }),
+            );
+            return;
+          case "acp/dots.run":
+            replyOk(await getDotEngine().runDotOnce(String(p.dotId || "")));
+            return;
+          case "acp/dots.inbox":
+            replyOk({ items: getDotEngine().listInbox({ limit: Number(p.limit) || 25, includeResolved: Boolean(p.includeResolved) }) });
+            return;
+          case "acp/dots.decide":
+            replyOk(getDotEngine().decideInboxItem(String(p.inboxId || ""), String(p.decision || "APPROVED")));
+            return;
           case "acp/lsp.diagnostics": {
             const targetRoot = p.txId ? getTxEngine().getTx(String(p.txId)).worktreePath : WORKSPACE_ROOT;
             const targetAbs = path.resolve(targetRoot, String(p.path || ""));
@@ -6524,6 +6558,37 @@ rl.on("line", (line) => {
       });
       if (sc.totalTasks < 3 || sc.passedTasks !== sc.totalTasks || sc.passAt1Pct !== 100) {
         throw new Error(`Eval harness failed: ${JSON.stringify(sc)}`);
+      }
+    });
+
+    // v3.3 Test 11: SSANJ Dots ("Always-On Proactive Agents") — schedule, run, persistent memory, Inbox & approval gate
+    await assertTestAsync("DotEngine creates always-on agents, runs proactive cycles, syncs buddy-status.json, and resolves Inbox approvals", async () => {
+      if (parseIntervalMs("10m") !== 600_000 || parseIntervalMs("30s") !== 30_000) {
+        throw new Error("parseIntervalMs failed interval parsing");
+      }
+      const dotHome = path.join(tmpRoot, "dot-home");
+      const eng = new DotEngine(tmpRoot, { ssanjHome: dotHome });
+      const created = eng.createDot({ name: "sec-guard", preset: "security-patrol", interval: "5m" });
+      if (!created.dotId || created.status !== "ACTIVE" || !created.boundaries.requireApprovalForEdits) {
+        throw new Error(`Dot creation failed: ${JSON.stringify(created)}`);
+      }
+      const cycle = await eng.runDotOnce(created.dotId);
+      if (cycle.dot.runCount !== 1 || !cycle.inboxItem?.inboxId) {
+        throw new Error(`Dot cycle failed: ${JSON.stringify(cycle)}`);
+      }
+      const custom = eng.createDot({ name: "fix-helper", preset: "custom", goal: "Fix lint warning cleanly", interval: "5s" });
+      const customCycle = await eng.runDotOnce(custom.dotId);
+      if (customCycle.inboxItem.status !== "AWAITING_APPROVAL") {
+        throw new Error(`Expected edit custom goal to pause in AWAITING_APPROVAL, got ${JSON.stringify(customCycle.inboxItem)}`);
+      }
+      const buddyFile = path.join(dotHome, "buddy-status.json");
+      const buddyJson = JSON.parse(fs.readFileSync(buddyFile, "utf8"));
+      if (buddyJson.activeDots !== 2 || buddyJson.pendingApprovals !== 1) {
+        throw new Error(`Buddy status mismatch: ${JSON.stringify(buddyJson)}`);
+      }
+      const decided = eng.decideInboxItem(customCycle.inboxItem.inboxId, "APPROVED");
+      if (decided.item.status !== "APPROVED") {
+        throw new Error(`Inbox approval failed: ${JSON.stringify(decided)}`);
       }
     });
   } finally {
