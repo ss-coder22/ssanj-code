@@ -1,1579 +1,405 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SSANJ Code v3.4 — Verifiable, Always-On 6-Plane AI Coding Agent</title>
-  <meta name="description" content="Download SSANJ Code v3.4 & SSANJ.AI: Verifiable, egress-safe AI coding agent with 15 Zero-Conflict Animated Desktop Companions, Always-On SSANJ Dots, ACID shadow Git worktrees, SHA-256 audit trails, parallel swarms, 1.6ms semantic index, and VS Code inline hunk diffs." />
-  <meta name="keywords" content="SSANJ Code, SSANJ AI, SSANJ Dots, SSANJ Code download, AI coding agent, always-on background agent, autonomous coding CLI, VS Code AI extension, MCP client, shadow Git worktree, egress firewall, Sanjai Suri" />
-  <meta name="author" content="Sanjai Suri (Orbzz.tech)" />
-  <meta name="robots" content="index, follow, max-image-preview:large" />
-  <meta name="google-site-verification" content="PASTE_GOOGLE_SEARCH_CONSOLE_TOKEN_HERE" />
-  <link rel="canonical" href="https://ss-coder22.github.io/ssanj-code/" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="SSANJ Code v3.3 — Verifiable, Always-On AI Coding Agents" />
-  <meta property="og:description" content="Always-On SSANJ Dots (local + PC-off cloud cron), ACID shadow Git worktrees, 3,774/s SHA-256 audit ledger, 50/50 egress blocking, 1.64ms semantic index, parallel swarms, and VS Code inline hunk diffs." />
-  <meta property="og:url" content="https://ss-coder22.github.io/ssanj-code/" />
-  <meta property="og:image" content="https://ss-coder22.github.io/ssanj-code/ssanj-croc.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" type="image/png" href="./ssanj-croc.png" />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "SSANJ Code",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Windows, macOS, Linux, WSL",
-    "softwareVersion": "3.4.0",
-    "url": "https://ss-coder22.github.io/ssanj-code/",
-    "downloadUrl": "https://github.com/ss-coder22/ssanj-code/releases/download/v3.4.0/ssanj-code-3.4.0.tgz",
-    "author": { "@type": "Person", "name": "Sanjai Suri" },
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-  }
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #070908;
-      --bg-surface: rgba(15, 20, 17, 0.72);
-      --bg-card: rgba(17, 22, 19, 0.84);
-      --border: rgba(163, 201, 82, 0.16);
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(163, 201, 82, 0.42);
-      --olive: #A3C952;
-      --olive-bright: #C6EB73;
-      --olive-glow: rgba(163, 201, 82, 0.28);
-      --crimson: #F43F5E;
-      --crimson-glow: rgba(244, 63, 94, 0.26);
-      --amber: #EAB308;
-      --fg: #F5F7F5;
-      --muted: #9AA8A0;
-      --subtle: #66756D;
-      --pixel: "Silkscreen", "JetBrains Mono", monospace;
-      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; background: var(--bg); }
-    body {
-      background: var(--bg);
-      color: var(--fg);
-      font-family: var(--sans);
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
-
-    /* Floating Glassmorphic Capsule Navbar (AI Runtime inspired) */
-    .nav-wrap {
-      position: fixed; top: 18px; left: 0; right: 0; z-index: 50;
-      display: flex; justify-content: center; padding: 0 16px;
-      pointer-events: none;
-    }
-    .nav-pill {
-      pointer-events: auto;
-      display: flex; align-items: center; justify-content: space-between; gap: 28px;
-      width: min(1040px, 100%);
-      padding: 9px 12px 9px 16px;
-      border-radius: 999px;
-      background: rgba(11, 14, 12, 0.68);
-      backdrop-filter: blur(20px) saturate(140%);
-      -webkit-backdrop-filter: blur(20px) saturate(140%);
-      border: 1px solid rgba(163, 201, 82, 0.22);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--fg); }
-    .brand-icon {
-      width: 30px; height: 30px; border-radius: 8px;
-      border: 1px solid rgba(163, 201, 82, 0.45);
-      background: #0A0C0B; object-fit: cover;
-      box-shadow: 0 0 16px rgba(163, 201, 82, 0.25);
-    }
-    .brand-name { font-family: var(--pixel); font-size: 13.5px; letter-spacing: 0.03em; }
-    .brand-name span { color: var(--olive); }
-    .brand-ver {
-      font-family: var(--mono); font-size: 10px; font-weight: 700;
-      padding: 2px 7px; border-radius: 999px;
-      background: rgba(163, 201, 82, 0.14); color: var(--olive);
-      border: 1px solid rgba(163, 201, 82, 0.35);
-    }
-    .nav-links { display: flex; align-items: center; gap: 22px; }
-    .nav-links a {
-      color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 500;
-      transition: color 0.16s ease;
-    }
-    .nav-links a:hover { color: var(--olive-bright); }
-    .nav-actions { display: flex; align-items: center; gap: 8px; }
-
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 9px 17px; border-radius: 999px; font-size: 13px; font-weight: 600;
-      text-decoration: none; cursor: pointer; border: 1px solid transparent;
-      transition: transform 0.15s ease, box-shadow 0.18s ease, background 0.16s ease, border-color 0.16s ease;
-    }
-    .btn:active { transform: translateY(1px); }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--olive), var(--olive-bright));
-      color: #080A09; font-weight: 700;
-      box-shadow: 0 0 28px rgba(163, 201, 82, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    }
-    .btn-primary:hover { box-shadow: 0 0 38px rgba(163, 201, 82, 0.52); transform: translateY(-1px); }
-    .btn-glass {
-      background: rgba(255, 255, 255, 0.04); color: var(--fg);
-      border-color: rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(10px);
-    }
-    .btn-glass:hover { border-color: var(--olive); color: var(--olive-bright); background: rgba(163, 201, 82, 0.08); }
-
-    /* Full-Viewport AI Runtime 3D Shader + Dot-Matrix Hero */
-    .hero {
-      position: relative; min-height: 100vh;
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: 126px 0 36px; overflow: hidden;
-    }
-    #shaderBg, #asciiSky {
-      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
-    }
-    #shaderBg { z-index: 0; }
-    #asciiSky { z-index: 1; opacity: 0.48; mix-blend-mode: screen; }
-    .hero-vignette {
-      position: absolute; inset: 0; z-index: 1; pointer-events: none;
-      background:
-        radial-gradient(ellipse 80% 55% at 50% 35%, transparent 25%, rgba(7, 9, 8, 0.72) 100%),
-        linear-gradient(180deg, rgba(7, 9, 8, 0.45) 0%, transparent 28%, transparent 72%, #070908 100%);
-    }
-
-    .hero-center {
-      position: relative; z-index: 3;
-      text-align: center; max-width: 920px; margin: auto; padding: 18px 20px 32px;
-    }
-    .trust-pill {
-      display: inline-flex; align-items: center; gap: 9px;
-      font-family: var(--mono); font-size: 11.5px; color: var(--olive-bright);
-      padding: 6px 14px; border-radius: 999px;
-      background: rgba(13, 18, 15, 0.72);
-      border: 1px solid rgba(163, 201, 82, 0.35);
-      backdrop-filter: blur(12px);
-      margin-bottom: 24px;
-      box-shadow: 0 0 26px rgba(163, 201, 82, 0.14);
-    }
-    .pulse-dot {
-      width: 7px; height: 7px; border-radius: 50%; background: var(--crimson);
-      box-shadow: 0 0 12px var(--crimson);
-      animation: pulse 1.8s infinite ease-in-out;
-    }
-    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
-
-    h1.pixel-hero {
-      font-family: var(--pixel);
-      font-size: clamp(26px, 3.85vw, 50px);
-      line-height: 1.12;
-      letter-spacing: -0.02em;
-      text-transform: uppercase;
-      margin-bottom: 18px;
-      text-shadow: 0 0 42px rgba(163, 201, 82, 0.18), 0 8px 32px rgba(0, 0, 0, 0.75);
-    }
-    h1.pixel-hero .glow {
-      background: linear-gradient(90deg, #E7F9B8 0%, #A3C952 55%, #F43F5E 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-
-    .hero-sub {
-      color: #C2CEC6; font-size: clamp(15px, 1.55vw, 17.5px);
-      max-width: 680px; margin: 0 auto 28px;
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
-    }
-    .hero-sub strong { color: var(--fg); font-weight: 600; }
-
-    /* Centered Glass Install Capsule */
-    .install-shell {
-      max-width: 700px; margin: 0 auto 24px;
-      border-radius: 16px; overflow: hidden;
-      background: rgba(11, 15, 13, 0.78);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(163, 201, 82, 0.28);
-      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.6), 0 0 32px rgba(163, 201, 82, 0.08);
-      text-align: left;
-    }
-    .install-tabs {
-      display: flex; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      background: rgba(7, 10, 8, 0.7); overflow-x: auto;
-    }
-    .install-tab {
-      flex: 1; padding: 9px 12px; font-family: var(--mono); font-size: 11.5px; font-weight: 600;
-      color: var(--muted); background: transparent; border: none;
-      border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap;
-      transition: color 0.15s, border-color 0.15s;
-    }
-    .install-tab.active { color: var(--olive-bright); border-bottom-color: var(--olive); background: rgba(163, 201, 82, 0.07); }
-    .install-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 13px 16px; font-family: var(--mono); font-size: 12.5px;
-    }
-    .install-cmd { color: var(--fg); overflow-x: auto; white-space: nowrap; }
-    .install-cmd .p { color: var(--olive); margin-right: 8px; user-select: none; }
-    .copy-btn {
-      font-family: var(--mono); font-size: 11.5px; font-weight: 700;
-      padding: 6px 13px; border-radius: 8px;
-      border: 1px solid rgba(163, 201, 82, 0.45);
-      background: rgba(163, 201, 82, 0.14); color: var(--olive-bright);
-      cursor: pointer; flex-shrink: 0; transition: all 0.15s;
-    }
-    .copy-btn:hover { background: var(--olive); color: #070908; }
-
-    .hero-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-
-    /* Signature Bottom 4-Metric Telemetry Bar (AI Runtime style) */
-    .telemetry-bar {
-      position: relative; z-index: 3;
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      max-width: 1080px; width: calc(100% - 32px); margin: 26px auto 0;
-      border-radius: 16px; overflow: hidden;
-      background: rgba(11, 15, 13, 0.72);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(163, 201, 82, 0.22);
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
-    }
-    .metric-cell {
-      padding: 18px 20px; border-right: 1px solid rgba(255, 255, 255, 0.07);
-      text-align: left;
-    }
-    .metric-cell:last-child { border-right: none; }
-    .metric-val {
-      font-family: var(--pixel); font-size: clamp(20px, 2.2vw, 26px);
-      color: var(--olive-bright); letter-spacing: 0.01em; line-height: 1.1;
-    }
-    .metric-val.crimson { color: #FB7185; }
-    .metric-lbl {
-      font-family: var(--mono); font-size: 11px; color: var(--muted);
-      margin-top: 6px; letter-spacing: 0.02em;
-    }
-
-    /* Sections */
-    section.band {
-      padding: 84px 0; position: relative;
-      border-top: 1px solid rgba(163, 201, 82, 0.11);
-      background: radial-gradient(700px 320px at 50% 0%, rgba(163, 201, 82, 0.05), transparent 70%);
-    }
-    .sec-head { max-width: 720px; margin-bottom: 40px; }
-    .sec-kicker {
-      font-family: var(--mono); font-size: 11.5px; text-transform: uppercase;
-      letter-spacing: 0.12em; color: var(--olive); margin-bottom: 10px;
-    }
-    h2 {
-      font-family: var(--pixel); font-size: clamp(22px, 2.8vw, 34px);
-      line-height: 1.18; letter-spacing: -0.01em; margin-bottom: 12px;
-    }
-    .sec-desc { color: var(--muted); font-size: 15.5px; }
-
-    /* Interactive Terminal Studio */
-    .terminal {
-      background: rgba(9, 12, 10, 0.92);
-      border: 1px solid var(--border-strong);
-      border-radius: 16px; overflow: hidden;
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 40px rgba(163, 201, 82, 0.08);
-    }
-    .term-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px; background: #101512; border-bottom: 1px solid var(--border-subtle);
-    }
-    .term-dots { display: flex; gap: 7px; }
-    .term-dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
-    .term-dots i:nth-child(1) { background: #F43F5E; }
-    .term-dots i:nth-child(2) { background: #EAB308; }
-    .term-dots i:nth-child(3) { background: #A3C952; }
-    .term-title { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
-    .term-tabs {
-      display: flex; gap: 8px; padding: 10px 14px; background: #0B0F0D;
-      border-bottom: 1px solid var(--border-subtle); overflow-x: auto;
-    }
-    .term-tab {
-      font-family: var(--mono); font-size: 11.5px; padding: 6px 12px;
-      border-radius: 8px; border: 1px solid var(--border-subtle);
-      background: transparent; color: var(--muted); cursor: pointer;
-    }
-    .term-tab.active { background: rgba(163, 201, 82, 0.14); border-color: var(--olive); color: var(--olive-bright); }
-    .term-body {
-      padding: 20px 22px 24px; font-family: var(--mono); font-size: 12.6px;
-      line-height: 1.65; min-height: 310px; color: #DCE6DF; white-space: pre-wrap;
-    }
-    .t-olive { color: var(--olive-bright); }
-    .t-crimson { color: var(--crimson); }
-    .t-amber { color: var(--amber); }
-    .t-muted { color: var(--muted); }
-    .t-badge { background: var(--olive); color: #070908; font-weight: 700; padding: 1px 7px; border-radius: 4px; }
-    .t-add { display: inline-block; width: 100%; background: rgba(163, 201, 82, 0.14); color: #C6EB73; padding: 0 5px; }
-    .t-del { display: inline-block; width: 100%; background: rgba(244, 63, 94, 0.15); color: #FDA4AF; padding: 0 5px; }
-
-    /* Bento Grid with Spotlight Hover */
-    .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .card {
-      position: relative; overflow: hidden;
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 24px;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .card:hover { transform: translateY(-3px); border-color: var(--border-strong); }
-    .card.wide { grid-column: span 2; }
-    .card-tag {
-      display: inline-block; font-family: var(--mono); font-size: 10.5px; font-weight: 600;
-      padding: 3px 9px; border-radius: 6px; margin-bottom: 13px;
-      background: rgba(163, 201, 82, 0.12); color: var(--olive-bright);
-      border: 1px solid rgba(163, 201, 82, 0.3);
-    }
-    .card-tag.crimson { background: rgba(244, 63, 94, 0.13); color: #FDA4AF; border-color: rgba(244, 63, 94, 0.35); }
-    .card h3 { font-size: 17.5px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.015em; }
-    .card p { font-size: 13.8px; color: var(--muted); }
-    .card code { font-family: var(--mono); font-size: 12px; color: var(--olive-bright); background: rgba(163, 201, 82, 0.1); padding: 1px 5px; border-radius: 4px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
-    .chip {
-      font-family: var(--mono); font-size: 11px; color: #D0DDD5;
-      background: rgba(7, 10, 8, 0.8); border: 1px solid var(--border-subtle);
-      padding: 4px 9px; border-radius: 6px;
-    }
-
-    /* Comparison Table */
-    .table-wrap {
-      overflow-x: auto; border: 1px solid var(--border); border-radius: 16px;
-      background: var(--bg-card);
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 720px; }
-    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-subtle); }
-    th {
-      font-family: var(--mono); font-size: 11.5px; text-transform: uppercase;
-      letter-spacing: 0.06em; color: var(--muted); background: rgba(10, 14, 12, 0.9);
-    }
-    th.ssanj-col, td.ssanj-col {
-      background: rgba(163, 201, 82, 0.07);
-      border-left: 1px solid rgba(163, 201, 82, 0.28);
-      border-right: 1px solid rgba(163, 201, 82, 0.28);
-    }
-    th.ssanj-col { color: var(--olive-bright); font-weight: 700; }
-    tr:last-child td { border-bottom: none; }
-    .yes { color: var(--olive-bright); font-weight: 600; }
-    .mid { color: var(--amber); }
-    .no { color: var(--subtle); }
-
-    /* Desktop Companion Selector (15 Zero-Conflict Animated Pets) */
-    .companion-panel {
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      background: rgba(12, 16, 14, 0.92);
-      overflow: hidden;
-      box-shadow: 0 24px 68px rgba(0, 0, 0, 0.65);
-    }
-    .companion-top {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); background: rgba(16, 21, 18, 0.92);
-    }
-    .pet-mode-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .pet-mode-btn {
-      font-family: var(--mono); font-size: 11.5px; font-weight: 600;
-      padding: 6px 12px; border-radius: 999px; cursor: pointer;
-      border: 1px solid var(--border-subtle); background: transparent; color: var(--muted);
-      transition: all 0.16s ease;
-    }
-    .pet-mode-btn.active {
-      background: rgba(163, 201, 82, 0.15); color: var(--olive-bright); border-color: rgba(163, 201, 82, 0.45);
-    }
-    .companion-list {
-      max-height: 460px; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px;
-    }
-    .pet-row {
-      display: grid; grid-template-columns: 76px 1fr auto; align-items: center; gap: 14px;
-      padding: 10px 14px; border-radius: 12px; cursor: pointer;
-      border: 1px solid transparent; background: rgba(18, 23, 20, 0.55);
-      transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
-    }
-    .pet-row:hover { background: rgba(24, 32, 26, 0.85); border-color: rgba(163, 201, 82, 0.25); }
-    .pet-row.active { background: rgba(24, 34, 20, 0.92); border-color: rgba(163, 201, 82, 0.52); }
-    .pet-canvas {
-      width: 68px; height: 42px; image-rendering: pixelated; border-radius: 8px;
-      background: rgba(9, 12, 10, 0.85); border: 1px solid rgba(255, 255, 255, 0.06);
-    }
-    .pet-meta h4 { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pet-anim-pill {
-      font-family: var(--mono); font-size: 10.5px; font-weight: 600;
-      color: var(--olive-bright); background: rgba(163, 201, 82, 0.12);
-      border: 1px solid rgba(163, 201, 82, 0.25); padding: 2px 8px; border-radius: 999px;
-    }
-    .pet-meta p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-    .pet-radio {
-      width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--subtle);
-      display: grid; place-items: center; transition: all 0.16s ease;
-    }
-    .pet-row.active .pet-radio { border-color: var(--olive); background: var(--olive); }
-    .pet-row.active .pet-radio::after {
-      content: ""; width: 7px; height: 7px; border-radius: 50%; background: #070908;
-    }
-    .companion-foot {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 18px; border-top: 1px solid var(--border-subtle); background: rgba(9, 12, 10, 0.95);
-      font-family: var(--mono); font-size: 12.5px;
-    }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border-subtle); padding: 44px 0;
-      color: var(--subtle); font-size: 13px; background: #050706;
-    }
-    .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
-    .foot-links { display: flex; flex-wrap: wrap; gap: 18px; }
-    .foot-links a { color: var(--muted); text-decoration: none; }
-    .foot-links a:hover { color: var(--olive-bright); }
-
-    @media (max-width: 960px) {
-      .nav-links { display: none; }
-      .telemetry-bar { grid-template-columns: repeat(2, 1fr); }
-      .metric-cell:nth-child(2) { border-right: none; }
-      .metric-cell:nth-child(1), .metric-cell:nth-child(2) { border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
-      .bento { grid-template-columns: 1fr; }
-      .card.wide { grid-column: span 1; }
-    }
-    @media (max-width: 560px) {
-      .telemetry-bar { grid-template-columns: 1fr; }
-      .metric-cell { border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
-      .metric-cell:last-child { border-bottom: none; }
-    }
-  
-    /* === COSMOS-LEVEL MULTI-COLOR SCROLL & 3D CHOREOGRAPHY === */
-    .scroll-beam {
-      position: fixed; top: 0; left: 0; right: 0; height: 2.5px; z-index: 60;
-      background: linear-gradient(90deg, #A3C952 0%, #34D399 28%, #38BDF8 56%, #A78BFA 80%, #F43F5E 100%);
-      transform-origin: 0 50%; transform: scaleX(0);
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.55), 0 0 8px rgba(163, 201, 82, 0.75);
-      pointer-events: none;
-    }
-
-    /* Ambient Fixed Scroll-Shifting Aurora Backdrop behind lower sections */
-    .scroll-aurora {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      opacity: 0.42; transition: background 0.35s ease;
-      background:
-        radial-gradient(760px 420px at 18% 22%, rgba(163, 201, 82, 0.14), transparent 70%),
-        radial-gradient(640px 380px at 82% 74%, rgba(56, 189, 248, 0.10), transparent 70%);
-      will-change: transform;
-    }
-
-    /* Staggered Cinema Hero Entrance */
-    @keyframes heroFadeUp {
-      from { opacity: 0; transform: translateY(28px) scale(0.985); filter: blur(6px); }
-      to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-    }
-    @keyframes navDropIn {
-      from { opacity: 0; transform: translateY(-22px) scale(0.97); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .nav-pill { animation: navDropIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) both; transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease; }
-    .nav-pill.scrolled { background: rgba(7, 10, 8, 0.88); border-color: rgba(56, 189, 248, 0.38); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.72), 0 0 28px rgba(163, 201, 82, 0.14); }
-
-    .trust-pill    { animation: heroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
-    h1.pixel-hero  { animation: heroFadeUp 0.90s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both; }
-    .hero-sub      { animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.30s both; }
-    .install-shell { animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both; }
-    .hero-ctas     { animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.52s both; }
-    .telemetry-bar { animation: heroFadeUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.64s both; }
-
-    /* Smooth Parallax & Depth Transitions on Scroll */
-    .hero-center, .telemetry-bar { will-change: transform, opacity; }
-
-    /* Smooth 3D Spring Scroll-Reveal Choreography */
-    .sr-item {
-      opacity: 0;
-      transform: perspective(900px) translateY(42px) rotateX(6deg) scale(0.965);
-      filter: blur(5px);
-      transition:
-        opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-        filter 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: transform, opacity, filter;
-    }
-    .sr-item.sr-visible {
-      opacity: 1;
-      transform: perspective(900px) translateY(0) rotateX(0deg) scale(1);
-      filter: blur(0);
-    }
-
-    /* Multi-Color Interactive Mouse-Follow Radial Spotlight */
-    .card::before, .metric-cell::before {
-      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
-      background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), var(--spot, rgba(163, 201, 82, 0.16)), transparent 65%);
-      transition: opacity 0.32s ease;
-    }
-    .bento .card:nth-child(2)::before { --spot: rgba(244, 63, 94, 0.16); }
-    .bento .card:nth-child(3)::before { --spot: rgba(56, 189, 248, 0.16); }
-    .bento .card:nth-child(4)::before { --spot: rgba(167, 139, 250, 0.16); }
-    .bento .card:nth-child(5)::before { --spot: rgba(52, 211, 153, 0.16); }
-    .metric-cell { position: relative; overflow: hidden; }
-    .card:hover::before, .metric-cell:hover::before { opacity: 1; }
-
-    /* Section Color Accent Shifts */
-    #terminal-demo { background: radial-gradient(800px 360px at 50% 0%, rgba(56, 189, 248, 0.08), transparent 72%); }
-    #architecture  { background: radial-gradient(800px 360px at 50% 0%, rgba(163, 201, 82, 0.08), transparent 72%); }
-    #benchmarks    { background: radial-gradient(800px 360px at 50% 0%, rgba(244, 63, 94, 0.08), transparent 72%); }
-    #compare       { background: radial-gradient(800px 360px at 50% 0%, rgba(167, 139, 250, 0.08), transparent 72%); }
-
-    /* Smooth Terminal & Install Text Cross-Fade Transition */
-    .term-body {
-      transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1), transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .term-body.switching { opacity: 0; transform: translateY(8px); }
-    .install-cmd { transition: opacity 0.18s ease, transform 0.18s ease; }
-    .install-cmd.switching { opacity: 0; transform: translateX(6px); }
-
-    /* Table Row Cascade Hover */
-    tbody tr { transition: background 0.22s ease, transform 0.22s ease; }
-    tbody tr:hover { background: rgba(56, 189, 248, 0.06); }
-
-    @media (prefers-reduced-motion: reduce) {
-      .sr-item, .nav-pill, .trust-pill, h1.pixel-hero, .hero-sub, .install-shell, .hero-ctas, .telemetry-bar {
-        animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="copyright" content="© 2026 Sanjai Suri (Orbzz.tech)">
+<meta name="author" content="Sanjai Suri (Orbzz.tech)">
+<title>SSANJ Code — Code with confidence</title>
+<meta name="description" content="SSANJ Code is an AI coding agent that shows what a patch changes, tests it in isolation, and lets you undo just that edit. Explore seven review tools in an interactive browser preview.">
+<link rel="canonical" href="https://ss-coder22.github.io/ssanj-code/">
+<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="./assets/brand/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="./assets/brand/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="./assets/brand/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/brand/favicon-180.png">
+<link rel="manifest" href="./site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SSANJ Code">
+<meta property="og:title" content="SSANJ Code — Code with confidence">
+<meta property="og:description" content="See what a patch changes, test it in isolation, and undo just that edit.">
+<meta property="og:url" content="https://ss-coder22.github.io/ssanj-code/">
+<meta property="og:image" content="https://ss-coder22.github.io/ssanj-code/assets/brand/ssanj-code-social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SSANJ Code emerald-and-gold circuit crocodile emblem and SSANJ-CODE wordmark on a deep evergreen background">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SSANJ Code — Code with confidence">
+<meta name="twitter:description" content="See what a patch changes, test it in isolation, and undo just that edit.">
+<meta name="twitter:image" content="https://ss-coder22.github.io/ssanj-code/assets/brand/ssanj-code-social.png">
+<meta name="twitter:image:alt" content="SSANJ Code emerald-and-gold circuit crocodile emblem and SSANJ-CODE wordmark">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SSANJ Code",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Windows, macOS, Linux",
+  "url": "https://ss-coder22.github.io/ssanj-code/",
+  "downloadUrl": "https://github.com/ss-coder22/ssanj-code/releases/latest",
+  "softwareVersion": "3.4.0",
+  "license": "https://github.com/ss-coder22/ssanj-code/blob/main/LICENSE",
+  "author": {
+    "@type": "Person",
+    "name": "Sanjai Suri"
+  },
+  "description": "AI coding agent that shows what a patch changes, tests it in isolation, and lets you undo just that edit."
+}
+</script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="explore.css">
+<link rel="stylesheet" href="motion.css">
 </head>
 <body>
-  <div class="nav-wrap">
-    <nav class="nav-pill" aria-label="Primary Navigation">
-      <a class="brand" href="#">
-        <img class="brand-icon" src="./ssanj-croc.png" alt="SSANJ OG Pixel Apex Crocodile" />
-        <span class="brand-name">SSANJ<span>.AI</span></span>
-        <span class="brand-ver">v3.4</span>
-      </a>
-      <div class="nav-links">
-        <a href="#terminal-demo">Live Studio</a>
-        <a href="#architecture">6-Plane Engine</a>
-        <a href="#companions">Companions</a>
-        <a href="#benchmarks">Benchmarks</a>
-        <a href="#compare">Compare</a>
-      </div>
-      <div class="nav-actions">
-        <a id="githubLink" class="btn btn-glass" href="https://github.com/ss-coder22/ssanj-code" target="_blank" rel="noreferrer">GitHub</a>
-        <a id="webStudioLink" class="btn btn-primary" href="https://github.com/ss-coder22/ssanj-code/releases/latest" target="_blank" rel="noreferrer">Download v3.4</a>
-      </div>
-    </nav>
-  </div>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="repo" viewBox="0 0 24 24"><path d="M5 19V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0 0 4h12v-4M9 7h6M9 10h4"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1.5-.87l13 8a1 1 0 0 1 0 1.74l-13 8A1 1 0 0 1 6 20Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.8" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M6 8v8m0 0c1-6 12-1 12-7"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+<symbol id="history" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l4 2"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+<symbol id="terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+<symbol id="editorMark" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M2 8h20m-12 4-3 2.5 3 2.5m4-5 3 2.5-3 2.5"/></symbol>
+<symbol id="glyph-race" viewBox="0 0 24 24"><path d="M3 6h11l3 3-3 3M17 9H7a4 4 0 0 0-4 4v1a4 4 0 0 0 4 4h14m-3-3 3 3-3 3"/></symbol><symbol id="glyph-guard" viewBox="0 0 24 24"><path d="M12 2 3 6v6q1 7 9 10 8-3 9-10V6ZM8 11l3 3 5-5"/></symbol><symbol id="glyph-dna" viewBox="0 0 24 24"><path d="M4 2c0 12 16 8 16 20M20 2C20 14 4 10 4 22M5 5h14M5 19h14M8 9h8M8 15h8"/></symbol><symbol id="glyph-worlds" viewBox="0 0 24 24"><path d="M4 4h5v16H4zM15 4h5v16h-5zM9 12h6"/></symbol><symbol id="glyph-twin" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol><symbol id="glyph-timeline" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l4 2"/></symbol><symbol id="glyph-guide" viewBox="0 0 24 24"><path d="M4 17H2V4h20v10M8 21h5M10 17v4M13 10l9 6-4 1-2 4Z"/></symbol></svg>
+<a href="#main" class="skip">Skip to content</a>
+<header>
+<div class="reading" aria-hidden="true"></div>
+<div class="navwrap">
+<a class="brand" href="#main" aria-label="SSANJ Code home"><img data-brand="home" src="./assets/brand/Crocodile-Native.png" width="576" height="370" alt=""></a>
+<nav id="navigation" aria-label="Main">
+<div class="dropdown"><button id="product" aria-expanded="false" aria-controls="productmenu">Product <svg><use href="#down"/></svg></button>
+<div id="productmenu" hidden><a href="#why"><img data-brand="features-menu" src="./assets/brand/Crocodile-Native.png" width="576" height="370" alt="" loading="lazy">Seven features</a><a href="#scale"><svg aria-hidden="true"><use href="#branch"/></svg>Repos &amp; overnight</a><a href="#demo"><svg><use href="#terminal"/></svg>Interactive demo</a><a href="#security"><svg><use href="#lock"/></svg>Team controls</a><a href="#roadmap"><svg><use href="#branch"/></svg>Roadmap</a><a href="#faq"><svg><use href="#check"/></svg>Developer FAQ</a><button data-open="release"><svg><use href="#branch"/></svg>Release notes</button></div></div>
+<a href="#why">Features</a><a href="#security">Enterprise</a><a href="#compare">Compare</a><a href="#benchmarks">Benchmarks</a><a href="https://github.com/ss-coder22/ssanj-code#readme" target="_blank" rel="noopener">Docs</a>
+<a class="mobilegit" href="https://github.com/ss-coder22/ssanj-code">GitHub</a>
+</nav>
+<div class="navend"><a class="git" href="https://github.com/ss-coder22/ssanj-code" target="_blank" rel="noopener"><svg><use href="#repo"/></svg>GitHub</a><a class="button ink" href="https://orbzz.tech/ai" target="_blank" rel="noopener">Open app</a>
+<button id="burger" aria-label="Toggle menu" aria-expanded="false" aria-controls="navigation"><svg><use href="#menu"/></svg></button></div>
+</div></header>
+<main id="main">
+<section class="hero">
+<div class="landscape" aria-hidden="true">
+<img src="range.png" fetchpriority="high" alt="">
+<svg viewBox="0 0 2021 778" preserveAspectRatio="none"><defs>
+<path id="route" d="M-40 717C327 626 568 680 894 697S1431 645 1367 621C1312 603 1176 611 1192 596C1222 570 1516 581 1564 534C1599 506 1431 508 1466 500"/>
+<filter id="bloom" x="-50%" width="200%" y="-100%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs><g fill="none" stroke-linecap="round" stroke-dasharray="80 2350"><use href="#route" filter="url(#bloom)" stroke="#f5ffb3" stroke-width="11"/><use href="#route" stroke="#fff" stroke-width="2.2"/></g></svg>
+</div>
+<div class="headline">
+<a class="release" href="#why"><svg aria-hidden="true"><use href="#branch"/></svg>SSANJ Code · Enterprise preview<span></span>Explore 7 features</a>
+<h1>Code with <em>confidence<span>.</span></em></h1>
+<p>See what a patch changes, test it in isolation, and undo just that edit.</p>
+<div class="actions"><button class="button primary" data-open="install"><svg><use href="#download"/></svg>Get SSANJ Code</button><a class="button white" href="#why"><svg><use href="#play"/></svg>Try the demo</a></div>
+</div>
+<div class="edge"><a href="#why"><i></i>Scroll to explore</a><button id="motion" aria-label="Pause motion" title="Pause motion"><svg><use href="#pause"/></svg></button></div>
+</section>
+<section id="why" class="why content">
+<div class="overline"><img data-brand="lab" src="./assets/brand/Crocodile-Native.png" width="576" height="370" alt="" loading="lazy">SSANJ Code · Interactive preview</div>
+<div class="intro"><h2>One bug.<br>Seven tools to fix it.</h2><p>You search for “oil”, then “olive”. The first reply arrives late and overwrites the new results. Try each tool on the same bug.</p></div>
+<div class="explorer">
+<div class="labnav" role="group" aria-label="Seven SSANJ features"><button data-lab="race" aria-controls="experiment" aria-pressed="true"><svg aria-hidden="true"><use href="#glyph-race"/></svg>What If</button><button data-lab="guard" aria-controls="experiment" aria-pressed="false"><svg aria-hidden="true"><use href="#glyph-guard"/></svg>Intent Guard</button><button data-lab="dna" aria-controls="experiment" aria-pressed="false"><svg aria-hidden="true"><use href="#glyph-dna"/></svg>Project DNA</button><button data-lab="worlds" aria-controls="experiment" aria-pressed="false"><svg aria-hidden="true"><use href="#glyph-worlds"/></svg>Parallel Worlds</button><button data-lab="twin" aria-controls="experiment" aria-pressed="false"><svg aria-hidden="true"><use href="#glyph-twin"/></svg>Digital Twin</button><button data-lab="timeline" aria-controls="experiment" aria-pressed="false"><svg aria-hidden="true"><use href="#glyph-timeline"/></svg>Time Machine</button><button data-lab="guide" aria-controls="experiment" aria-pressed="false"><svg aria-hidden="true"><use href="#glyph-guide"/></svg>Companion</button></div>
+<div id="experiment" aria-label="Feature example" role="region">
+<div class="labtop"><span><svg aria-hidden="true"><use href="#branch"/></svg>search / results.ts</span><button id="labreset"><svg aria-hidden="true"><use href="#history"/></svg>Reset</button></div>
+<div class="labbody"><div class="kicker" id="labstatus"></div><h3 id="labtitle"></h3><p id="labdesc"></p>
+<div id="labstage"></div>
+<div class="labfoot"><button id="labact" class="button"></button><div id="labresult" role="status"></div></div></div>
+</div></div>
+<p class="caption">Interactive examples run locally in this page without accessing your device or files. The unified 7-feature review panel is behind a default-off flag in the development build. <a href="#companions">Browse 15 desktop companions</a> · <a href="#benchmarks">See test coverage</a></p>
+<details id="companions" class="subpanel"><summary>Optional CLI &amp; desktop companions (15 pixel presets · separate from official brand)</summary>
+<div class="subpanel-body"><p style="font-size:14px">Select one of the 15 zero-conflict desktop companions available in SSANJ Code CLI v3.4.0 and copy its command.</p>
+<div id="pet-selector-grid" class="petgrid" role="group" aria-label="Choose a companion preset"></div>
+<div class="cmdbar"><input id="companion-cmd-input" class="cmdinput" type="text" readonly aria-label="Companion CLI command" value="/companion select apex-croc"><button type="button" id="companion-cmd-copy" class="cmdcopy">Copy command</button></div>
+<small id="companion-cmd-status" role="status" style="display:block;margin-top:6px;color:#535747"></small>
+</div></details>
+</section>
+<section id="demo" class="content demo">
+<div class="overline"><svg><use href="#branch"/></svg>Interactive demo</div>
+<div class="intro"><h2>From issue to review.</h2><p>Try a small fix. A session stays active for one second too long. Inspect the patch, test the boundary, then decide whether to keep it.</p></div>
+<details class="oldflow"><summary>Explore the five steps from build to recovery</summary><div class="flow">
+<div class="stages" role="group" aria-label="Explore the workflow">
+<button data-stage="0" aria-pressed="true"><b>Build</b><span>Give the agent a task</span></button><button data-stage="1" aria-pressed="false"><b>Predict</b><span>Trace the impact</span></button><button data-stage="2" aria-pressed="false"><b>Verify</b><span>Run the checks</span></button><button data-stage="3" aria-pressed="false"><b>Protect</b><span>Keep project rules</span></button><button data-stage="4" aria-pressed="false"><b>Recover</b><span>Undo selectively</span></button>
+</div>
+<div class="scenario"><div class="cap"><svg><use href="#branch"/></svg>Example workflow · Session service</div>
+<div aria-live="polite" id="example"></div><a class="textbtn" href="#patchdemo">Try the session fix</a></div>
+</div></details>
+<details id="terminal-demo" class="oldflow"><summary>View terminal CLI session walkthrough (shadow worktree &amp; selective undo)</summary>
+<pre class="termwalk">$ ssanj "Expire sessions at 10s without touching USER_NOTES.md"
+[worktree] isolated shadow branch fix/session-expiry ready
+[verify]   src/session.ts (+1 -1) · 3/3 checks passed · USER_NOTES.md intact
+$ /undo last-hunk
+[recover]  restored src/session.ts · preserved unrelated local edits</pre></details>
+<div class="workbench" id="patchdemo">
+<div class="topbar"><div class="brand"><img data-brand="workbench" src="./assets/brand/Wordmark-Native.png" width="788" height="102" alt="SSANJ Code" loading="lazy"></div><span><svg><use href="#branch"/></svg> fix/session-expiry</span><button id="reset"><svg><use href="#history"/></svg>Reset demo</button></div>
+<div class="studio">
+<div class="side"><small>Workspace</small><b>Session service</b><p>Expire sessions exactly when their time runs out.</p>
+<div class="files"><button data-file="diff" aria-pressed="true"><span>TS</span>session.ts</button><button data-file="tests" aria-pressed="false"><span>TS</span>session.test.ts</button></div>
+<div class="note"><svg><use href="#lock"/></svg>Local demo only</div></div>
+<div class="editor">
+<div class="subbar"><span id="filename">src/session.ts</span><span id="delta">+1 &nbsp; −1</span></div>
+<pre id="code"></pre>
+<div id="testresult" role="status"></div>
+<div class="toolbar"><span id="state">Patch ready</span><button id="run" class="button white"><svg><use href="#play"/></svg>Run tests</button><button id="accept" class="button primary" disabled>Apply patch</button></div>
+</div></div>
+</div>
+<div class="insight">
+<div><div class="overline"><svg><use href="#history"/></svg>What If · Interactive example</div><h3>Find the second that matters.</h3><p>Move the clock across the ten-second expiry. See exactly when the original and proposed checks disagree.</p></div>
+<div class="sim"><label for="clock">Elapsed time <output id="seconds" for="clock">10 s</output></label><input type="range" min="5" max="15" step="1" value="10" id="clock"><div class="reads"><div>Original <strong id="oldStatus">Active</strong></div><div>Proposed <strong id="newStatus">Expired</strong></div></div><small id="outcome" role="status">Behavior changes at 10 seconds.</small></div>
+</div></section>
+<section class="content scale" id="scale">
+<div class="overline"><svg aria-hidden="true"><use href="#branch"/></svg>Repository intelligence &amp; overnight mode</div>
+<div class="intro"><h2>Find the right files.<br>Resume a job.</h2><p>See how quickly SSANJ searched a large repository, then resume a sample job after an interruption.</p></div>
+<div class="scalegrid">
+<div><div class="minihead"><svg aria-hidden="true"><use href="#terminal"/></svg>Large repositories</div><h3>Search a codebase with 70,188 files.</h3>
+<p>SSANJ indexed 27,803 source files in Microsoft’s TypeScript repository. The team also tested a three-file edit and rollback.</p>
+<div class="chartbox" aria-live="polite"><div class="chartlabel"><span id="statname">Median warm query</span><strong id="statvalue">24.95 ms</strong></div>
+<div class="minibars" id="indexbars" aria-hidden="true"></div><p id="statnote"></p></div>
+<div class="choices" role="group" aria-label="Repository test results"><button data-metric="0" aria-pressed="true">Warm queries</button><button data-metric="1" aria-pressed="false">Cold builds</button><button data-metric="2" aria-pressed="false">Refresh</button></div></div>
+<div><div class="minihead"><svg aria-hidden="true"><use href="#history"/></svg>Overnight mode · Simulation</div><h3>Resume from the last checkpoint.</h3>
+<p>The local runner records completed work and enforces a budget. Try resuming this sample job after a crash.</p>
+<div class="checkpoint" id="checkpoint" role="status"></div>
+<div class="choices"><button id="resume">Resume job</button><button id="restart">Reset</button></div>
+</div></div>
+<p class="caption">The repository measurements come from a local test on TypeScript revision fa381208. The overnight runner still needs an uninterrupted eight-hour trial on AC power.</p></section>
+<section id="security" class="safety"><div class="content security">
+<div class="blueprint" aria-hidden="true"><div class="rings"><div class="orbit"></div><div class="orbit"></div><div class="orbit"></div><div class="orbit"></div><div class="tile"><img data-brand="controls" src="./assets/brand/Crocodile-Native.png" width="576" height="370" alt="" loading="lazy"></div>
+<span class="mapnode n1"><svg><use href="#branch"/></svg>Worktree</span><span class="mapnode n2"><svg><use href="#lock"/></svg>Policy</span><span class="mapnode n3"><svg><use href="#history"/></svg>Audit log</span></div></div>
+<div><div class="overline"><svg><use href="#lock"/></svg>Enterprise controls · Local preview</div><h2>Decide who can<br>change what.</h2>
+<details open><summary>Roles and organization boundaries</summary><p>Role-based access control (RBAC) limits actions by role. Each change record belongs to an organization. A decision approved on one branch stays scoped to that branch.</p></details>
+<details><summary>Spend limits and emergency stop</summary><p>Set a budget for each candidate and stop further work with a kill switch. The local tests covered these controls. Live single sign-on and independent security review are pending.</p></details>
+<details><summary>Verification tied to the exact edit</summary><p>Each result records its request, attempt, code digest, test version and environment. Editing the code marks the result stale. A delayed response for an earlier edit cannot approve the new one.</p></details>
+<details><summary>Isolate each task</summary><p>SSANJ starts a separate Git worktree for each task. You can inspect a proposed edit while your working files stay in place.</p></details>
+<details><summary>Limit outbound access</summary><p>Set which hosts tools can contact. An outbound proxy checks requests against your project’s allowlist.</p></details>
+<details><summary>Review and roll back</summary><p>Inspect individual changes in VS Code, check the action log, or return to a checkpoint before accepting a patch.</p></details>
+<details><summary>Trace a decision</summary><p>Each audit entry links to the preceding entry with a SHA-256 hash. A reviewer can check that chain for changes against a trusted copy. A valid chain alone cannot tell you whether the code is correct.</p></details>
+<details><summary>Set project rules</summary><p>Use tool hooks to check actions against your own policies. In the development build, project memory can also record protected paths and decisions for the next session.</p></details>
+<details id="architecture"><summary>Technical architecture · Five execution planes</summary><p>Plane 1 routes models and Bring-Your-Own-Key headers; Plane 2 isolates edits in shadow Git worktrees with pre-apply syntax and AST checks; Plane 3 builds a local symbol and call-graph index; Plane 4 runs opt-in isolated local verification tied to the exact code SHA-256; Plane 5 records hash-chained audit entries and selective LIFO rollback.</p></details></div>
+</div></section>
+<section id="compare" class="compare"><div class="content">
+<div class="overline"><svg><use href="#branch"/></svg>Compare coding agents</div>
+<h2>Where SSANJ fits.</h2>
+<p class="comparelead">Choose an agent to compare how you’d review a change, catch a regression, or recover your work.</p>
+<div class="toolbuttons" role="group" aria-label="Compare SSANJ with"><button aria-pressed="false" data-rival="0">Claude Code</button><button aria-pressed="true" data-rival="1">Codex</button><button aria-pressed="false" data-rival="2">Antigravity</button><button aria-pressed="false" data-rival="3">OpenCode</button><button aria-pressed="false" data-rival="4">Cline</button></div>
+<div class="match" id="rival0" hidden><div><div class="cap">SSANJ Code · Development build</div><h3>Keep the rule behind a fix</h3><p>Project DNA records a human-approved decision. Intent Guard checks a proposed change against it, even in a later session.</p><p class="examplecopy">Try protecting a search rule against a patch that would overwrite newer results.</p><a class="textbtn" href="#why" data-show="guard">Explore Intent Guard</a></div><div class="rival"><div class="cap">Alternative workflow</div><h3>Claude Code</h3><p>Claude Code saves checkpoints alongside a conversation and lets you rewind file changes. Specialized subagents can work with their own context and tools.</p><p class="examplecopy">No direct score is available for this tool.</p><div class="refdocs"><span>Official documentation</span><a href="https://code.claude.com/docs/en/checkpointing" target="_blank" rel="noopener">Checkpointing</a><a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener">Subagents</a></div></div></div>
+<div class="match" id="rival1"><div><div class="cap">SSANJ Code · Development build</div><h3>Try two fixes against one failure</h3><p>Parallel Worlds isolates candidate fixes and their budgets. What If can replay the same sequence against both candidates so a reviewer can compare outcomes.</p><p class="examplecopy">In a preliminary five-task pilot, SSANJ and Codex each passed 5/5. The larger evaluation and blinded review are pending.</p><a class="textbtn" href="#why" data-show="worlds">Compare two fixes</a></div><div class="rival"><div class="cap">Alternative workflow</div><h3>Codex</h3><p>Codex supports separate Git worktrees for parallel tasks. You can review the changes from a task before bringing them into your working copy.</p><p class="examplecopy">The small sample leaves performance on larger tasks open.</p><div class="refdocs"><span>Official documentation</span><a href="https://developers.openai.com/codex/app/worktrees/" target="_blank" rel="noopener">Worktrees</a><a href="https://developers.openai.com/codex/app/review/" target="_blank" rel="noopener">Review</a></div></div></div>
+<div class="match" id="rival2" hidden><div><div class="cap">SSANJ Code · Development build</div><h3>Turn a visual bug into a repeatable check</h3><p>SSANJ’s browser repair prototype checks for script errors and horizontal overflow in Chromium. It proposes a patch and repeats the checks on the changed page.</p><p class="examplecopy">In one internal case the console was clean, but the page still overflowed. The original benchmark records that failure.</p><a class="textbtn" href="#benchmarks">See browser results</a></div><div class="rival"><div class="cap">Alternative workflow</div><h3>Antigravity</h3><p>Google Antigravity organizes plans, diffs and browser recordings into artifacts that let a reviewer inspect the agent’s work.</p><p class="examplecopy">A separate test session is pending.</p><div class="refdocs"><span>Official documentation</span><a href="https://antigravity.google/docs/artifacts/" target="_blank" rel="noopener">Artifacts</a><a href="https://antigravity.google/docs/ide/browser-recordings/" target="_blank" rel="noopener">Browser recordings</a></div></div></div>
+<div class="match" id="rival3" hidden><div><div class="cap">SSANJ Code · Development build</div><h3>Check the patch before accepting it</h3><p>SSANJ can check syntax, protected files and available repository tests. An older passing result expires when the patch changes.</p><p class="examplecopy">All 20 issues for a shared-model comparison are ready. Provider limits have left zero scored pairs.</p><a class="textbtn" href="#paired">Inspect the historical trial</a></div><div class="rival"><div class="cap">Alternative workflow</div><h3>OpenCode</h3><p>OpenCode supports custom agents and permissions that allow, deny or ask for approval before a tool runs.</p><p class="examplecopy">The earlier 16-issue trial used different models.</p><div class="refdocs"><span>Official documentation</span><a href="https://opencode.ai/docs/agents/" target="_blank" rel="noopener">Agents</a><a href="https://opencode.ai/docs/permissions/" target="_blank" rel="noopener">Permissions</a></div></div></div>
+<div class="match" id="rival4" hidden><div><div class="cap">SSANJ Code · Development build</div><h3>Undo one change and keep your work</h3><p>Time Machine replays the history of a change and uses a three-way restore to separate a proposed edit from later user work.</p><p class="examplecopy">Try undoing the search patch while keeping a teammate’s notes.</p><a class="textbtn" href="#why" data-show="timeline">Try Time Machine</a></div><div class="rival"><div class="cap">Alternative workflow</div><h3>Cline</h3><p>Cline separates planning from execution with Plan and Act modes. Its checkpoints can restore project files while retaining conversation context.</p><p class="examplecopy">Workflow comparison only.</p><div class="refdocs"><span>Official documentation</span><a href="https://docs.cline.bot/core-workflows/plan-and-act" target="_blank" rel="noopener">Plan and Act</a><a href="https://docs.cline.bot/core-workflows/checkpoints" target="_blank" rel="noopener">Checkpoints</a></div></div></div>
+
+<p class="caption">Third-party workflows reflect the linked documentation. The named providers do not sponsor or endorse this comparison. The five-task Codex pilot and historical OpenCode run are too limited to establish overall parity or a speed advantage.</p></div></section>
+<section id="benchmarks" class="content bench">
+<div class="overline"><svg><use href="#terminal"/></svg>Internal benchmarks</div>
+<div class="intro"><h2>How it performed.</h2><p>Developer-reported results from internal builds. Each suite measures a different part of the workflow. Independent replication is pending.</p></div>
+<div class="reportline">19 December 2026 <span>Enterprise build · Local results</span></div>
+<div class="results latest">
+<article><div>49<span>/50</span></div><h3>Enterprise checks</h3><p>49 reported passes. One Companion check needs two physical displays with different scaling.</p></article>
+<article><div>24<span>/24</span></div><h3>Threaded Python checks</h3><p>The local Python runner passed all 20 overlapping retry cases and four other checks. Hosted execution is unavailable.</p></article>
+<article><div>6<span>/6</span></div><h3>Build and regression checks</h3><p>Worker and CLI syntax, TypeScript and web reliability checks passed locally. External review is pending.</p></article></div>
+<details class="coverage"><summary>What did the 50 enterprise checks cover?</summary>
+<p>Each group had five variants. The team reported 18 of 30 overall work items complete and 12 blocked. A passing test covers a specific behavior in that build.</p>
+<ul><li><span>Change records</span><b>5/5</b></li><li><span>Project DNA</span><b>5/5</b></li><li><span>Intent Guard</span><b>5/5</b></li><li><span>What If</span><b>5/5</b></li><li><span>Time Machine</span><b>5/5</b></li><li><span>Parallel Worlds</span><b>5/5</b></li><li><span>Digital Twin · synthetic</span><b>5/5</b></li><li><span>Companion · one blocked</span><b>4/5</b></li><li><span>Review panel · component</span><b>5/5</b></li><li><span>Enterprise controls</span><b>5/5</b></li></ul>
+<p>The review panel was tested at phone, tablet and desktop sizes. Full chat integration and Digital Twin calibration on measured workloads still need validation.</p></details>
+<details class="coverage"><summary>What happened on earlier failures?</summary><p>Four previously missed cases passed on replay. Six fresh development tasks passed on the first attempt, so there were no initial failures from which to measure recovery. The original scores remain below.</p></details>
+<div class="reportline earlier">Earlier evaluations <span>Separate task suites</span></div>
+<div class="results">
+<article><div>96<span>/100</span></div><h3>Coding tasks</h3><p>92 solved on the first attempt and four more after repair.</p></article>
+<article><div>48<span>/50</span></div><h3>Multi-file fixes</h3><p>Two runs across generated repositories, with unrelated notes preserved in all 50.</p></article>
+<article><div>19<span>/20</span></div><h3>Browser repairs</h3><p>Chromium checked the repaired pages for script errors and horizontal overflow.</p></article></div>
+<button class="textbtn" data-open="method">Read the test methodology</button>
+<section id="paired">
+<div class="overline"><svg><use href="#repo"/></svg>Exploratory trial · Updated 19 December 2026</div>
+<div class="intro"><h2>16 historical bugs.<br>11 projects.</h2><p>Two agents worked from earlier versions of public JavaScript projects. Each task reproduced a historical bug. Tests checked the resulting patch.</p></div>
+<p class="trialnote"><b>Historical results</b> · Different models, with 15 forced OpenCode shutdowns. These results cannot establish which agent is faster or more capable.</p><div class="chart">
+<div class="barlabel"><b>SSANJ Code</b><small>GPT-OSS 120B · Groq</small><strong>12 / 16</strong></div>
+<div class="bar"><i style="width:75%"></i></div>
+<div class="barlabel"><b>OpenCode 1.19.3</b><small>Nemotron 3.5 Super VL · OpenCode Free</small><strong>4 / 16</strong></div>
+<div class="bar"><i style="width:25%"></i></div></div>
+<div class="limits"><h3>What the scores mean</h3><p>The agents used <b>different models</b>. The runner stopped 15 OpenCode processes after a 75-second limit and a five-second grace period. Three left passing patches behind. SSANJ hit a provider limit on one issue. These scores describe the files graded at the end of each run. The exact time each patch first passed is unknown.</p></div>
+<details class="ledger"><summary>Explore all 16 issues</summary>
+<div class="filterset" role="group" aria-label="Filter historical issues"><button data-filter="all" aria-pressed="true">All 16</button><button data-filter="both_passed" aria-pressed="false">Both solved 4</button><button data-filter="ssanj_only" aria-pressed="false">SSANJ only 8</button><button data-filter="both_failed" aria-pressed="false">Neither solved 4</button></div>
+<p class="caption">All four issues OpenCode solved also passed with SSANJ. One SSANJ request exceeded a provider limit and counts as a failure.</p>
+<table><caption id="numrows" aria-live="polite">16 issues</caption><thead><tr><th>Project and revision</th><th>SSANJ</th><th>OpenCode</th></tr></thead><tbody><tr data-outcome="both_passed"><th scope="row"><a href="https://github.com/jshttp/range-parser" target="_blank" rel="noopener">jshttp/range-parser</a><small>GH-01 · b49e00f6</small></th><td class="ok">Pass</td><td class="ok">Pass</td></tr>
+<tr data-outcome="ssanj_only"><th scope="row"><a href="https://github.com/jshttp/range-parser" target="_blank" rel="noopener">jshttp/range-parser</a><small>GH-02 · 4f3b0912</small></th><td class="ok">Pass</td><td class="miss">Fail</td></tr>
+<tr data-outcome="both_passed"><th scope="row"><a href="https://github.com/lukeed/dset" target="_blank" rel="noopener">lukeed/dset</a><small>GH-03 · 5e2b4c66</small></th><td class="ok">Pass</td><td class="ok">Pass</td></tr>
+<tr data-outcome="both_failed"><th scope="row"><a href="https://github.com/lukeed/dset" target="_blank" rel="noopener">lukeed/dset</a><small>GH-04 · e6ef708b</small></th><td class="miss">Fail</td><td class="miss">Fail</td></tr>
+<tr data-outcome="ssanj_only"><th scope="row"><a href="https://github.com/lukeed/mri" target="_blank" rel="noopener">lukeed/mri</a><small>GH-05 · ad57e8b9</small></th><td class="ok">Pass</td><td class="miss">Fail</td></tr>
+<tr data-outcome="ssanj_only"><th scope="row"><a href="https://github.com/lukeed/mri" target="_blank" rel="noopener">lukeed/mri</a><small>GH-06 · 22df50ca</small></th><td class="ok">Pass</td><td class="miss">Fail</td></tr>
+<tr data-outcome="ssanj_only"><th scope="row"><a href="https://github.com/lukeed/dlv" target="_blank" rel="noopener">lukeed/dlv</a><small>GH-07 · 250e18e9</small></th><td class="ok">Pass</td><td class="miss">Fail</td></tr>
+<tr data-outcome="both_failed"><th scope="row"><a href="https://github.com/sindresorhus/camelcase" target="_blank" rel="noopener">sindresorhus/camelcase</a><small>GH-08 · 6b271bd4</small></th><td class="miss">Fail</td><td class="miss">Fail</td></tr>
+<tr data-outcome="both_passed"><th scope="row"><a href="https://github.com/sindresorhus/camelcase" target="_blank" rel="noopener">sindresorhus/camelcase</a><small>GH-09 · d0ca7964</small></th><td class="ok">Pass</td><td class="ok">Pass</td></tr>
+<tr data-outcome="both_failed"><th scope="row"><a href="https://github.com/sindresorhus/decamelize" target="_blank" rel="noopener">sindresorhus/decamelize</a><small>GH-10 · 0eb37b4e</small></th><td class="miss">Fail</td><td class="miss">Fail</td></tr>
+<tr data-outcome="ssanj_only"><th scope="row"><a href="https://github.com/sindresorhus/decamelize" target="_blank" rel="noopener">sindresorhus/decamelize</a><small>GH-11 · 365e2e90</small></th><td class="ok">Pass</td><td class="miss">Fail</td></tr>
+<tr data-outcome="ssanj_only"><th scope="row"><a href="https://github.com/sindresorhus/parse-ms" target="_blank" rel="noopener">sindresorhus/parse-ms</a><small>GH-13 · b2221004</small></th><td class="ok">Pass</td><td class="miss">Fail</td></tr>
+<tr data-outcome="both_failed"><th scope="row"><a href="https://github.com/sindresorhus/normalize-url" target="_blank" rel="noopener">sindresorhus/normalize-url</a><small>GH-14 · cf2aed88</small></th><td class="miss">Fail</td><td class="miss">Fail</td></tr>
+<tr data-outcome="both_passed"><th scope="row"><a href="https://github.com/sindresorhus/escape-string-regexp" target="_blank" rel="noopener">sindresorhus/escape-string-regexp</a><small>GH-15 · 732905da</small></th><td class="ok">Pass</td><td class="ok">Pass</td></tr>
+<tr data-outcome="ssanj_only"><th scope="row"><a href="https://github.com/lukeed/klona" target="_blank" rel="noopener">lukeed/klona</a><small>GH-17 · 81c1485b</small></th><td class="ok">Pass</td><td class="miss">Fail</td></tr>
+<tr data-outcome="ssanj_only"><th scope="row"><a href="https://github.com/jshttp/fresh" target="_blank" rel="noopener">jshttp/fresh</a><small>GH-16 · 86b4548a</small></th><td class="ok">Pass</td><td class="miss">Fail</td></tr></tbody></table>
+</details>
+<details><summary>How the comparison worked</summary><p>Each project started from a snapshot taken before the original fix. The team removed the Git history and solution commits, then checked that the grader rejected the original bug and accepted the historical fix. Prior model exposure to public code is unknown.</p><p>SSANJ solved 12 on its first patch. No repair ran on this set. Both tools preserved a separate notes file in all 16 runs. This small sample covers JavaScript utilities and leaves large applications and other languages untested.</p></details>
+<details><summary>Why we withdrew the speed comparison</summary><p>The first runner recognized timeout exit codes but missed processes the system killed with a signal. Fifteen runs ended at around 80 seconds. Only one OpenCode process exited normally. A passing edit can exist even when a process times out, and the old logs cannot establish when those edits were written.</p><p>The updated runner tracks the first edit, saved versions before the deadline, the first passing version, and process exit separately. It passed 12 local lifecycle checks. Those tests validate the measurement tool. A new comparison has yet to be scored.</p></details>
+<details><summary>Which four issues did SSANJ miss?</summary>
+<p><b>GH-04 · dset</b> — The patch treated a numeric string as an object key when the project expected an array index.</p>
+<p><b>GH-08 · camelcase</b> — The response contained no code block the patcher could read.</p>
+<p><b>GH-10 · decamelize</b> — A later attempt passed. The original failure stays in the score.</p>
+<p><b>GH-14 · normalize-url</b> — The provider rejected the full request. A smaller input fit, but the retry still produced no usable patch.</p></details>
+<details><summary>What will the next comparison test?</summary><p>All 20 fresh issues have passed qualification. The original versions fail their tests and the historical fixes pass. The plan is to give both agents the same model and budget.</p><p>The pilot remains unscored. Provider access, request limits, and local processing time prevented a matched run. No pilot results contribute to the figures above.</p></details>
+<details><summary>What happened when a repair made things worse?</summary><p>In a five-task replay, model-generated checks led the agent to break a working solution. The score fell from four passes to three. The team left those automatic probes off and made a simpler check available for syntax, protected files, and repository tests.</p><p>The simpler check added an average of 139 ms in the 16-issue run. No repairs ran in that trial. A separate five-case offline test checked rollback after a regression, a protected-file edit, and an interruption. It also checked acceptance of a valid fix and preservation of an already correct patch. All five cases passed.</p></details>
+</section>
+</section>
+<section id="future" class="vision"><div class="content"><div class="overline"><img data-brand="vision" src="./assets/brand/Wordmark-Native.png" width="788" height="102" alt="SSANJ Code" loading="lazy"><span>Product direction</span></div>
+<h2>Make the next fix<br>easier to trust.</h2>
+<p>A fix should leave a record of the bug, the decision behind it and the checks that passed. The next person changing that code can see why the rule exists.</p>
+<a class="button white" href="#roadmap">Explore the roadmap</a></div></section>
+<section class="road content" id="roadmap"><div><div class="overline"><svg><use href="#branch"/></svg>Product roadmap</div><h2>What’s next.</h2><p>Development status as of 19 December 2026. Release availability varies by version.</p><button class="textbtn" data-open="release">Version 3.4 release notes</button></div>
+<ol><li><small>Available in the project</small><h3>Review work in your editor</h3><p>Start with the CLI or VS Code extension. Separate Git worktrees keep edits apart, and inline diffs let you choose which changes to keep.</p></li>
+<li><small>Local validation</small><h3>Connect the seven tools to chat</h3><p>The change review panel has been tested separately. The next step is to connect it to the chat screen and verify a complete request with the features enabled.</p></li>
+<li><small>Hardware &amp; workload testing</small><h3>Test longer jobs and real displays</h3><p>Run Companion on two displays with different scaling, test ten minutes each on AC and battery, and complete the eight-hour overnight run. Digital Twin still needs calibration against a measured workload.</p></li>
+<li><small>Independent evaluation</small><h3>Compare tools under equal conditions</h3><p>The 25-task comparison, blinded review and shared-model trial on 20 held-out issues remain open.</p></li>
+<li><small>Enterprise release on hold</small><h3>Prepare a 25-developer pilot</h3><p>No developers have enrolled. The team still needs release and rollback owners, support coverage, independent security review, Windows signing and approval. Live SSO and hosted Python verification remain outside the proposed pilot.</p></li></ol></section>
+<section id="faq"><div class="content faqwrap"><div><div class="overline"><svg><use href="#terminal"/></svg>Developer FAQ</div><h2>Before you start.</h2></div><div>
+<details open><summary>Where can I use SSANJ Code?</summary><p>Use the terminal CLI for repository tasks, the VS Code extension for inline review, or the web app for chat. Open the GitHub release page to check the assets and installation instructions for your version.</p><button class="textbtn" data-open="install">See installation options</button></details>
+<details><summary>Can I run a model locally?</summary><p>The project supports local Ollama models and hosted providers. Development tests used local Qwen models as well as hosted models on Cloudflare and Groq. With a hosted route, the selected provider receives the context sent for inference. Review routing and fallback settings before using sensitive code.</p></details>
+<details><summary>What does a passing test guarantee?</summary><p>A pass applies to the cases and revision checked. In the latest local build a thread-safe cache passed 24 CPython checks. Changing the answer invalidates its result. The hosted chat has no external CPython endpoint for these threaded checks.</p></details>
+<details><summary>How does SSANJ work with other tools?</summary><p>Model Context Protocol (MCP) lets you connect external tools. Project hooks can check a proposed action before it runs and record the outcome afterward. Review each connected tool’s permissions and data access.</p></details>
+<details><summary>What happens if a model is unavailable?</summary><p>In a development trial, the worker switched from a failed OpenRouter request to a configured Cloudflare model. Availability and cost depend on the routes you enable. For repeatable tests, keep the provider fixed and record any errors.</p></details>
+<details><summary>Is it ready for an enterprise rollout?</summary><p>The enterprise release and external pilot are on hold. The team has reproduced an unsigned Windows build. Signing, independent review, hardware checks and pilot approval remain open.</p></details>
+<details><summary>Are these benchmarks independent?</summary><p>The SSANJ team ran the tests. Public project snapshots provide realistic bugs, but the samples are small. No scores here claim parity with Claude Code, Codex, or Antigravity.</p><a href="#paired" class="textbtn">Inspect the paired evaluation</a></details>
+</div></div></section>
+<section class="end"><div class="content"><h2>Bring SSANJ to your repo.</h2><button class="button primary" data-open="install"><svg><use href="#download"/></svg>Get SSANJ Code</button></div></section>
+</main>
+<footer id="notices"><div class="content footgrid"><div class="brandbox"><a class="brand" href="#main" aria-label="SSANJ Code home"><img data-brand="footer" src="./assets/brand/SSANJ-CODE-Native.png" width="788" height="504" alt="" loading="lazy"></a></div><div class="footcol"><div class="footlinks"><a href="#why">Product</a><a href="#patchdemo">Patch demo</a><a href="#compare">Compare</a><a href="#benchmarks">Benchmarks</a><a href="#faq">FAQ</a><a href="https://github.com/ss-coder22/ssanj-code#readme" target="_blank" rel="noopener">Docs</a><a href="https://github.com/ss-coder22/ssanj-code/releases" target="_blank" rel="noopener">Releases</a><a href="https://github.com/ss-coder22/ssanj-code/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a><a href="https://github.com/ss-coder22/ssanj-code" target="_blank" rel="noopener">GitHub</a></div><p class="footcopy">© 2026 Sanjai Suri (Orbzz.tech)</p></div></div>
+<div class="content credits"><div><p>SSANJ Code is an independent project. Third-party names belong to their respective owners. References do not imply affiliation or endorsement.</p></div>
+<div class="notices"><button data-open="rights">Copyright &amp; licenses</button><a href="mailto:legal@orbzz.tech">IP inquiries</a><button id="footer-motion">Pause motion</button></div></div></footer>
+<dialog id="rights" aria-labelledby="rights-heading">
+<button class="close" aria-label="Close"><svg><use href="#close"/></svg></button>
+<div class="overline"><img data-brand="rights" src="./assets/brand/Crocodile-Native.png" width="576" height="370" alt="" loading="lazy">SSANJ Code</div>
+<h2 id="rights-heading">Copyright &amp; licenses</h2>
+<p>© 2026 Sanjai Suri (Orbzz.tech). Rights in original site material are reserved where applicable, subject to any licenses granted and rights provided by law.</p>
+<h3>Software and branding</h3>
+<p>The <a href="https://github.com/ss-coder22/ssanj-code/blob/main/LICENSE" target="_blank" rel="noopener">repository’s MIT license</a> sets out the permissions for software it covers. This notice leaves those permissions unchanged. See the <a href="https://github.com/ss-coder22/ssanj-code/blob/main/TRADEMARKS.md" target="_blank" rel="noopener">trademark policy</a>, <a href="https://github.com/ss-coder22/ssanj-code/blob/main/LEGAL_NOTICE.md" target="_blank" rel="noopener">legal notice</a> and <a href="https://github.com/ss-coder22/ssanj-code/blob/main/SECURITY.md" target="_blank" rel="noopener">security policy</a>.</p>
+<h3>Independent comparisons</h3>
+<p>Product names identify the tools discussed. SSANJ Code has no affiliation with or endorsement from the providers mentioned. Trademarks and third-party materials remain with their respective owners.</p>
+<p>The examples are simulations. The team reported the benchmark results for the listed builds and conditions. Results may differ with other versions, models, budgets and tasks.</p>
+<h3>Design credits</h3>
+<p>The mountain and forest illustrations were generated with AI. This site uses Inter by the Inter Project Authors under the SIL Open Font License 1.1.</p>
+<details><summary>Inter copyright and full font license</summary><pre class="license-copy">Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+&quot;Font Software&quot; refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+&quot;Reserved Font Name&quot; refers to any names specified as such after the
+copyright statement(s).
+
+&quot;Original Version&quot; refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+&quot;Modified Version&quot; refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+&quot;Author&quot; refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+</pre></details>
+<h3>Permissions and corrections</h3>
+<p>For a rights concern or correction, email <a href="mailto:legal@orbzz.tech">legal@orbzz.tech</a> with the page link, the material in question and a way to reach you.</p>
+</dialog>
+<dialog id="install" aria-labelledby="install-heading"><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button><div class="overline">Get started</div><h2 id="install-heading">Choose your workspace.</h2>
+<a class="option" data-option="cli" href="https://github.com/ss-coder22/ssanj-code/releases/tag/v3.4.0" target="_blank" rel="noopener"><svg><use href="#terminal"/></svg><div><b>Terminal CLI · v3.4.0</b><p>Download ssanj-code-3.4.0.tgz from GitHub Releases and install it with npm.</p></div></a>
+<a class="option" data-option="vscode" href="https://github.com/ss-coder22/ssanj-code/releases/tag/v3.4.0" target="_blank" rel="noopener"><svg><use href="#editorMark"/></svg><div><b>VS Code · v3.1.1 VSIX</b><p>Download ssanj-code-acp-3.1.1.vsix from Release v3.4.0 and choose Install from VSIX.</p></div></a>
+<a class="option" data-option="webapp" href="https://orbzz.tech/ai" target="_blank" rel="noopener"><img data-brand="install" src="./assets/brand/Crocodile-Native.png" width="576" height="370" alt="" loading="lazy"><div><b>Open the web app</b><p>Start a chat in your browser at orbzz.tech/ai.</p></div></a>
+<details class="cmd-disclosure"><summary>Terminal, Dots, Companion &amp; Eval commands</summary>
+<div class="subpanel-body">
+<div class="cmdtabs" role="group" aria-label="Choose command"><button type="button" data-cmdkey="cli" aria-pressed="true">Terminal CLI (v3.4.0)</button><button type="button" data-cmdkey="vscode" aria-pressed="false">VS Code VSIX (v3.1.1)</button><button type="button" data-cmdkey="dots" aria-pressed="false">SSANJ Dots</button><button type="button" data-cmdkey="companion" aria-pressed="false">Desktop Companion</button><button type="button" data-cmdkey="eval" aria-pressed="false">Run Eval Suite</button><button type="button" data-cmdkey="bench" aria-pressed="false">Heavy-Load Bench</button></div>
+<div class="cmdbar"><input id="install-cmd-input" class="cmdinput" type="text" readonly aria-label="Selected CLI command" value="npm i -g https://github.com/ss-coder22/ssanj-code/releases/download/v3.4.0/ssanj-code-3.4.0.tgz"><button type="button" id="install-cmd-copy" class="cmdcopy">Copy</button></div>
+<small id="install-cmd-status" role="status" style="display:block;margin-top:6px;color:#535747"></small>
+</div></details></dialog>
+<dialog id="release" aria-labelledby="release-heading"><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button><div class="overline">Release notes</div><h2 id="release-heading">SSANJ Code 3.4.0</h2><h3>Published artifacts</h3><p>GitHub Release <b>v3.4.0</b> ships the Terminal CLI tarball (<code>ssanj-code-3.4.0.tgz</code>) with 15 optional desktop companions alongside the VS Code extension package (<code>ssanj-code-acp-3.1.1.vsix</code>).</p><a class="textbtn" href="https://github.com/ss-coder22/ssanj-code/releases/tag/v3.4.0" target="_blank" rel="noopener">View Release v3.4.0 on GitHub</a></dialog>
+<dialog id="method" aria-labelledby="method-heading"><button class="close" aria-label="Close"><svg><use href="#close"/></svg></button><div class="overline">Methodology</div><h2 id="method-heading">Inside the tests.</h2><p>These are developer-reported results from internal builds. Independent replication is pending.</p>
+<h3>Coding · 96/100</h3><p>The v3 suite used Qwen 2.5 Coder 32B on Cloudflare. Of eight initial failures, four recovered after one repair. The remaining cases involved an ambiguous queue rule, a code extraction bug, a nested-object update, and a duration parser. Each task had a known passing and failing example for checking its evaluator.</p>
+<h3>Repositories · 48/50</h3><p>Local Qwen 7B solved 18 of 20 cases. Cloudflare Qwen 32B solved a separate set of 30. All repositories were generated for testing.</p>
+<h3>Browser · 19/20</h3><p>Local Qwen 7B edited controlled examples. One horizontal overflow remained. It passed on a later development replay, which leaves the original score unchanged. The checks did not cover full visual quality or accessibility.</p></dialog>
+<script src="script.js"></script>
+<script src="explore.js"></script>
+<script src="motion.js"></script>
+</body></html>
 
-  <main>
-    <!-- AI RUNTIME-INSPIRED 3D SHADER + DOT-MATRIX HERO -->
-    <section class="hero">
-      <canvas id="shaderBg" aria-hidden="true"></canvas>
-      <canvas id="asciiSky" aria-hidden="true"></canvas>
-      <div class="hero-vignette" aria-hidden="true"></div>
-
-      <div class="hero-center">
-        <div class="trust-pill">
-          <span class="pulse-dot"></span>
-          ZERO-TRUST 6-PLANE ENGINE · 48/48 SELF-TESTS · 15 SAFE COMPANIONS
-        </div>
-
-        <h1 class="pixel-hero">
-          VERIFIABLE, EGRESS-SAFE<br />
-          <span class="glow">AI CODING AGENTS</span>
-        </h1>
-
-        <p class="hero-sub">
-          Autonomous engineering built for security-sensitive repositories — combining
-          <strong>ACID shadow Git worktrees</strong>, a <strong>wire-level egress firewall</strong>,
-          <strong>SHA-256 hash-chained audit trails</strong>, <strong>Always-On SSANJ Dots</strong>, <strong>15 Animated Desktop Companions</strong>, parallel swarms, universal MCP, and VS Code inline hunk diffs.
-        </p>
-
-        <div class="install-shell">
-          <div class="install-tabs" role="tablist">
-            <button class="install-tab active" data-install="cli">Terminal CLI</button>
-            <button class="install-tab" data-install="dots">SSANJ Dots</button>
-            <button class="install-tab" data-install="companion">Desktop Companion</button>
-            <button class="install-tab" data-install="vscode">VS Code Studio</button>
-            <button class="install-tab" data-install="eval">Run Eval Suite</button>
-            <button class="install-tab" data-install="bench">Heavy-Load Bench</button>
-          </div>
-          <div class="install-row">
-            <div class="install-cmd"><span class="p">$</span><span id="installCmdText">npm i -g https://github.com/ss-coder22/ssanj-code/releases/download/v3.4.0/ssanj-code-3.4.0.tgz</span></div>
-            <button class="copy-btn" id="copyBtn">Copy</button>
-          </div>
-        </div>
-
-        <div class="hero-ctas">
-          <a id="heroDownloadCta" class="btn btn-primary" href="https://github.com/ss-coder22/ssanj-code/releases/latest" target="_blank" rel="noreferrer">Download SSANJ Code v3.4</a>
-          <a id="heroWebCta" class="btn btn-glass" href="https://orbzz.tech/ai">Launch SSANJ.AI Web</a>
-        </div>
-      </div>
-
-      <!-- 4-METRIC REAL TELEMETRY BAR -->
-      <div class="telemetry-bar" aria-label="Verified Heavy-Load Telemetry">
-        <div class="metric-cell">
-          <div class="metric-val">991ms</div>
-          <div class="metric-lbl">10 Concurrent Shadow Worktrees (p50 · 0 Leaks)</div>
-        </div>
-        <div class="metric-cell">
-          <div class="metric-val">3,774/s</div>
-          <div class="metric-lbl">SHA-256 Audit Ledger (5ms Tamper Detect)</div>
-        </div>
-        <div class="metric-cell">
-          <div class="metric-val crimson">50 / 50</div>
-          <div class="metric-lbl">Egress Exfil Attacks Blocked (403 in 56ms)</div>
-        </div>
-        <div class="metric-cell">
-          <div class="metric-val">1.64ms</div>
-          <div class="metric-lbl">Semantic Index (69,430 AST Call Edges)</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- LIVE INTERACTIVE TERMINAL SHOWCASE -->
-    <section class="band" id="terminal-demo">
-      <div class="container">
-        <div class="sec-head">
-          <div class="sec-kicker">Interactive Runtime Preview · Zero External Core Dependencies</div>
-          <h2>Inspect Every Plane Before It Touches Main.</h2>
-          <p class="sec-desc">
-            Switch between parallel worktree swarms, live AST/LSP Proof Bundles, automated PR/CI self-healing, and SWE-bench-lite eval scorecards.
-          </p>
-        </div>
-
-        <div class="terminal">
-          <div class="term-bar">
-            <div class="term-dots"><i></i><i></i><i></i></div>
-            <div class="term-title">ssanj-code v3.4.0 — Always-On 6-Plane Zero-Trust Engine</div>
-            <div class="term-title" style="color:var(--olive-bright);">48/48 TESTS + D1 E2E PASS</div>
-          </div>
-          <div class="term-tabs">
-            <button class="term-tab active" data-demo="swarm">/swarm</button>
-            <button class="term-tab" data-demo="dots">/dot (Always-On)</button>
-            <button class="term-tab" data-demo="agent">/agent + Proof</button>
-            <button class="term-tab" data-demo="prci">/pr &amp; /fix-ci</button>
-            <button class="term-tab" data-demo="eval">/eval &amp; /design</button>
-          </div>
-          <div class="term-body" id="termBody"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6-PLANE ARCHITECTURE BENTO -->
-    <section class="band" id="architecture">
-      <div class="container">
-        <div class="sec-head">
-          <div class="sec-kicker">6-Plane Architecture · Systems Engineering First</div>
-          <h2>Built for Regulated, Always-On Repos.</h2>
-          <p class="sec-desc">
-            Other agents mutate your live working tree and hope tests pass. SSANJ Code isolates every edit, enforces wire-level egress rules, and proves correctness cryptographically.
-          </p>
-        </div>
-
-        <div class="bento">
-          <div class="card wide">
-            <span class="card-tag">PLANE 1 · ATOMIC ISOLATION</span>
-            <h3>ACID Shadow Git Worktrees + 1-Click Checkpoint Rewind</h3>
-            <p>
-              Every <code>/agent</code> and <code>/swarm</code> lane runs in an isolated shadow Git worktree backed by a Write-Ahead Log and LIFO Saga rollback. Accept or reject individual hunks in VS Code, or roll back leaving your repo byte-for-byte untouched.
-            </p>
-            <div class="chips">
-              <span class="chip">tx_begin</span>
-              <span class="chip">tx_checkpoint</span>
-              <span class="chip">tx_rewind</span>
-              <span class="chip">tx_rollback</span>
-              <span class="chip">4-Lens Proof Bundle</span>
-            </div>
-          </div>
-
-          <div class="card">
-            <span class="card-tag crimson">PLANE 2 · ZERO-TRUST FIREWALL</span>
-            <h3>AST Gate, Egress Proxy &amp; SHA-256 Audit</h3>
-            <p>
-              Blocks obfuscated evals, <code>rg --pre</code> / SQLite <code>.shell</code> attacks, and unlisted outbound hosts before execution. Every tool action is chained in <code>.ssanj/audit.jsonl</code>.
-            </p>
-          </div>
-
-          <div class="card">
-            <span class="card-tag">PLANE 3 · LONG-HORIZON AUTONOMY</span>
-            <h3>Parallel Swarms, Auto-Compaction &amp; Native Tool JSON</h3>
-            <p>
-              Speaks native OpenAI, Anthropic, and Gemini streaming <code>tool_calls</code> (with Ollama XML fallback), compacts memory at 72% budget, and checks cross-lane file conflicts automatically.
-            </p>
-          </div>
-
-          <div class="card">
-            <span class="card-tag">PLANE 4 · UNIVERSAL ECOSYSTEM</span>
-            <h3>Zero-Dep MCP + 1.6ms Index + PreToolUse Hooks</h3>
-            <p>
-              Drop in any <code>.mcp.json</code> (stdio + Streamable HTTP), query 69,430+ AST call edges in 1.6ms via <code>/index</code>, and enforce custom <code>.ssanj/hooks.json</code> policies.
-            </p>
-          </div>
-
-          <div class="card">
-            <span class="card-tag">PLANE 5 · CLOSED-LOOP VERIFICATION</span>
-            <h3>PR/CI Self-Healing, Design-to-Code &amp; VS Code Diffs</h3>
-            <p>
-              Open PRs with embedded 4-Lens Proof Bundles (<code>/pr</code>), auto-fix failing GitHub Actions (<code>/fix-ci</code>), iterate UI mockups against live CDP (<code>/design</code>), and review hunks inline in VS Code.
-            </p>
-          </div>
-
-          <div class="card wide">
-            <span class="card-tag crimson">PLANE 6 · ALWAYS-ON SSANJ DOTS (LOCAL + PC-OFF CLOUD)</span>
-            <h3>Proactive Background Agents, Approval Inbox &amp; Desktop Croc Buddy</h3>
-            <p>
-              Run persistent <code>ci-watchdog</code>, <code>security-patrol</code>, <code>repo-indexer</code>, <code>eval-monitor</code>, and <code>cloud-url-watch</code> agents even while your laptop is shut down via <strong>Cloudflare Cron + D1 sync</strong> (zero free-tier token burn via AES-256 BYOK) or GitHub Actions. Desktop Croc Buddy pops native Windows notifications the moment any check-in needs approval.
-            </p>
-            <div class="chips">
-              <span class="chip">/dot create</span>
-              <span class="chip">ssanj --dots-daemon</span>
-              <span class="chip">/dot cloud sync</span>
-              <span class="chip">Cloudflare Cron (5m)</span>
-              <span class="chip">Croc Buddy Alerts</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- DESKTOP COMPANION (15 ZERO-CONFLICT SAFE ANIMATED PETS) -->
-    <section class="band" id="companions">
-      <div class="container">
-        <div class="sec-head">
-          <div class="sec-kicker">Zero-Conflict Mascot Roster · Screened Against AI/CLI Trademarks</div>
-          <h2>Choose Your Desktop Companion.</h2>
-          <p class="sec-desc">
-            Pick any of 15 trademark-clear originals — each with tailored pixel animations (jaw snaps, wing flaps, gill pulses, stinger twitches, and orb balance) synced live to CLI &amp; Windows Desktop.
-          </p>
-        </div>
-
-        <div class="companion-panel">
-          <div class="companion-top">
-            <div style="font-size:13.5px;font-weight:700;">15 Safe Original Pets <span id="activeCompanionPill" style="color:var(--olive-bright);font-family:var(--mono);font-size:12px;margin-left:8px;">Active: 01 Apex Crocodile</span></div>
-            <div class="pet-mode-tabs">
-              <button class="pet-mode-btn active" data-petmode="idle">Idle</button>
-              <button class="pet-mode-btn" data-petmode="working">Working</button>
-              <button class="pet-mode-btn" data-petmode="alert">Alert</button>
-            </div>
-          </div>
-          <div class="companion-list" id="companionList"></div>
-          <div class="companion-foot">
-            <div><span style="color:var(--olive);margin-right:8px;">$</span><span id="companionCmdText">/companion select apex-croc</span></div>
-            <button class="copy-btn" id="copyCompanionBtn">Copy Command</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- HEAVY-LOAD BENCHMARKS -->
-    <section class="band" id="benchmarks">
-      <div class="container">
-        <div class="sec-head">
-          <div class="sec-kicker">Reproducible Proof · Run ssanj --benchmark &amp; ssanj --eval</div>
-          <h2>Measured Under Real Load. Zero Mocked Numbers.</h2>
-          <p class="sec-desc">
-            Executed on Node.js v22 against a 1,194-file production monorepo (5,487 symbols · 69,430 AST call edges).
-          </p>
-        </div>
-
-        <div class="bento">
-          <div class="card">
-            <span class="card-tag">SHADOW WORKTREES</span>
-            <h3>10 Concurrent Lanes · 991ms p50</h3>
-            <p>10 simultaneous isolated Git worktrees (<code>begin</code> → edit → checkpoint → diff → rollback) with <strong>0 cross-lane leaks</strong> and <strong>0 bytes</strong> left dirty.</p>
-          </div>
-          <div class="card">
-            <span class="card-tag crimson">CRYPTOGRAPHIC AUDIT</span>
-            <h3>1,000 Entries · 3,774 writes/sec</h3>
-            <p>Full 1,000-entry SHA-256 chain verification in <strong>3ms</strong>; 1-byte tamper injection at seq <code>#500</code> detected deterministically in <strong>5ms</strong>.</p>
-          </div>
-          <div class="card">
-            <span class="card-tag crimson">EGRESS ATTACK STORM</span>
-            <h3>100 Concurrent Reqs · 56ms Total</h3>
-            <p>50 allowlisted requests passed; <strong>50/50 unauthorized exfiltration hosts</strong> blocked with <code>403 EGRESS_DOMAIN_BLOCKED</code> + audit alerts.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- COMPARISON TABLE -->
-    <section class="band" id="compare">
-      <div class="container">
-        <div class="sec-head">
-          <div class="sec-kicker">Transparent Engineering Comparison</div>
-          <h2>How SSANJ Code v3.4 Stacks Up.</h2>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Capability</th>
-                <th class="ssanj-col">SSANJ Code v3.4</th>
-                <th>Claude Code</th>
-                <th>Antigravity</th>
-                <th>Cline</th>
-                <th>OpenCode</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>ACID Shadow Git Worktrees + Proof Bundle</strong></td>
-                <td class="ssanj-col yes">✓ Native 5-Plane</td>
-                <td class="no">Live tree</td>
-                <td class="mid">Workspaces</td>
-                <td class="mid">Checkpoints</td>
-                <td class="no">Live tree</td>
-              </tr>
-              <tr>
-                <td><strong>Wire-Level Egress Firewall + SHA-256 Audit</strong></td>
-                <td class="ssanj-col yes">✓ 50/50 Blocked · 5ms Tamper</td>
-                <td class="mid">Permissions</td>
-                <td class="mid">Sandbox</td>
-                <td class="no">Manual</td>
-                <td class="no">Basic</td>
-              </tr>
-              <tr>
-                <td><strong>Parallel Subagent Swarm + Auto-Compaction</strong></td>
-                <td class="ssanj-col yes">✓ Conflict-checked</td>
-                <td class="yes">✓ Yes</td>
-                <td class="yes">✓ Native</td>
-                <td class="no">Single agent</td>
-                <td class="yes">✓ Subagents</td>
-              </tr>
-              <tr>
-                <td><strong>Universal MCP (stdio + Streamable HTTP)</strong></td>
-                <td class="ssanj-col yes">✓ .mcp.json + 10 presets</td>
-                <td class="yes">✓ Mature</td>
-                <td class="yes">✓ Marketplace</td>
-                <td class="yes">✓ Marketplace</td>
-                <td class="yes">✓ Yes</td>
-              </tr>
-              <tr>
-                <td><strong>VS Code Inline Per-Hunk Accept / Reject</strong></td>
-                <td class="ssanj-col yes">✓ CodeLens + Sidebar</td>
-                <td class="mid">Plugin</td>
-                <td class="yes">✓ Native IDE</td>
-                <td class="yes">✓ Deep inline</td>
-                <td class="no">Terminal-first</td>
-              </tr>
-              <tr>
-                <td><strong>PreToolUse Hooks + 1.6ms Index + /eval</strong></td>
-                <td class="ssanj-col yes">✓ Built-in (0 deps)</td>
-                <td class="yes">✓ Hooks</td>
-                <td class="mid">IDE index</td>
-                <td class="no">No</td>
-                <td class="mid">LSP</td>
-              </tr>
-              <tr>
-                <td><strong>Always-On Proactive Agents (Local + PC-Off Cloud)</strong></td>
-                <td class="ssanj-col yes">✓ SSANJ Dots + Croc Buddy</td>
-                <td class="no">Session-only</td>
-                <td class="mid">Background tasks</td>
-                <td class="no">No</td>
-                <td class="no">Session-only</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container">
-      <div class="foot-row">
-        <div>© 2026 Sanjai Suri · <strong>SSANJ.AI &amp; SSANJ Code v3.4</strong>. All Rights Reserved. Independent original work.</div>
-        <div class="foot-links">
-          <a href="https://github.com/ss-coder22/ssanj-code/releases/latest" target="_blank" rel="noreferrer">Download v3.4</a>
-          <a href="https://github.com/ss-coder22/ssanj-code/blob/main/BENCHMARKS.md" target="_blank" rel="noreferrer">Benchmarks</a>
-          <a href="https://github.com/ss-coder22/ssanj-code/blob/main/LEGAL_NOTICE.md" target="_blank" rel="noreferrer">Legal &amp; Copyright</a>
-          <a href="https://github.com/ss-coder22/ssanj-code/blob/main/SECURITY.md" target="_blank" rel="noreferrer">Security</a>
-          <a id="footerWebLink" href="https://orbzz.tech/ai">Web App</a>
-        </div>
-      </div>
-      <p style="margin-top:16px;font-size:11.5px;color:#66756D;line-height:1.6;">
-        <strong>Trademark &amp; Non-Affiliation Notice:</strong> SSANJ.AI and SSANJ Code are independent original products authored by Sanjai Suri (Orbzz.tech) and are not affiliated with, endorsed by, or sponsored by Anthropic, PBC (Claude®, Claude Code™), Google LLC (Google™, Gemini™, Antigravity™), Microsoft Corporation (Visual Studio Code®, GitHub®), OpenAI, Inc., Cline, or OpenCode. All third-party product names and trademarks belong exclusively to their respective owners and are referenced strictly for factual comparison and open-protocol interoperability. Software provided "AS IS" under the MIT License; brand names and mascot artwork remain All Rights Reserved.
-      </p>
-    </div>
-  </footer>
-
-  <script>
-    // =========================================================================
-    // SINGLE-PLACE DOMAIN CUTOVER CONFIG
-    // =========================================================================
-    window.SSANJ_SITE_CONFIG = {
-      WEB_APP_URL: "https://orbzz.tech/ai",
-      GITHUB_URL: "https://github.com/ss-coder22/ssanj-code"
-    };
-    document.getElementById("heroWebCta").href = window.SSANJ_SITE_CONFIG.WEB_APP_URL;
-    document.getElementById("footerWebLink").href = window.SSANJ_SITE_CONFIG.WEB_APP_URL;
-    document.getElementById("githubLink").href = window.SSANJ_SITE_CONFIG.GITHUB_URL;
-
-    // =========================================================================
-    // 1. REAL-TIME WEBGL 3D FLOWING DUNE SHADER HORIZON (AI Runtime Inspired)
-    // =========================================================================
-    (function initShaderHorizon() {
-      const canvas = document.getElementById("shaderBg");
-      const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
-      let mx = 0.5, my = 0.5;
-      window.addEventListener("pointermove", (e) => {
-        mx = e.clientX / Math.max(1, window.innerWidth);
-        my = 1.0 - e.clientY / Math.max(1, window.innerHeight);
-      }, { passive: true });
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        canvas.width = Math.floor(canvas.clientWidth * dpr);
-        canvas.height = Math.floor(canvas.clientHeight * dpr);
-        if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
-      }
-      window.addEventListener("resize", resize);
-      resize();
-
-      if (!gl) {
-        // Graceful CSS gradient fallback if WebGL unavailable
-        canvas.style.background = "radial-gradient(ellipse 90% 60% at 50% 85%, rgba(163,201,82,0.22), rgba(244,63,94,0.08) 45%, #070908 80%)";
-        return;
-      }
-
-      const vsSrc = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
-      const fsSrc = `
-        precision mediump float;
-        uniform vec2 uRes;
-        uniform float uTime;
-        uniform vec2 uMouse;
-        uniform float uScroll;
-
-        float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        float noise(vec2 p){
-          vec2 i = floor(p), f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-                     mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-        }
-        float fbm(vec2 p){
-          float v = 0.0, a = 0.5;
-          for(int i = 0; i < 4; i++){ v += a * noise(p); p *= 2.02; a *= 0.5; }
-          return v;
-        }
-        void main(){
-          vec2 uv = gl_FragCoord.xy / uRes.xy;
-          float t = uTime * 0.24;
-          vec3 col = vec3(0.024, 0.031, 0.030);
-
-          vec3 cOlive  = vec3(0.639, 0.788, 0.322);
-          vec3 cCyan   = vec3(0.220, 0.741, 0.973);
-          vec3 cViolet = vec3(0.655, 0.545, 0.980);
-          vec3 cCrim   = vec3(0.957, 0.247, 0.369);
-          vec3 cEmber  = vec3(0.204, 0.827, 0.600);
-
-          // 5 Multi-Color Flowing Dune Ribbons reacting smoothly to time, cursor & scroll
-          for(int i = 0; i < 5; i++){
-            float fi = float(i);
-            float baseH = 0.14 + fi * 0.085;
-            float wave = fbm(vec2(uv.x * (2.1 + fi * 0.45) + t * (0.42 + fi * 0.11) + uScroll * 1.4 + (uMouse.x - 0.5) * 0.45, fi * 3.1 + t * 0.22));
-            float ridge = baseH + (wave - 0.45) * 0.25;
-            float dist = abs(uv.y - ridge);
-            float glow = exp(-dist * (17.0 + fi * 3.5)) * (0.34 - fi * 0.035);
-            float fill = smoothstep(ridge + 0.015, ridge - 0.18, uv.y) * (0.085 - fi * 0.012);
-
-            vec3 tint = cOlive;
-            if (i == 1) tint = mix(cEmber, cCyan, smoothstep(0.15, 0.85, uv.x));
-            else if (i == 2) tint = mix(cCyan, cViolet, smoothstep(0.2, 0.9, uv.x + sin(t) * 0.15));
-            else if (i == 3) tint = mix(cViolet, cCrim, smoothstep(0.25, 0.85, uv.x));
-            else if (i == 4) tint = mix(cOlive, cCrim, 0.35 + 0.3 * sin(t + uv.x * 2.0));
-
-            // Scroll-linked spectrum blend
-            tint = mix(tint, mix(cCyan, cViolet, clamp(uScroll, 0.0, 1.0)), 0.28 * clamp(uScroll, 0.0, 1.0));
-            col += tint * (glow + fill);
-          }
-
-          // Multi-color horizon aurora bloom
-          float aura1 = exp(-length((uv - vec2(0.45 + (uMouse.x - 0.5) * 0.2, 0.34)) * vec2(1.1, 2.2)) * 2.1);
-          float aura2 = exp(-length((uv - vec2(0.25, 0.28)) * vec2(1.5, 2.3)) * 2.3);
-          float aura3 = exp(-length((uv - vec2(0.78, 0.30)) * vec2(1.5, 2.3)) * 2.3);
-          col += cOlive * aura1 * 0.15;
-          col += cCyan * aura2 * 0.12;
-          col += mix(cCrim, cViolet, 0.45) * aura3 * 0.13;
-
-          gl_FragColor = vec4(col, 1.0);
-        }
-      `;
-
-      function compile(type, src) {
-        const s = gl.createShader(type);
-        gl.shaderSource(s, src);
-        gl.compileShader(s);
-        return s;
-      }
-      const prog = gl.createProgram();
-      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
-      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
-      gl.linkProgram(prog);
-      gl.useProgram(prog);
-
-      const buf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-      const loc = gl.getAttribLocation(prog, "p");
-      gl.enableVertexAttribArray(loc);
-      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
-      const uRes = gl.getUniformLocation(prog, "uRes");
-      const uTime = gl.getUniformLocation(prog, "uTime");
-      const uMouse = gl.getUniformLocation(prog, "uMouse");
-      const uScroll = gl.getUniformLocation(prog, "uScroll");
-      const t0 = performance.now();
-
-      function frame(now) {
-        const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        gl.uniform2f(uRes, canvas.width, canvas.height);
-        gl.uniform1f(uTime, (now - t0) * 0.001);
-        gl.uniform2f(uMouse, mx, my);
-        gl.uniform1f(uScroll, Math.min(1, Math.max(0, window.scrollY / maxS)));
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
-    })();
-
-    // =========================================================================
-    // 2. ANIMATED 3D SPINNING MOUSE-MOVABLE ORBITAL CORE + DOT-MATRIX SKY
-    // =========================================================================
-    (function initKineticBackground() {
-      const c = document.getElementById("asciiSky");
-      const ctx = c.getContext("2d");
-      if (!ctx) return;
-      c.style.opacity = "0.82";
-      const glyphs = ["0", "1", "·", "+", "×", "░", "a", "f", "9", "4"];
-      let cols = 0, rows = 0, step = 30;
-      let targetMx = 0, targetMy = 0, mx = 0, my = 0;
-
-      window.addEventListener("pointermove", (e) => {
-        targetMx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
-        targetMy = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
-      }, { passive: true });
-
-      // Build 3D Fibonacci sphere vertices + nearest-neighbor geodesic mesh edges
-      const N = 68;
-      const pts = [];
-      const golden = Math.PI * (3 - Math.sqrt(5));
-      for (let i = 0; i < N; i++) {
-        const y = 1 - (i / (N - 1)) * 2;
-        const r = Math.sqrt(1 - y * y);
-        const theta = golden * i;
-        pts.push([Math.cos(theta) * r, y, Math.sin(theta) * r]);
-      }
-      const edges = [];
-      for (let i = 0; i < N; i++) {
-        for (let j = i + 1; j < N; j++) {
-          const dx = pts[i][0] - pts[j][0];
-          const dy = pts[i][1] - pts[j][1];
-          const dz = pts[i][2] - pts[j][2];
-          if (dx * dx + dy * dy + dz * dz < 0.34) edges.push([i, j]);
-        }
-      }
-
-      // 4 Tilted Concentric Spinning Orbital Rings (Olive, Cyan, Crimson, Violet)
-      const rings = [
-        { radius: 1.35, segs: 84, tiltX: 0.78, tiltZ: 0.28, speed: 0.42, color: "rgba(163, 201, 82, 0.36)", node: "#C6EB73", width: 1.5 },
-        { radius: 1.64, segs: 96, tiltX: -1.12, tiltZ: 0.52, speed: -0.32, color: "rgba(56, 189, 248, 0.30)", node: "#38BDF8", width: 1.3 },
-        { radius: 1.94, segs: 108, tiltX: 0.44, tiltZ: -0.95, speed: 0.23, color: "rgba(244, 63, 94, 0.28)", node: "#F43F5E", width: 1.2 },
-        { radius: 2.25, segs: 116, tiltX: -0.58, tiltZ: 1.15, speed: -0.17, color: "rgba(167, 139, 250, 0.24)", node: "#A78BFA", width: 1.1 },
-      ];
-
-      function resize() {
-        c.width = c.clientWidth;
-        c.height = c.clientHeight;
-        cols = Math.ceil(c.width / step);
-        rows = Math.ceil((c.height * 0.55) / step);
-      }
-      window.addEventListener("resize", resize);
-      resize();
-
-      function rot3D(x, y, z, ax, ay, az) {
-        let y1 = y * Math.cos(ax) - z * Math.sin(ax);
-        let z1 = y * Math.sin(ax) + z * Math.cos(ax);
-        let x2 = x * Math.cos(ay) + z1 * Math.sin(ay);
-        let z2 = -x * Math.sin(ay) + z1 * Math.cos(ay);
-        let x3 = x2 * Math.cos(az) - y1 * Math.sin(az);
-        let y3 = x2 * Math.sin(az) + y1 * Math.cos(az);
-        return [x3, y3, z2];
-      }
-
-      function draw(now) {
-        ctx.clearRect(0, 0, c.width, c.height);
-        const t = now * 0.001;
-        mx += (targetMx - mx) * 0.06;
-        my += (targetMy - my) * 0.06;
-        const scrollRatio = Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
-
-        // Subtle ASCII dot-matrix sky
-        ctx.font = "11px 'JetBrains Mono', monospace";
-        for (let y = 0; y < rows; y++) {
-          const fade = 1 - y / Math.max(1, rows);
-          for (let x = 0; x < cols; x++) {
-            const v = Math.sin(x * 0.38 + t * 1.1) * Math.cos(y * 0.42 - t * 0.7);
-            if (v > 0.45) {
-              const g = glyphs[(x * 7 + y * 13 + Math.floor(t * 2)) % glyphs.length];
-              ctx.fillStyle = v > 0.84
-                ? `rgba(244, 63, 94, ${(0.20 * fade).toFixed(2)})`
-                : `rgba(163, 201, 82, ${(0.18 * fade).toFixed(2)})`;
-              ctx.fillText(g, x * step + 8, y * step + 20);
-            }
-          }
-        }
-
-        // 3D Spinning & Mouse-Movable Orbital Gyroscope centered behind Hero
-        const cx = c.width * 0.5 + mx * 64;
-        const cy = c.height * 0.46 + my * 42 - scrollRatio * 90;
-        const scale = Math.min(c.width, c.height) * (0.29 + scrollRatio * 0.08);
-        const fov = 4.2;
-        const ax = t * 0.24 + my * 0.55 + scrollRatio * 1.1;
-        const ay = t * 0.36 + mx * 0.75 + scrollRatio * 1.4;
-        const az = t * 0.12;
-
-        const proj = pts.map(([x, y, z]) => {
-          const [rx, ry, rz] = rot3D(x, y, z, ax, ay, az);
-          const p = fov / (fov + rz + 2.2);
-          return [cx + rx * scale * p, cy + ry * scale * p, rz, p];
-        });
-
-        // Geodesic wireframe edges
-        ctx.lineWidth = 0.85;
-        for (const [i, j] of edges) {
-          const a = proj[i], b = proj[j];
-          const depth = (a[2] + b[2]) * 0.5;
-          const alpha = Math.max(0.04, Math.min(0.28, (0.55 - depth * 0.35) * 0.34));
-          ctx.strokeStyle = `rgba(163, 201, 82, ${alpha.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.moveTo(a[0], a[1]);
-          ctx.lineTo(b[0], b[1]);
-          ctx.stroke();
-        }
-
-        // Breathing multi-color glowing vertices (ChatGPT-style living dot cloud + spectral colors)
-        const paletteRgb = ["198,235,115", "56,189,248", "167,139,250", "52,211,153", "244,63,94"];
-        const breathe = 1 + Math.sin(t * 1.9) * 0.045;
-        for (let i = 0; i < proj.length; i++) {
-          const [px, py, rz, p] = proj[i];
-          const pulse = 0.78 + 0.32 * Math.sin(t * 2.6 + i * 0.45);
-          const alpha = Math.max(0.12, Math.min(0.86, (0.62 - rz * 0.35) * pulse));
-          const rgb = paletteRgb[(i + Math.floor(scrollRatio * 4)) % paletteRgb.length];
-          ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(px, py, Math.max(1.3, 2.5 * p * breathe * pulse), 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // 4 Concentric Spinning Multi-Color Orbital Rings + Orbiting Energy Nodes
-        for (const ring of rings) {
-          ctx.strokeStyle = ring.color;
-          ctx.lineWidth = ring.width;
-          ctx.beginPath();
-          let nodePt = null;
-          const nodeIdx = Math.floor(((t * Math.abs(ring.speed) * 18) % ring.segs));
-          for (let s = 0; s <= ring.segs; s++) {
-            const ang = (s / ring.segs) * Math.PI * 2 + t * ring.speed;
-            const lx = Math.cos(ang) * ring.radius;
-            const ly = Math.sin(ang) * ring.radius;
-            const [rx, ry, rz] = rot3D(lx, ly, 0, ring.tiltX + my * 0.45, ay * 0.65, ring.tiltZ + mx * 0.35);
-            const p = fov / (fov + rz + 2.2);
-            const sx = cx + rx * scale * p;
-            const sy = cy + ry * scale * p;
-            if (s === 0) ctx.moveTo(sx, sy);
-            else ctx.lineTo(sx, sy);
-            if (s === nodeIdx) nodePt = [sx, sy, p];
-          }
-          ctx.stroke();
-          if (nodePt) {
-            ctx.fillStyle = ring.node;
-            ctx.beginPath();
-            ctx.arc(nodePt[0], nodePt[1], 3.8 * nodePt[2], 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        requestAnimationFrame(draw);
-      }
-      requestAnimationFrame(draw);
-    })();
-
-    // =========================================================================
-    // 3. INSTALL SWITCHER & INTERACTIVE TERMINAL DEMOS
-    // =========================================================================
-    const INSTALL_COMMANDS = {
-      cli: "npm i -g https://github.com/ss-coder22/ssanj-code/releases/download/v3.4.0/ssanj-code-3.4.0.tgz",
-      dots: "ssanj --dots-daemon   # always-on background runner + PC-off D1 cloud sync",
-      companion: "ssanj --companion   # choose from 15 animated zero-conflict pets",
-      vscode: "code --install-extension ssanj-code-acp-3.1.1.vsix",
-      eval: "ssanj --eval   # runs isolated shadow worktree pass@1 eval suite",
-      bench: "ssanj --benchmark   # runs 10-worktree + 100-req egress storm stress suite"
-    };
-    const cmdText = document.getElementById("installCmdText");
-    const copyBtn = document.getElementById("copyBtn");
-    document.querySelectorAll(".install-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".install-tab").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        cmdText.textContent = INSTALL_COMMANDS[btn.dataset.install] || INSTALL_COMMANDS.cli;
-        copyBtn.textContent = "Copy";
-      });
-    });
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(cmdText.textContent.split("   #")[0]);
-        copyBtn.textContent = "Copied ✓";
-        setTimeout(() => (copyBtn.textContent = "Copy"), 1600);
-      } catch { copyBtn.textContent = "Ready"; }
-    });
-
-    const DEMOS = {
-      swarm: `<span class="t-olive">ssanj[dev]&gt;</span> /swarm Audit auth routes | Add rate-limit tests | Update OpenAPI docs
-
-<span class="t-badge"> Gear 3 · Parallel Subagent Swarm </span> <span class="t-muted">Launching 3 isolated workers...</span>
-  <span class="t-olive">▶ lane-1</span> [security/research] read-only → Audit auth routes
-  <span class="t-olive">▶ lane-2</span> [qa/code] tx=tx_9a4c1f → Add rate-limit tests
-  <span class="t-olive">▶ lane-3</span> [architect/code] tx=tx_9a4c2b → Update OpenAPI docs
-    <span class="t-muted">├─ lane-2#1</span> <span class="t-olive">✓</span> apply_patch tests/rateLimit.test.ts [exact] · LSP 0 errors
-    <span class="t-amber">⚡ lane-2 auto-compacted memory (-14,820 tokens · checkpoint saved)</span>
-  <span class="t-olive">✓ lane-1 DONE</span> (COMPLETED · 0 files · 640ms)
-  <span class="t-olive">✓ lane-2 DONE</span> (COMPLETED · 2 files · 1,420ms)
-  <span class="t-olive">✓ lane-3 DONE</span> (COMPLETED · 1 file · 1,180ms)
-
-<span class="t-olive">✓ Zero cross-lane file conflicts detected.</span> Ready for VS Code Inline Hunk Review.`,
-
-      dots: `<span class="t-olive">ssanj[dev]&gt;</span> /dot create guard --preset cloud-url-watch --target ss-coder22/ssanj-code --interval 5m
-<span class="t-olive">✓ Created Always-On Dot:</span> dot_guard_7f2a (cloud-url-watch · every 300s · PC-off Cron ready)
-
-<span class="t-olive">ssanj[dev]&gt;</span> /dot cloud sync
-<span class="t-badge"> ☁ CLOUD DOTS SYNC · orbzz-db D1 </span> <span class="t-muted">AES-256 BYOK ($0 platform burn)</span>
-  ├─ <span class="t-olive">✓</span> Cron Trigger (*/5m) checked GitHub repo while laptop slept
-  ├─ <span class="t-crimson">[APPROVE?]</span> <span class="t-muted">inb_cld_81ab · CI Alert #984 · Shadow fix tx_dot_88c staged</span>
-  ╰─ <span class="t-olive">🐊 Desktop Croc Buddy:</span> Tray balloon popped → click to approve or rollback
-
-<span class="t-olive">ssanj[dev]&gt;</span> /dot approve inb_cld_81ab
-<span class="t-olive">✓ Approved check-in &amp; committed verified shadow patch cleanly.</span>`,
-
-      agent: `<span class="t-olive">ssanj[dev]&gt;</span> /agent Add non-negative guard to apps/web/src/lib/format-bytes.ts
-
-<span class="t-badge"> ⚙ SHADOW TRANSACTION · tx_5f8a21 </span> <span class="t-muted">isolated worktree · WAL + Saga active</span>
-  ├─ <span class="t-olive">✓</span> read_file · apps/web/src/lib/format-bytes.ts (L1-25) · 4ms
-  ├─ <span class="t-olive">✓</span> apply_patch · [fuzzy] · AST Gate PASS · LSP 0 errors ✓
-  ╰─ <span class="t-olive">✓</span> verify_patch_isolated · PASS (274 locked read-only tests protected)
-
-<span class="t-add">+  if (!Number.isFinite(bytes) || bytes &lt;= 0) return "0 B";</span>
-<span class="t-del">-  if (bytes &gt;= 1024 * 1024)</span>
-
-<span class="t-badge"> GREEN · 98/100 </span> Security <span class="t-olive">95</span> │ Logic <span class="t-olive">92</span> │ Edge-Cases <span class="t-olive">90</span> │ Clarity <span class="t-olive">90</span>
-<span class="t-muted">Choose:</span> <span class="t-olive">[1] Approve &amp; Commit</span>   <span class="t-amber">[2] Rewind Step 0</span>   <span class="t-crimson">[3] Rollback</span>`,
-
-      prci: `<span class="t-olive">ssanj[dev]&gt;</span> /pr "feat: harden webhook verifier"
-<span class="t-olive">✓ GitHub PR Created with 4-Lens Proof Bundle:</span> https://github.com/org/repo/pull/142
-  ├─ <span class="t-olive">5-Plane Score:</span> GREEN (98/100) · Live AST Gate PASS · LSP 0 errors
-  ╰─ <span class="t-olive">Audit Trail:</span> ✓ Hash-Chained Audit Verified (45 records, 0 tampering)
-
-<span class="t-olive">ssanj[dev]&gt;</span> /fix-ci
-<span class="t-amber">▲ Failing CI Run #982144:</span> 2 error line(s) · Suspected: src/auth.ts:42
-<span class="t-badge"> ⚙ SHADOW TRANSACTION · tx_ci_heal </span> <span class="t-muted">Auto-patching in isolated worktree...</span>
-<span class="t-olive">✓ Verified fix locally + LSP clean · Ready to push.</span>`,
-
-      eval: `<span class="t-olive">ssanj[dev]&gt;</span> /eval
-<span class="t-badge"> EVAL SCORECARD · pass@1 100% (3/3) </span> <span class="t-muted">avg 1,416ms · cost $0.00</span>
-  <span class="t-olive">✓</span> eval-01-finite-guard     — Patch applied, AST clean, locked verifier PASS
-  <span class="t-olive">✓</span> eval-02-ast-gate-block   — Blocked malicious sink (OBFUSCATED_BASE64_EVAL)
-  <span class="t-olive">✓</span> eval-03-shadow-isolation — Isolated shadow write &amp; zero-leak rollback
-
-<span class="t-olive">ssanj[dev]&gt;</span> /design ./mockup.png http://127.0.0.1:3000/dashboard
-<span class="t-olive">✓ Loaded visual mockup:</span> mockup.png (image/png, 214 KB) + live CDP DOM capture`
-    };
-    const termBody = document.getElementById("termBody");
-    termBody.innerHTML = DEMOS.swarm;
-    document.querySelectorAll(".term-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".term-tab").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        termBody.innerHTML = DEMOS[btn.dataset.demo] || DEMOS.swarm;
-      });
-    });
-
-    // =========================================================================
-    // 4. COSMOS-GRADE SMOOTH SCROLL, PARALLAX, SPOTLIGHT & TAB TRANSITIONS
-    // =========================================================================
-    (function initCosmosMotionLayer() {
-      // Ambient scroll-reactive aurora backdrop + top multi-color progress beam
-      const aurora = document.createElement("div");
-      aurora.className = "scroll-aurora";
-      document.body.prepend(aurora);
-
-      const beam = document.createElement("div");
-      beam.className = "scroll-beam";
-      document.body.prepend(beam);
-
-      const navPill = document.querySelector(".nav-pill");
-      const heroCenter = document.querySelector(".hero-center");
-      const telemetryBar = document.querySelector(".telemetry-bar");
-      const shaderCanvas = document.getElementById("shaderBg");
-
-      const auroraPalettes = [
-        "radial-gradient(760px 420px at 18% 22%, rgba(163, 201, 82, 0.16), transparent 70%), radial-gradient(640px 380px at 82% 74%, rgba(56, 189, 248, 0.12), transparent 70%)",
-        "radial-gradient(760px 420px at 26% 32%, rgba(56, 189, 248, 0.16), transparent 70%), radial-gradient(640px 380px at 76% 64%, rgba(167, 139, 250, 0.14), transparent 70%)",
-        "radial-gradient(760px 420px at 32% 45%, rgba(244, 63, 94, 0.14), transparent 70%), radial-gradient(640px 380px at 70% 55%, rgba(163, 201, 82, 0.15), transparent 70%)",
-        "radial-gradient(760px 420px at 48% 36%, rgba(167, 139, 250, 0.16), transparent 70%), radial-gradient(640px 380px at 62% 72%, rgba(52, 211, 153, 0.14), transparent 70%)"
-      ];
-      let lastAuroraIdx = -1;
-
-      // Smooth inertial scroll parallax loop
-      let smoothY = window.scrollY;
-      function tickScroll() {
-        const y = window.scrollY;
-        smoothY += (y - smoothY) * 0.11;
-        const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const scrollNorm = Math.min(1, Math.max(0, smoothY / maxS));
-        beam.style.transform = "scaleX(" + scrollNorm.toFixed(4) + ")";
-
-        const idx = Math.min(auroraPalettes.length - 1, Math.floor(scrollNorm * auroraPalettes.length));
-        if (idx !== lastAuroraIdx) {
-          lastAuroraIdx = idx;
-          aurora.style.background = auroraPalettes[idx];
-        }
-        aurora.style.transform = "translate3d(0," + (-scrollNorm * 40).toFixed(1) + "px,0)";
-
-        if (navPill) navPill.classList.toggle("scrolled", smoothY > 40);
-
-        // Hero depth-fade parallax as user scrolls into Live Studio
-        const vh = Math.max(1, window.innerHeight);
-        const p = Math.min(1, Math.max(0, smoothY / (vh * 0.85)));
-        if (heroCenter) {
-          heroCenter.style.transform = "translate3d(0," + (-p * 52).toFixed(1) + "px,0) scale(" + (1 - p * 0.035).toFixed(4) + ")";
-          heroCenter.style.opacity = String(Math.max(0, 1 - p * 1.15).toFixed(3));
-        }
-        if (telemetryBar) {
-          telemetryBar.style.transform = "translate3d(0," + (-p * 26).toFixed(1) + "px,0)";
-          telemetryBar.style.opacity = String(Math.max(0, 1 - p * 0.95).toFixed(3));
-        }
-        if (shaderCanvas) {
-          shaderCanvas.style.transform = "translate3d(0," + (p * 36).toFixed(1) + "px,0) scale(" + (1 + p * 0.06).toFixed(4) + ")";
-        }
-        requestAnimationFrame(tickScroll);
-      }
-      requestAnimationFrame(tickScroll);
-
-      // Staggered Scroll-Reveal Observer for all sections, cards, terminals, and rows
-      const revealTargets = [
-        ...document.querySelectorAll(".sec-head, .terminal, .bento .card, .table-wrap, footer .foot-row")
-      ];
-      revealTargets.forEach((el, idx) => {
-        el.classList.add("sr-item");
-        // Subtle stagger within sibling groups
-        const siblingIdx = Array.from(el.parentElement?.children || []).indexOf(el);
-        if (siblingIdx > 0 && siblingIdx < 6) {
-          el.style.transitionDelay = (siblingIdx * 85) + "ms";
-        }
-      });
-
-      const io = new IntersectionObserver((entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            e.target.classList.add("sr-visible");
-            io.unobserve(e.target);
-          }
-        }
-      }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-      revealTargets.forEach((el) => io.observe(el));
-
-      // Mouse-follow radial spotlight on cards & telemetry cells
-      document.querySelectorAll(".card, .metric-cell").forEach((el) => {
-        el.addEventListener("pointermove", (e) => {
-          const r = el.getBoundingClientRect();
-          el.style.setProperty("--mx", (e.clientX - r.left) + "px");
-          el.style.setProperty("--my", (e.clientY - r.top) + "px");
-        }, { passive: true });
-      });
-
-      // Smooth count-up animation for the 4 hero telemetry metrics
-      const metricDefs = [
-        { el: document.querySelectorAll(".metric-val")[0], end: 991, suffix: "ms", decimals: 0 },
-        { el: document.querySelectorAll(".metric-val")[1], end: 3774, suffix: "/s", decimals: 0, comma: true },
-        { el: document.querySelectorAll(".metric-val")[2], end: 50, suffix: " / 50", decimals: 0 },
-        { el: document.querySelectorAll(".metric-val")[3], end: 1.64, suffix: "ms", decimals: 2 },
-      ];
-      const countStart = performance.now() + 450;
-      const countDur = 1150;
-      function tickCounts(now) {
-        if (now < countStart) { requestAnimationFrame(tickCounts); return; }
-        const u = Math.min(1, (now - countStart) / countDur);
-        const ease = 1 - Math.pow(1 - u, 3);
-        for (const m of metricDefs) {
-          if (!m.el) continue;
-          const v = m.end * ease;
-          const formatted = m.decimals > 0 ? v.toFixed(m.decimals) : (m.comma ? Math.round(v).toLocaleString() : String(Math.round(v)));
-          m.el.textContent = formatted + m.suffix;
-        }
-        if (u < 1) requestAnimationFrame(tickCounts);
-      }
-      requestAnimationFrame(tickCounts);
-
-      // Enhance terminal & install tab switching with smooth fade/slide cross-transition
-      const tb = document.getElementById("termBody");
-      document.querySelectorAll(".term-tab").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (!tb) return;
-          tb.classList.add("switching");
-          setTimeout(() => tb.classList.remove("switching"), 130);
-        }, true);
-      });
-      const ic = document.querySelector(".install-cmd");
-      document.querySelectorAll(".install-tab").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (!ic) return;
-          ic.classList.add("switching");
-          setTimeout(() => ic.classList.remove("switching"), 110);
-        }, true);
-      });
-    })();
-
-    // =========================================================================
-    // 5. DESKTOP COMPANION — 15 SAFE ANIMATED SPRITE RENDERER
-    // =========================================================================
-    (function initDesktopCompanions() {
-      const PAL = {
-        O: "#A3C952", B: "#C6EB73", D: "#4D681D", K: "#0D0F0E", G: "#1F2937",
-        S: "#475569", W: "#F8FAFC", R: "#F43F5E", P: "#FDA4AF", C: "#38BDF8",
-        E: "#0284C7", Y: "#FACC15", A: "#F59E0B", V: "#A78BFA", N: "#92684A",
-        T: "#C49A6C", Q: "#E5E7EB"
-      };
-      const PETS = [
-        { id: "apex-croc", num: 1, name: "Apex Crocodile", animLabel: "Jaw Snap & Blink", tagline: "Your OG armored 5-plane guard with interlocking jaws.", spd: 1.0, ay: 1.5, ax: 0,
-          idle: ["....DD..DD........","...OOOOOOOOO......","..OBBBBBBOOYKOO...",".OOOOOOOOWWWWWWO..",".ODDDDDDORRRRRRO..",".OOOOOOOOWWWWWWO..","..ODDDDDDDDDDDDO..","...DD.DD...DD.DD.."],
-          animA: ["....DD..DD........","...OOOOOOOOO......","..OBBBBBBOOYKOO...",".OOOOOOOOWWWWWWO..",".ODDDDDDORRRRRRO..",".OOOOOOOOWWWWWWO..","..ODDDDDDDDDDDDO..","..DD..DD..DD..DD.."],
-          action: ["....DD..DD........","...OOOOOOOOO..OO..","..OBBBBBBOOYKOO...",".OOOOOOOOWWWWWWO..",".ODDDDDDRRRRRRRO..",".ODDDDDDRRRRRRRO..",".OOOOOOOOWWWWWWO..","..DD..DD...DD.DD.."] },
-        { id: "hammerhead", num: 2, name: "Hammerhead Shark", animLabel: "Fin Weave & Glide", tagline: "360 telemetry sweeper scanning diffs at full speed.", spd: 1.2, ay: 1.2, ax: 2.0,
-          idle: ["......SS..........",".CC..SSSS..CC.....","YCKSSSSSSSKCY.....",".CCSSSSSSSSCC.....","...SSWWWWWSS......","..SSRRRRRRRSS.....",".SS..SSSS..SS.....",".....S..S........."],
-          animA: [".......SS.........",".CC...SSSS..CC....","YCKSSSSSSSKCY.....",".CC.SSSSSSSS.CC...","....SSWWWWWSS.....","...SSRRRRRRRSS....","....SS.SSSS.SS....","......S...S......."],
-          action: ["......CC..........",".CC..CCCC..CC.....","YCKCCCCCCCCKY.....",".CCSSSSSSSSCC.....","..SSWWWWWWWSS.....","..SSRRRRRRRSS.....",".SS..SSSS..SS.....","....S....S........"] },
-        { id: "mosasaurus", num: 3, name: "Mosasaurus", animLabel: "Submerged Surge & Bite", tagline: "Deep-stack prehistoric hunter built for massive monorepos.", spd: 1.05, ay: 1.6, ax: 1.5,
-          idle: ["....EEEEEE........","..EECCCCCCEE......",".EECYKEEEEEEWWO...",".EEEEEECCCCCCWWO..","..EEEEERRRRRRRO...","...EEEWWWWWWWWO...","..CC..EEEE..CC....","......E..E........"],
-          animA: [".....EEEEEE.......","...EECCCCCCEE.....","..EECYKEEEEEEWWO..",".EEEEEEECCCCCCWO..","...EEEEERRRRRRO...","....EEEWWWWWWWO...",".CC...EEEE..CC....",".......E..E......."],
-          action: ["....CCCCCC........","..EECCCCCCEE......",".EECYKEEEEEEWWWO..",".EEEEEERRRRRRRRO..","..EEEEERRRRRRRRO..","...EEEWWWWWWWWWO..",".CC...EEEE...CC...",".....E....E......."] },
-        { id: "pteranodon", num: 4, name: "Pteranodon", animLabel: "Crested Wing Flap", tagline: "High-altitude sky scout watching PRs and CI pipelines.", spd: 1.35, ay: 2.6, ax: 1.5,
-          idle: ["......AA..........",".BB..OOYYAAA......","BOOOOOOYKOOOOOO...","..BOOOOOOOOOOB....","...DDDDDDDDDD.....",".....OO..OO.......",".....Y....Y.......",".................."],
-          animA: [".BB...AA.....BB...","BOOO.OOYYAAA.OOOB.",".BOOOOOOYKOOOOOB..","...OOOOOOOOOOO....",".....DDDDDDD......","......O...O.......","......Y...Y.......",".................."],
-          action: ["BB....AA.......BB.","BOOOO.OOYYAA.OOOOB","..BOOOOOOYKOOOOB..","....OOOOOOOOOO....",".....DDDDDDDD.....","....OO....OO......","....Y......Y......",".................."] },
-        { id: "spinosaurus", num: 5, name: "Spinosaurus", animLabel: "Sail Ripple & Prowl", tagline: "Serrated-sail powerhouse for multi-file refactors.", spd: 0.9, ay: 1.0, ax: 1.0,
-          idle: ["...AA.AA.AA.......","..DOOOOOOOOD......",".DOOOOOOOOBOYKOO..",".OOOOOOOOOOWWWWWO.","..DDDDDDDDORRRRRO.","..OOO.OOO..WWWWWO.","..DD...DD.........","..WW...WW........."],
-          animA: ["....AA.AA.AA......","..DOOOOOOOOD......",".DOOOOOOOOBOYKOO..",".OOOOOOOOOOWWWWWO.","..DDDDDDDDORRRRRO.","...OO..OO..WWWWWO.","..DD....DD........","..WW....WW........"],
-          action: ["...RR.RR.RR.......","..DOOOOOOOOD......",".DOOOOOOOOBOYKOO..",".OOOOOOOOOOWWWWWO.","..DDDDDDDDRRRRRRO.","..OOO.OOO.RRRRRRO.","..DD...DD..WWWWWO.","..WW...WW........."] },
-        { id: "emperor-scorpion", num: 6, name: "Emperor Scorpion", animLabel: "Pincer Clip & Stinger Twitch", tagline: "Zero-trust pincer guard defending secrets and hooks.", spd: 1.25, ay: 0.9, ax: 1.5,
-          idle: ["..........BBB.....",".........BO..O....","..GG.....G...O....",".G..G.GGGGGGGO....",".G..GGGGKYGGGG....","..GGGGGGGGGGGG....","...G.G.G..G.G.....","..G..G.G..G..G...."],
-          animA: [".........BBB......","........BO..O.....",".GG.....G...O.....","G..G..GGGGGGGO....","G..G.GGGKYGGGG....",".GGGGGGGGGGGGG....","..G.G.G...G.G.....",".G..G.G...G..G...."],
-          action: [".........RRRR.....","........BO..O.....","GG......G...O.....","G.G...GGGGGGGO....","GG..GGGGKYGGGG....","..GGGGGGGGGGGG....","..G.G.G...G.G.....",".G..G.G...G..G...."] },
-        { id: "obsidian-wyvern", num: 7, name: "Obsidian Wyvern", animLabel: "Horned Hover & Glow", tagline: "Horned swarm guardian with glowing olive fire.", spd: 1.25, ay: 2.4, ax: 1.0,
-          idle: ["...AA......AA.....","..GGGGGGGGGGGG....",".GGGGOKGGKOGGGG...","GGGGGGGGGGGGGGGG..","G..GGGOOOOGGG..G..","...GGGWWWWGGG.....","....GG....GG......","...AA......AA....."],
-          animA: [".G.AA......AA.G...","GG.GGGGGGGGGG.GG..","GGGG.OKGGKO.GGGG..",".GGGGGGGGGGGGGG...","...GGGOOOOGGG.....","...GGGWWWWGGG.....","....GG....GG......","...AA......AA....."],
-          action: ["...YY......YY.....","..GGGGGGGGGGGG....","GGGGGOKGGKOGGGGG..","GGG.GGGGGGGG.GGG..","....GGBBBBG..BBB..","...GGGWWWWG.BOOB..","....GG....GG......","...YY......YY....."] },
-        { id: "armored-pangolin", num: 8, name: "Armored Pangolin", animLabel: "Armor Tuck & Roll", tagline: "Curls cleanly into an unbreakable shadow worktree.", spd: 0.95, ay: 1.1, ax: 1.4,
-          idle: [".....DDDDDD.......","...DDOOBBOODD.....","..QQOODDOODDOO....",".QQKOOOOOOOOOOD...",".QQQQDDDDDDDDDD...","..QQ..DD...DD.....","......QQ...QQ.....",".................."],
-          animA: ["......DDDDDD......","....DDOOBBOODD....","..QQOODDOODDOO....",".QQKOOOOOOOOOODD..",".QQQQDDDDDDDDDD...","...QQ..DD...DD....",".......QQ...QQ....",".................."],
-          action: [".....BBBBBB.......","...BBOODDOOBB.....","..DOODDOODDOOD....",".DOOBBDOOBBDOOD...","..DDDDDDDDDDDD....","....DDDDDDDD......","..................",".................."] },
-        { id: "luna-moth", num: 9, name: "Luna Moth", animLabel: "Feathered Wing Flutter", tagline: "Calm matte-olive nocturnal wingman for deep work.", spd: 1.5, ay: 2.5, ax: 1.4,
-          idle: [".....AA..AA.......",".BBBB.GGGG.BBBB...","BOOOOOOKKOOOOOOB..",".BOOOOGGGGOOOOB...","..DDDOOOOOODDD....","...DD.GGGG.DD.....","...B........B.....",".................."],
-          animA: [".....AA..AA.......","..BBB.GGGG.BBB....","..BOOOOKKOOOOB....","..BOOOOGGGOOOB....","...DDDOOOODDD.....","....D.GGGG.D......","....B......B......",".................."],
-          action: [".....YY..YY.......","BBBB..GGGG..BBBB..","BOOOOOOKKOOOOOOB..","BOOOOYGGGGYOOOOB..","..DDDOOOOOODDD....","..DD..GGGG..DD....","..B..........B....",".................."] },
-        { id: "manta-ray", num: 10, name: "Manta Ray", animLabel: "Wingtip Wave Glide", tagline: "Zero-friction stealth glider across multi-repo diffs.", spd: 1.1, ay: 1.6, ax: 2.2,
-          idle: ["......CCCC........","...CCCEEEECCC.....",".CCEEOOKKOOCEECC..","CEEEEOOOOOOEEEEEC.","...CCEEEEEECC.....",".....CEEEEC.......",".......CC.........",".......C.........."],
-          animA: [".C....CCCC.....C..","CC..CCEEEECC...CC.",".CCEEOOKKOOCEECC..","..EEEEOOOOOEEEE...","....CCEEEECC......",".....CEEEEC.......",".......CC.........","........C........."],
-          action: ["......BBBB........","...CCCEEEECCC.....",".CCEEOKKKKOCEECC..","CEEEEOOBBOOEEEEEC.","...CCEEEEEECC.....",".....CEEEEC.......","......C..C........",".......CC........."] },
-        { id: "axolotl", num: 11, name: "Axolotl", animLabel: "Coral Gill Pulse & Float", tagline: "Self-healing CI companion with bright coral gills.", spd: 1.2, ay: 1.8, ax: 0.8,
-          idle: [".R..QQQQQQ..R.....","RR.QQKQQKQQ.RR....",".R.QQPWWPQQ.R.....","...QQOOOOQQ.......","..QQOOOOOOQQ......","...QQ....QQ.......","...QQ....QQ.......",".................."],
-          animA: ["R...QQQQQQ...R....",".RRQQKQQKQQRR.....","R..QQPWWPQQ..R....","...QQOOOOQQ.......","..QQOOOOOOQQ......","....QQ..QQ........","...QQ....QQ.......",".................."],
-          action: [".P..QQQQQQ..P.....","PP.QQKPPKQQ.PP....",".P.QQPRRPQQ.P.....","..QQOOOOOOQQ......","..QQOOBBOOQQ......","...QQ....QQ.......","....QQ..QQ........",".................."] },
-        { id: "neon-jellyfish", num: 12, name: "Neon Jellyfish", animLabel: "Bell Pulse & Drift", tagline: "Bioluminescent observer streaming Always-On Dot pulses.", spd: 0.95, ay: 2.5, ax: 1.1,
-          idle: ["....CCCCCCCC......","..CCBBBBBBBBCC....",".CCBOOKKKKOOBCC...",".CCBOOOOOOOOBCC...","..EEEEEEEEEEEE....","...C..E..C..E.....","..C...E...C..E....","...B.......B......"],
-          animA: [".....CCCCCC.......","...CCBBBBBBCC.....","..CCBOOKKKOOBCC...","..CCBOOOOOOOBCC...","...EEEEEEEEEE.....","..C...E..C...E....","...C..E...C..E....","....B......B......"],
-          action: ["....BBBBBBBB......","..CCVVVVVVVVCC....",".CCBOOKKKKOOBCC...",".CCVVOOOOOOVVCC...","..CCCCCCCCCCCC....","..B..C..B..C......","...B..C..B..C.....","..B..........B...."] },
-        { id: "fruit-bat", num: 13, name: "Fruit Bat", animLabel: "Ear Twitch & Hover", tagline: "Dark-mode native scout hovering silently over diffs.", spd: 1.4, ay: 2.3, ax: 1.2,
-          idle: ["....G......G......",".G..GGGGGGGG..G...","GG.GGGOKKOGGG.GG..","GGGGGGGGGGGGGGGG..",".GG.GGGWWGGG.GG...","....GGGGGGGG......",".....G....G.......",".................."],
-          animA: ["....G......G......","GG..GGGGGGGG..GG..",".GGGGGOKKOGGGGG...","..GGGGGGGGGGGG....","....GGGWWGGG......","....GGGGGGGG......",".....G....G.......",".................."],
-          action: ["....Y......Y......","GGG.GGGGGGGG.GGG..","GGGGGGOKKOGGGGGG..",".GG.GGGGGGGG.GG...","....GGGRRGGG......","....GGGGGGGG......",".....Y....Y.......",".................."] },
-        { id: "obsidian-wolf", num: 14, name: "Obsidian Wolf Pup", animLabel: "Tail Wag & Happy Hop", tagline: "Loyal pack tracker with bright matte-olive eyes.", spd: 1.3, ay: 1.8, ax: 0.6,
-          idle: ["..GG......GG......","..GGGGGGGGGG......","..GGOKGGKOGG......","..GGGQQQQGGG..G...","...GGQQQQGG..G....","...GGGGGGGGGG.....","...GG......GG.....","...QQ......QQ....."],
-          animA: ["..GG......GG......","..GGGGGGGGGG......","..GGOKGGKOGG...G..","..GGGQQQQGGG..G...","...GGQQQQGGGG.....","...GGGGGGGGGG.....","..GG........GG....","..QQ........QQ...."],
-          action: ["..BB......BB......","..GGGGGGGGGG......","..GGBKGGKBGG...B..","..GGGQQQQGGG..G...","...GGQRRQGGGG.....","...GGGGGGGGGG.....","..GG........GG....","..QQ........QQ...."] },
-        { id: "capybara", num: 15, name: "Capybara", animLabel: "Orb Balance & Slow Blink", tagline: "Unbothered zen companion balancing a calm olive orb.", spd: 0.75, ay: 0.9, ax: 0.3,
-          idle: ["......BOO.........","....NNNNNNNN......","..NNTTNNNNTTNN....",".NNKNNNNNNNNKNN...",".NNNNNNKKNNNNNN...","..NNNNNNNNNNNN....","...NN......NN.....","...TT......TT....."],
-          animA: ["......OBO.........","....NNNNNNNN......","..NNTTNNNNTTNN....",".NNKNNNNNNNNKNN...",".NNNNNNKKNNNNNN...","..NNNNNNNNNNNN....","....NN....NN......","....TT....TT......"],
-          action: ["......BBB.........","....NNNNNNNN......","..NNTTNNNNTTNN....",".NNBNNNNNNNNBNN...",".NNNNNNPPNNNNNN...","..NNNNNNNNNNNN....","...NN......NN.....","...TT......TT....."] }
-      ];
-
-      const listEl = document.getElementById("companionList");
-      const cmdEl = document.getElementById("companionCmdText");
-      const pillEl = document.getElementById("activeCompanionPill");
-      const copyPetBtn = document.getElementById("copyCompanionBtn");
-      if (!listEl) return;
-
-      let selectedId = "apex-croc";
-      let petMode = "idle";
-      const canvases = [];
-
-      PETS.forEach((p) => {
-        const row = document.createElement("div");
-        row.className = "pet-row" + (p.id === selectedId ? " active" : "");
-        row.dataset.id = p.id;
-        row.innerHTML =
-          `<canvas class="pet-canvas" width="68" height="42"></canvas>` +
-          `<div class="pet-meta"><h4>${String(p.num).padStart(2, "0")}. ${p.name} <span class="pet-anim-pill">${p.animLabel}</span></h4><p>${p.tagline}</p></div>` +
-          `<div class="pet-radio" aria-hidden="true"></div>`;
-        row.addEventListener("click", () => {
-          selectedId = p.id;
-          document.querySelectorAll(".pet-row").forEach((r) => r.classList.toggle("active", r.dataset.id === selectedId));
-          cmdEl.textContent = "/companion select " + p.id;
-          pillEl.textContent = "Active: " + String(p.num).padStart(2, "0") + " " + p.name;
-        });
-        listEl.appendChild(row);
-        canvases.push({ pet: p, cv: row.querySelector("canvas") });
-      });
-
-      document.querySelectorAll(".pet-mode-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          petMode = btn.dataset.petmode || "idle";
-          document.querySelectorAll(".pet-mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
-        });
-      });
-
-      copyPetBtn.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(cmdEl.textContent);
-          copyPetBtn.textContent = "Copied ✓";
-          setTimeout(() => (copyPetBtn.textContent = "Copy Command"), 1500);
-        } catch {}
-      });
-
-      function animPets(now) {
-        const t = now * 0.004;
-        for (const item of canvases) {
-          const { pet, cv } = item;
-          const ctx = cv.getContext("2d");
-          ctx.clearRect(0, 0, cv.width, cv.height);
-          const mul = petMode === "alert" ? 1.8 : petMode === "working" ? 1.35 : 1.0;
-          const step = Math.floor(t * pet.spd * mul * 2.4) % 4;
-          const rows = petMode === "alert" ? (step % 2 === 0 ? pet.action : pet.animA)
-            : petMode === "working" ? (step % 2 === 0 ? pet.animA : pet.idle)
-            : (step === 2 ? pet.animA : pet.idle);
-          const ox = 7 + Math.sin(t * pet.spd * mul) * pet.ax;
-          const oy = 9 + Math.sin(t * pet.spd * mul * 1.3) * pet.ay;
-          const px = 3;
-          for (let r = 0; r < rows.length; r++) {
-            const line = rows[r];
-            for (let c = 0; c < line.length; c++) {
-              const col = PAL[line[c]];
-              if (col) {
-                ctx.fillStyle = col;
-                ctx.fillRect(Math.round(ox + c * px), Math.round(oy + r * px), px, px);
-              }
-            }
-          }
-        }
-        requestAnimationFrame(animPets);
-      }
-      requestAnimationFrame(animPets);
-    })();
-  </script>
-</body>
-</html>
