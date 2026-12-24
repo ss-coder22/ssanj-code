@@ -103,7 +103,7 @@ export async function runEvalSuite({
             detail = "Fallback TypeScript guard verified via AST Gate";
           } else {
             const orig = fs.readFileSync(absShadow, "utf8");
-            const next = orig.includes(task.patch.oldText) ? orig.replace(task.patch.oldText, task.patch.newText) : orig;
+            const next = orig.includes(task.patch.oldText) ? orig.replace(task.patch.oldText, () => task.patch.newText) : orig;
             const ast = analyzeJsTsAst(next, task.file);
             astClean = ast.allowed;
             txEngine.txWriteShadowFile(txId, task.file, next);

@@ -1,47 +1,110 @@
 // Copyright (c) 2026 Sanjai Suri (Orbzz.tech). All Rights Reserved.
-// Interactive Git PR Proof-Bundle Generator & GitHub Actions CI Self-Healing Engine for SSANJ Code v3.2
+// Interactive Git PR Proof-Bundle Generator & GitHub Actions CI Self-Healing Engine for SSANJ Code (P03 Hardened)
 
 import { spawnSync } from "node:child_process";
 
+const MAX_DISPLAY_FILES = 40;
+
+function formatGateItem(label, state) {
+  const norm = typeof state === "string" ? state.toLowerCase() : state?.status?.toLowerCase();
+  if (norm === "passed" || norm === "pass" || state === true) return `✓ ${label}`;
+  if (norm === "failed" || norm === "fail" || state === false) return `✗ ${label} (failed)`;
+  if (norm === "skipped") return `⊘ ${label} (skipped)`;
+  if (norm === "unavailable") return `○ ${label} (unavailable)`;
+  return `○ ${label} (unchecked)`;
+}
+
 /**
- * Generates a structured GitHub Pull Request body embedding the 4-Lens Confidence Proof Bundle,
- * Impact Tree, Hash-Chained Audit verification badge, and instant rollback command.
+ * Generates a structured GitHub Pull Request body embedding only authentic, observed
+ * verification evidence, Impact Tree (with explicit truncation disclosure), Audit status,
+ * and rollback command. Never fabricates GREEN, placeholder scores, or checkmarks.
  */
 export function buildProofPrBody({
-  summary = "Autonomous verified engineering change",
+  summary = "Proposed SSANJ Code change",
   txId = "local",
   branch = "HEAD",
   baseBranch = "main",
+  headSha = null,
   changedFiles = [],
   gate = null,
+  checks = null,
   audit = null,
-}) {
-  const score = gate?.score ?? 95;
+  showAllFiles = false,
+} = {}) {
   const locked = Boolean(gate?.locked);
-  const ls = gate?.breakdown?.lensScores || {
-    security_exploitability: 95,
-    logic_correctness: 95,
-    untested_edge_cases: 92,
-    doc_clarity: 94,
-  };
-  const statusBadge = locked ? `HARD LOCK (${score}/100)` : `GREEN (${score}/100)`;
+  const hasScore = gate != null && Number.isFinite(Number(gate.score));
+  const score = hasScore ? Number(gate.score) : null;
+  const effectiveChecks = checks || gate?.checks || null;
+
+  const hasAnyPassingCheck = Boolean(
+    effectiveChecks &&
+      Object.values(effectiveChecks).some(
+        (v) => v === true || v === "passed" || v === "pass" || v?.status === "passed",
+      ),
+  );
+  const hasAnyFailingCheck = Boolean(
+    effectiveChecks &&
+      Object.values(effectiveChecks).some(
+        (v) => v === false || v === "failed" || v === "fail" || v?.status === "failed",
+      ),
+  );
+
+  let statusBadge;
+  if (locked) {
+    statusBadge = hasScore ? `HARD LOCK (${score}/100 · blocked)` : `HARD LOCK (blocked)`;
+  } else if (gate?.passed === false || gate?.status === "failed" || hasAnyFailingCheck) {
+    statusBadge = hasScore ? `FAILED (${score}/100)` : `FAILED`;
+  } else if (
+    gate &&
+    (gate.passed === true || gate.status === "passed" || gate.verified === true || (hasScore && hasAnyPassingCheck))
+  ) {
+    statusBadge = hasScore ? `PASSED (${score}/100)` : `PASSED`;
+  } else if (hasScore && effectiveChecks === null && gate?.passed !== false && gate?.verified !== false) {
+    statusBadge = `RECORDED (${score}/100 · checks unchecked)`;
+  } else {
+    statusBadge = `UNCHECKED (no verification gate record)`;
+  }
+
+  const ls = gate?.breakdown?.lensScores || null;
+  const lensLine = ls
+    ? `Security \`${ls.security_exploitability ?? "n/a"}\` · Logic \`${ls.logic_correctness ?? "n/a"}\` · Edge-Cases \`${ls.untested_edge_cases ?? "n/a"}\` · Clarity \`${ls.doc_clarity ?? "n/a"}\``
+    : `Unchecked (no 4-lens gate evidence recorded)`;
+
+  const gatesLine = [
+    formatGateItem("Pre-Execution AST Gate", effectiveChecks?.astGate),
+    formatGateItem("Embedded LSP", effectiveChecks?.lsp),
+    formatGateItem("Isolated Verifier", effectiveChecks?.verifier),
+    formatGateItem("WAL + Saga", effectiveChecks?.walSaga),
+  ].join(" · ");
+
   const auditLine = audit?.valid
     ? `✓ Hash-Chained Audit Verified (${audit.totalEntries ?? audit.entries?.length ?? 0} records, 0 tampering)`
-    : `⚠ Audit verification unavailable or pending`;
+    : `○ Audit trail unchecked or unavailable`;
 
+  const visibleFiles = showAllFiles ? changedFiles : changedFiles.slice(0, MAX_DISPLAY_FILES);
+  const omittedCount = Math.max(0, changedFiles.length - visibleFiles.length);
   const fileRows =
     changedFiles.length > 0
-      ? changedFiles.slice(0, 40).map((f) => `- \`${f.status || "M"}\` \`${f.path || f}\``).join("\n")
+      ? [
+          ...visibleFiles.map((f) => `- \`${f.status || "M"}\` \`${f.path || f}\``),
+          ...(omittedCount > 0
+            ? [
+                `- *(showing ${visibleFiles.length} of ${changedFiles.length} files — ${omittedCount} more omitted; policy evaluation covers all ${changedFiles.length} files)*`,
+              ]
+            : []),
+        ].join("\n")
       : "- *(no staged files)*";
+
+  const revSuffix = headSha ? ` @ \`${String(headSha).slice(0, 12)}\`` : "";
 
   return [
     `## Summary`,
     summary,
     ``,
-    `## 5-Plane Confidence Proof Bundle · **${statusBadge}**`,
-    `- **Shadow Transaction:** \`${txId}\` (\`${branch}\` → \`${baseBranch}\`)`,
-    `- **4-Lens Scores:** Security \`${ls.security_exploitability}\` · Logic \`${ls.logic_correctness}\` · Edge-Cases \`${ls.untested_edge_cases}\` · Clarity \`${ls.doc_clarity}\``,
-    `- **Verification Gates:** ✓ Pre-Execution AST Gate · ✓ Embedded LSP · ✓ Isolated Read-Only Verifier · ✓ WAL + Saga`,
+    `## Verification & Proof Record · **${statusBadge}**`,
+    `- **Shadow Transaction:** \`${txId}\` (\`${branch}\`${revSuffix} → \`${baseBranch}\`)`,
+    `- **4-Lens Scores:** ${lensLine}`,
+    `- **Verification Gates:** ${gatesLine}`,
     `- **Audit Trail:** ${auditLine}`,
     ...(locked && gate?.reasons?.length ? [`- **Hard-Lock Reasons:** ${gate.reasons.join("; ")}`] : []),
     ``,
@@ -49,43 +112,76 @@ export function buildProofPrBody({
     fileRows,
     ``,
     `---`,
-    `*Generated by SSANJ Code v3.2 · Instant rollback available via \`ssanj\` \`/rollback\` or \`git revert\`.*`,
+    `*Generated by SSANJ Code · Rollback available via \`ssanj\` \`/rollback\` or \`git revert\`.*`,
   ].join("\n");
 }
 
 /**
- * Extracts high-signal failing lines, file paths, and error messages from raw GitHub Actions CI logs.
+ * Extracts high-signal failing lines, file paths (root-level, nested, Windows, and spaced paths),
+ * line/column locations, and error messages from raw CI logs.
  */
 export function parseCiFailureLogs(rawLog, maxLines = 40) {
   const lines = String(rawLog || "").replace(/\r\n/g, "\n").split("\n");
   const errorLines = [];
   const fileRefs = new Set();
-  const errRe = /\b(ERROR|FAIL|FAILED|TypeError|SyntaxError|ReferenceError|AssertionError|TS\d{4}|error TS|Process completed with exit code [1-9])/i;
-  const fileRe = /\b([A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)+\.(?:ts|tsx|js|jsx|mjs|cjs|py|go|rs|json))(?::(\d+))?/g;
+  const locations = [];
+  const locKeys = new Set();
+
+  const errRe =
+    /\b(ERROR|FAIL|FAILED|TypeError|SyntaxError|ReferenceError|AssertionError|TS\d{4}|error TS|Process completed with exit code [1-9])/i;
+  const exts = "ts|tsx|js|jsx|mjs|cjs|py|go|rs|java|c|cc|cpp|h|hpp|json|css|scss|html";
+  // Supports quoted paths with spaces, Windows drive/backslash paths, nested POSIX paths, and root-level files
+  const quotedFileRe = new RegExp(
+    `["']((?:[A-Za-z]:[\\\\/])?[A-Za-z0-9_ .\\-\\\\/]+\\.(?:${exts}))["'](?:\\((\\d+)(?:,(\\d+))?\\)|:(\\d+)(?::(\\d+))?)?`,
+    "g",
+  );
+  const plainFileRe = new RegExp(
+    `(?:^|[\\s(\\[,])((?:[A-Za-z]:[\\\\/])?(?:[A-Za-z0-9_.\\-]+[\\\\/])*[A-Za-z0-9_.\\-]+\\.(?:${exts}))(?:\\((\\d+)(?:,(\\d+))?\\)|:(\\d+)(?::(\\d+))?)?(?=$|[\\s),\\]:;])`,
+    "g",
+  );
+
+  const recordMatch = (rawPath, parenLine, parenCol, colonLine, colonCol) => {
+    const normPath = String(rawPath || "").trim().replace(/\\/g, "/");
+    if (!normPath) return;
+    const lineNum = parenLine || colonLine ? Number(parenLine || colonLine) : null;
+    const colNum = parenCol || colonCol ? Number(parenCol || colonCol) : null;
+    const ref = lineNum != null ? `${normPath}:${lineNum}` : normPath;
+    fileRefs.add(ref);
+    const key = `${normPath}:${lineNum ?? ""}:${colNum ?? ""}`;
+    if (!locKeys.has(key)) {
+      locKeys.add(key);
+      locations.push({ file: normPath, line: lineNum, column: colNum });
+    }
+  };
 
   for (const line of lines) {
     if (errRe.test(line)) {
       errorLines.push(line.trim().slice(0, 220));
       let m;
-      fileRe.lastIndex = 0;
-      while ((m = fileRe.exec(line)) !== null) {
-        fileRefs.add(m[2] ? `${m[1]}:${m[2]}` : m[1]);
+      quotedFileRe.lastIndex = 0;
+      while ((m = quotedFileRe.exec(line)) !== null) {
+        recordMatch(m[1], m[2], m[3], m[4], m[5]);
+      }
+      plainFileRe.lastIndex = 0;
+      while ((m = plainFileRe.exec(line)) !== null) {
+        recordMatch(m[1], m[2], m[3], m[4], m[5]);
       }
     }
   }
 
   return {
     errorCount: errorLines.length,
-    suspectedFiles: [...fileRefs].slice(0, 15),
+    suspectedFiles: [...fileRefs].slice(0, 25),
+    locations: locations.slice(0, 25),
     excerpt: (errorLines.length > 0 ? errorLines : lines.slice(-25)).slice(0, maxLines).join("\n"),
   };
 }
 
 /**
- * Creates a GitHub PR with the embedded 4-Lens Proof Bundle via `gh pr create` (or dry-run preview).
+ * Creates a GitHub PR with the embedded Proof Record via `gh pr create` (or dry-run preview).
  */
 export function createProofPr({ workspaceRoot, title, baseBranch = "main", body, draft = false, dryRun = false }) {
-  const safeTitle = String(title || "feat: verified SSANJ Code update").trim();
+  const safeTitle = String(title || "chore: proposed SSANJ Code update").trim();
   const safeBase = String(baseBranch || "main").trim();
   if (dryRun) {
     return { ok: true, dryRun: true, title: safeTitle, baseBranch: safeBase, body };

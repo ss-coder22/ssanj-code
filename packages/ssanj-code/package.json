@@ -1,9 +1,9 @@
 {
   "name": "ssanj-code",
   "version": "3.4.0",
-  "description": "SSANJ Code v3.1 — Verifiable, Egress-Safe 5-Plane AI Coding Agent (ACID Shadow Git Worktrees, SHA-256 Hash-Chained Audit, Parallel Conflict-Checked Swarms, Native Multi-Model Tool Calling, Universal MCP, 1.7ms Semantic Index & PreToolUse Hooks).",
+  "description": "SSANJ Code v3.4.0 — Verifiable, Egress-Safe 5-Plane AI Coding Agent (Shadow Git Worktrees, SHA-256 Hash-Chained Audit, Parallel Conflict-Checked Swarms, Native Multi-Model Tool Calling, Universal MCP, 1.7ms Semantic Index & PreToolUse Hooks).",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "author": "Sanjai Suri <sanjai@orbzz.tech>",
   "homepage": "https://ss-coder22.github.io/ssanj-code/",
   "repository": {

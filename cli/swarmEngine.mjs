@@ -7,6 +7,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { globFiles, grepText } from "./fsSearch.mjs";
 import { analyzeJsTsAst, analyzeShellCommandAst } from "./astGate.mjs";
 import { compactConversation, getCheckpointsDir, getContextBudget } from "./contextCompactor.mjs";
 import { buildCoreToolSchemas, buildMcpToolSchemas, normalizeToolDispatch, parseXmlToolCalls } from "./toolCalling.mjs";
@@ -201,9 +202,8 @@ export class SwarmOrchestrator {
 
     if (toolName === "glob") {
       const pattern = String(args.pattern || "*").trim();
-      const res = spawnSync("rg", ["--files", "--glob", pattern], { cwd: baseRoot, encoding: "utf8", timeout: 5000 });
-      const out = String(res.stdout || "").trim().split(/\r?\n/).slice(0, 80).join("\n") || "(no matching files)";
-      return { ok: true, summary: `glob ${pattern} (${Date.now() - started}ms)`, output: out };
+      const g = globFiles(baseRoot, pattern, { limit: 80 });
+      return { ok: true, summary: `glob[${g.engine}] ${pattern} (${Date.now() - started}ms)`, output: g.output };
     }
 
     if (toolName === "read_file") {
@@ -221,10 +221,12 @@ export class SwarmOrchestrator {
     }
 
     if (toolName === "grep") {
-      const q = String(args.query || "").trim();
-      const res = spawnSync("rg", ["-n", "--max-count", "30", "--glob", "!.env*", "--glob", "!*.pem", "--glob", "!*.key", "--", q, "."], { cwd: baseRoot, encoding: "utf8", timeout: 5000 });
-      const out = String(res.stdout || "").trim().slice(0, 4500) || "(no matches)";
-      return { ok: true, summary: `grep "${q}"`, output: out };
+      const q = String(args.query || args.pattern || args.regex || args.text || "").trim();
+      if (!q) {
+        return { ok: false, summary: "grep · missing query", output: "Missing required 'query' parameter for grep." };
+      }
+      const g = grepText(baseRoot, q, { maxPerFile: 30, maxTotal: 80, maxChars: 4500 });
+      return { ok: true, summary: `grep[${g.engine}] "${q}"`, output: g.output };
     }
 
     if (toolName === "mcp_call") {

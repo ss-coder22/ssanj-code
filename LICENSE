@@ -1,21 +1,44 @@
-MIT License
+SSANJ Code — Proprietary Evaluation & Commercial License (EULA)
+Copyright (c) 2026 Sanjai Suri. All Rights Reserved.
 
-Copyright (c) 2026 Sanjai Suri (Orbzz.tech)
+1. OWNERSHIP & RESERVATION OF RIGHTS
+SSANJ Code, its CLI runtime, desktop companion utilities, VS Code extension,
+documentation, visual assets, and associated algorithms (collectively, the
+"Software") are the exclusive proprietary intellectual property of Sanjai Suri.
+The Software is NOT open source and is NOT licensed under the MIT License.
+All rights not expressly granted in this Agreement are reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+2. LIMITED EVALUATION LICENSE (INDIVIDUAL DEVELOPERS)
+Subject to your compliance with this Agreement, Sanjai Suri grants you a
+limited, non-exclusive, non-transferable, revocable license to download and
+execute one copy of the Software locally on your own workstation solely for
+personal evaluation, non-commercial testing, and local development.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+3. COMMERCIAL & TEAM USE
+Production deployment across a company, team, agency, CI/CD fleet, or VPC
+requires a separate commercial subscription or written Team Pilot Agreement.
+Contact: legal@orbzz.tech (subject: "SSANJ Code Commercial License").
 
+4. RESTRICTIONS
+You may not: (a) redistribute, resell, sublicense, rent, or publish the
+Software or modified copies of it; (b) strip copyright or proprietary notices;
+(c) reverse-engineer, decompile, or extract source logic except where expressly
+permitted by applicable law; or (d) use the Software to build a competing
+commercial product.
+
+5. THIRD-PARTY COMPONENTS
+Open-source third-party components bundled or referenced by the Software or its
+documentation (such as Lucide icons under the MIT License and the Inter typeface
+under the SIL Open Font License 1.1) remain governed solely by their own
+respective licenses.
+
+6. WARRANTY DISCLAIMER & LIMITATION OF LIABILITY
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND
+NON-INFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY INDIRECT,
+INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES ARISING FROM USE OF THE SOFTWARE.
+
+7. CONTACT & GOVERNING NOTICE
+Owner: Sanjai Suri · Independent Product Author
+Licensing & IP inquiries: legal@orbzz.tech
+Security reports: security@orbzz.tech

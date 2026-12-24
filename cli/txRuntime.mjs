@@ -456,6 +456,24 @@ export class TransactionalEngine {
         }
         this._captureDirtyOverlay(worktreePath);
         baseTreeHash = this._stageAndWriteTree(worktreePath);
+        // Mirror node_modules into shadow worktree so run_command tests resolve local dependencies
+        const srcNm = path.join(this.workspaceRoot, "node_modules");
+        const dstNm = path.join(worktreePath, "node_modules");
+        if (fs.existsSync(srcNm) && !fs.existsSync(dstNm)) {
+          try {
+            const commonDirRes = runGit(this.workspaceRoot, ["rev-parse", "--git-common-dir"]);
+            if (commonDirRes.status === 0) {
+              const commonDir = path.resolve(this.workspaceRoot, String(commonDirRes.stdout || "").trim());
+              const exclPath = path.join(commonDir, "info", "exclude");
+              ensureDir(path.dirname(exclPath));
+              const cur = fs.existsSync(exclPath) ? fs.readFileSync(exclPath, "utf8") : "";
+              if (!/(?:^|\r?\n)node_modules(?:\/|\r?\n|$)/.test(cur)) {
+                fs.appendFileSync(exclPath, "\nnode_modules\n", "utf8");
+              }
+            }
+            fs.symlinkSync(srcNm, dstNm, "dir");
+          } catch {}
+        }
       } else {
         modeKind = "shadow-copy";
       }
@@ -1189,12 +1207,18 @@ export function evaluateCalibratedUncertainty(prompt, context = {}) {
   const text = String(prompt || "").trim();
   const lower = text.toLowerCase();
 
+  // Strip negated destructive clauses (e.g. "do not weaken or delete existing tests") so safety advice does not false-positive
+  const deletionCheckText = lower.replace(
+    /\b(?:do\s+not|don['’]?t|never|without|avoid|must\s+not|should\s+not|cannot|can['’]?t|not\s+to)\s+(?:[a-z0-9_-]+\s+){0,4}(?:delete|drop\s+table|purge|wipe|truncate|destroy|remove\s+all|erase)\b/gi,
+    " ",
+  );
+
   let riskDomain = "standard";
   if (/\b(billing|stripe|razorpay|credit_transactions|planlimits|pricing|charge|refund|invoice|subscription)\b/i.test(lower)) {
     riskDomain = "billing";
-  } else if (/\b(delete|drop\s+table|purge|wipe|truncate|destroy|remove\s+all|erase)\b/i.test(lower)) {
+  } else if (/\b(delete|drop\s+table|purge|wipe|truncate|destroy|remove\s+all|erase)\b/i.test(deletionCheckText)) {
     riskDomain = "data_deletion";
-  } else if (/\b(auth|oauth|jwt|session|password|rbac|permission|token|hmac|webhook\s+signature)\b/i.test(lower)) {
+  } else if (/\b(auth|oauth|jwt|session|password|rbac|permission|api[-_\s]?key|access[-_\s]?token|refresh[-_\s]?token|auth[-_\s]?token|bearer\s+token|csrf\s+token|hmac|webhook\s+signature)\b/i.test(lower)) {
     riskDomain = "auth";
   } else if (/\b(migration|schema|alter\s+table|d1|postgres|prisma|drizzle)\b/i.test(lower)) {
     riskDomain = "schema";

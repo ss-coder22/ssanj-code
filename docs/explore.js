@@ -114,7 +114,7 @@
     cli: "npm i -g https://github.com/ss-coder22/ssanj-code/releases/download/v3.4.0/ssanj-code-3.4.0.tgz",
     dots: "ssanj --dots-daemon",
     companion: "ssanj --companion",
-    vscode: "code --install-extension ssanj-code-acp-3.1.1.vsix",
+    vscode: "code --install-extension ssanj-code-acp-3.4.0.vsix",
     eval: "ssanj --eval",
     bench: "ssanj --benchmark"
   };

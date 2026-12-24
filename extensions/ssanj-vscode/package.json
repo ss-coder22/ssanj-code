@@ -1,11 +1,11 @@
 {
   "name": "ssanj-code-acp",
   "displayName": "SSANJ Code Studio (ACP · Swarm · MCP · Inline Diffs)",
-  "description": "Autonomous 5-Plane coding agent in VS Code: inline per-hunk accept/reject diffs, shadow Git worktrees with checkpoint rewind, parallel subagent swarms, universal MCP marketplace, embedded LSP, and cryptographic audit verification.",
-  "version": "3.1.1",
+  "description": "Autonomous 5-Plane coding agent in VS Code: inline per-hunk accept/reject diffs, shadow Git worktrees with checkpoint rewind, parallel subagent swarms, universal MCP marketplace, embedded LSP, and SHA-256 hash-chained audit logs.",
+  "version": "3.4.0",
   "icon": "icon.png",
-  "publisher": "orbzz",
-  "license": "MIT",
+  "publisher": "ssanj-code",
+  "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://ss-coder22.github.io/ssanj-code/",
   "repository": {
     "type": "git",
@@ -154,6 +154,12 @@
           "description": "Optional SSANJ daemon token (if empty, reads SSANJ_DAEMON_TOKEN env or prompts securely)."
         }
       }
+    }
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Read-only preview and diff views work in Restricted Mode; terminal launch, ACP daemon connection, MCP tools, hunk writes, and parallel swarms require a trusted workspace."
     }
   }
 }

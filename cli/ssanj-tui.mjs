@@ -31,6 +31,7 @@ import { McpManager } from "./mcpClient.mjs";
 import { compactConversation, getContextBudget } from "./contextCompactor.mjs";
 import { SwarmOrchestrator } from "./swarmEngine.mjs";
 import { SemanticIndex } from "./semanticIndex.mjs";
+import { globFiles, grepText } from "./fsSearch.mjs";
 import { HooksEngine } from "./hooksEngine.mjs";
 import { buildProofPrBody, createProofPr, fetchFailingCiRun } from "./prCiEngine.mjs";
 import { buildDesignToCodeMessage, loadImageAsDataUrl } from "./designToCode.mjs";
@@ -61,6 +62,7 @@ const C = {
   oliveBg: "\x1b[48;2;163;201;82m\x1b[38;2;13;15;14m",
   oliveDarkBg: "\x1b[48;2;24;34;20m\x1b[38;2;163;201;82m",
   amber: "\x1b[38;2;234;179;8m",
+  amberBg: "\x1b[48;2;66;48;10m\x1b[38;2;253;224;71m",
   coral: "\x1b[38;2;244;63;94m",
   coralBg: "\x1b[48;2;56;18;26m\x1b[38;2;253;164;175m",
   sky: "\x1b[38;2;125;211;252m",
@@ -156,7 +158,7 @@ export function fuzzyApplyPatchText(originalContent, oldText, newText) {
     return { ok: true, mode: "full_write", nextContent: normNew };
   }
   if (normOrig.includes(normOld)) {
-    return { ok: true, mode: "exact", nextContent: normOrig.replace(normOld, normNew) };
+    return { ok: true, mode: "exact", nextContent: normOrig.replace(normOld, () => normNew) };
   }
 
   // Fallback: line-by-line trimmed match preserving surrounding lines
@@ -190,6 +192,61 @@ export function fuzzyApplyPatchText(originalContent, oldText, newText) {
   }
 
   return { ok: false, error: "Search hunk not found (tried exact and whitespace-tolerant match)." };
+}
+
+/**
+ * Safely resolves either a relative path or an absolute path located inside baseRoot.
+ * Rejects path-traversal escapes and prefix collisions (e.g. /repo-evil matching /repo).
+ */
+export function resolveSafeWorkspacePath(baseRoot, rawPath) {
+  const rootAbs = path.resolve(baseRoot);
+  const raw = String(rawPath || "").replace(/\\/g, "/").trim();
+  if (!raw) return { ok: false, error: "Empty path." };
+  const candidate = path.isAbsolute(raw) ? path.resolve(raw) : path.resolve(rootAbs, raw);
+  const inside = candidate === rootAbs || candidate.startsWith(rootAbs + path.sep);
+  if (!inside) {
+    // Also tolerate POSIX-style absolute paths that erroneously mirror root when trimmed? Never escape root.
+    return { ok: false, error: `Path escapes workspace root: ${raw}` };
+  }
+  const rel = path.relative(rootAbs, candidate).replace(/\\/g, "/") || ".";
+  return { ok: true, abs: candidate, rel };
+}
+
+/**
+ * Computes safe 1-based inclusive line slice [start, end] even when models invert or overshoot line numbers.
+ */
+export function normalizeReadRange(totalLines, startLine, endLine) {
+  if (totalLines <= 0) return { start: 1, end: 0, note: "(empty file)" };
+  let s = Math.max(1, Number(startLine) || 1);
+  let e = Number(endLine) || s + 140;
+  let note = "";
+  if (s > totalLines) {
+    const tailStart = Math.max(1, totalLines - 59);
+    return { start: tailStart, end: totalLines, note: `[Requested startLine ${s} exceeds file length ${totalLines}; showing last lines ${tailStart}-${totalLines}]\n` };
+  }
+  if (e < s) {
+    const swappedStart = Math.max(1, e);
+    const swappedEnd = Math.min(totalLines, s);
+    note = `[Auto-corrected inverted range L${s}-L${e} → L${swappedStart}-L${swappedEnd}]\n`;
+    s = swappedStart;
+    e = swappedEnd;
+  } else {
+    e = Math.min(totalLines, e);
+  }
+  return { start: s, end: e, note };
+}
+
+export function formatCommandOutput(stdout, stderr, maxChars = 4500) {
+  const combined = `${stdout || ""}\n${stderr || ""}`.trim();
+  if (combined.length <= maxChars) return combined;
+  const headLen = 1000;
+  const tailLen = maxChars - headLen - 40;
+  return `${combined.slice(0, headLen)}\n...[truncated ${combined.length - headLen - tailLen} chars]...\n${combined.slice(-tailLen)}`;
+}
+
+export function isTransientStreamError(err) {
+  const msg = String(err instanceof Error ? err.message : err || "").toLowerCase();
+  return /(?:\b429\b|\b500\b|\b502\b|\b503\b|\b504\b|temporarily unavailable|overloaded|rate.?limit|idle timeout|timed out|econnreset|etimedout|socket hang up|fetch failed|network error|bad gateway|service unavailable)/i.test(msg);
 }
 
 function renderBox(title, bodyLines, accentColor = C.olive) {
@@ -388,13 +445,13 @@ class SsanjTuiApp {
     const repoLabel = `${this.repoProfile.repoName} (${this.repoProfile.gitBranch || "detached"})`;
     const txLabel = this.activeTx ? this.activeTx.txId : "idle";
     const gearLabel = VALID_GEARS[this.gear] || "Guided";
-    const line = `${C.oliveBg}${C.bold} SSANJ Code 3.1 ${C.reset} ${C.muted}·${C.reset} ${C.fg}Repo: ${C.olive}${repoLabel}${C.reset} ${C.muted}·${C.reset} Role: ${C.olive}${this.roleDisplay()}${C.reset} ${C.muted}·${C.reset} Gear: ${C.amber}${gearLabel}${C.reset} ${C.muted}·${C.reset} Tx: ${C.fg}${txLabel}${C.reset} ${C.muted}·${C.reset} ${this.formatCostMeter()} ${C.muted}·${C.reset} Ctx ${this.contextPct}%`;
+    const line = `${C.oliveBg}${C.bold} SSANJ Code 3.4 ${C.reset} ${C.muted}·${C.reset} ${C.fg}Repo: ${C.olive}${repoLabel}${C.reset} ${C.muted}·${C.reset} Role: ${C.olive}${this.roleDisplay()}${C.reset} ${C.muted}·${C.reset} Gear: ${C.amber}${gearLabel}${C.reset} ${C.muted}·${C.reset} Tx: ${C.fg}${txLabel}${C.reset} ${C.muted}·${C.reset} ${this.formatCostMeter()} ${C.muted}·${C.reset} Ctx ${this.contextPct}%`;
     const bar = `${C.border}${"─".repeat(width)}${C.reset}`;
     console.log(`\n${bar}\n${line}\n${bar}`);
   }
 
   renderBanner() {
-    console.log(`${C.olive}${C.bold}SSANJ.AI & SSANJ Code 3.1${C.reset} ${C.muted}— Verifiable, Egress-Safe 5-Plane Engineering Agent (Shadow Tx · AST Gate · LSP · Swarm · MCP)${C.reset}`);
+    console.log(`${C.olive}${C.bold}SSANJ Code v3.4.0${C.reset} ${C.muted}— Verifiable, Egress-Safe 5-Plane Engineering Agent (Shadow Tx · AST Gate · LSP · Swarm · MCP)${C.reset}`);
     console.log(
       `${C.muted}Zero-Config Stack:${C.reset} ${C.fg}${[...this.repoProfile.languages, ...this.repoProfile.frameworks].join(", ") || "Generic"}${C.reset} ${C.muted}· ${this.repoProfile.stats.profileMs}ms · Egress Allowlist: ${this.repoProfile.egressAllowlist?.length || 0} hosts${C.reset}`,
     );
@@ -441,6 +498,13 @@ class SsanjTuiApp {
     const baseRoot = tx ? tx.worktreePath : this.workspaceRoot;
 
     // Phase 3: PreToolUse Permission & Lifecycle Hooks Gate
+    if (args && typeof args._raw === "string") {
+      return {
+        ok: false,
+        summary: `${toolName} · invalid JSON arguments`,
+        output: `Tool arguments were not valid JSON: ${args._raw.slice(0, 200)}. Please retry with valid JSON.`,
+      };
+    }
     const preHook = await this.hooksEngine.evaluatePreToolUse(toolName, args, { cwd: baseRoot });
     if (!preHook.allowed) {
       return {
@@ -487,43 +551,63 @@ class SsanjTuiApp {
     }
 
     if (toolName === "read_file") {
-      const rel = String(args.path || "").replace(/\\/g, "/").replace(/^\/+/, "");
-      const abs = path.resolve(baseRoot, rel);
-      if (!abs.startsWith(baseRoot) || !fs.existsSync(abs)) {
+      const resolved = resolveSafeWorkspacePath(baseRoot, args.path);
+      if (!resolved.ok) {
+        return { ok: false, summary: `read_file (blocked: ${String(args.path || "").slice(0, 40)})`, output: resolved.error };
+      }
+      const { abs, rel } = resolved;
+      if (!fs.existsSync(abs)) {
         return { ok: false, summary: `read_file ${rel} (not found)`, output: `File not found: ${rel}` };
       }
+      const st = fs.statSync(abs);
+      if (st.isDirectory()) {
+        let items = [];
+        try {
+          items = fs.readdirSync(abs, { withFileTypes: true }).slice(0, 60).map((d) => (d.isDirectory() ? `${d.name}/` : d.name));
+        } catch {}
+        return {
+          ok: false,
+          summary: `read_file ${rel} (is a directory)`,
+          output: `'${rel}' is a directory, not a file. Entries: ${items.join(", ") || "(empty)"}`,
+        };
+      }
+      if (!st.isFile()) {
+        return { ok: false, summary: `read_file ${rel} (not a regular file)`, output: `'${rel}' is not a regular readable file.` };
+      }
       const lines = fs.readFileSync(abs, "utf8").replace(/\r\n/g, "\n").split("\n");
-      const start = Math.max(1, Number(args.startLine) || 1);
-      const end = Math.min(lines.length, Number(args.endLine) || start + 140);
-      const slice = lines
-        .slice(start - 1, end)
-        .map((l, idx) => `${start + idx} | ${l}`)
-        .join("\n");
+      const { start, end, note } = normalizeReadRange(lines.length, args.startLine, args.endLine);
+      const slice = end >= start
+        ? lines.slice(start - 1, end).map((l, idx) => `${start + idx} | ${l}`).join("\n")
+        : "";
       return {
         ok: true,
         summary: `read_file · ${rel} (L${start}-${end} of ${lines.length}) · ${Date.now() - started}ms`,
-        output: slice.slice(0, 8000),
+        output: (note + slice).slice(0, 8000),
       };
     }
 
     if (toolName === "grep") {
-      const q = String(args.query || "").trim();
-      const res = spawnSync("rg", ["-n", "--max-count", "25", "--glob", "!.env*", "--glob", "!*.pem", "--glob", "!*.key", "--", q, "."], {
-        cwd: baseRoot,
-        encoding: "utf8",
-        timeout: 4000,
-      });
-      const out = String(res.stdout || "").trim().slice(0, 4000) || "(no matches)";
+      const q = String(args.query || args.pattern || args.regex || args.text || "").trim();
+      if (!q) {
+        return { ok: false, summary: "grep · missing query", output: "Missing required 'query' parameter for grep." };
+      }
+      const g = grepText(baseRoot, q, { maxPerFile: 25, maxTotal: 80, maxChars: 4000 });
       return {
         ok: true,
-        summary: `grep · "${q}" · ${Date.now() - started}ms`,
-        output: out,
+        summary: `grep[${g.engine}] · "${q}" · ${Date.now() - started}ms`,
+        output: g.output,
       };
     }
 
     if (toolName === "apply_patch") {
-      const rel = String(args.path || "").replace(/\\/g, "/").replace(/^\/+/, "");
-      const abs = path.resolve(baseRoot, rel);
+      const resolved = resolveSafeWorkspacePath(baseRoot, args.path);
+      if (!resolved.ok || resolved.rel === ".") {
+        return { ok: false, summary: `apply_patch (blocked: ${String(args.path || "").slice(0, 40)})`, output: resolved.ok ? "Cannot patch workspace directory root." : resolved.error };
+      }
+      const { abs, rel } = resolved;
+      if (fs.existsSync(abs) && fs.statSync(abs).isDirectory()) {
+        return { ok: false, summary: `apply_patch · ${rel} (is a directory)`, output: `'${rel}' is a directory, not a file.` };
+      }
       const current = fs.existsSync(abs) ? fs.readFileSync(abs, "utf8") : "";
       const applied = fuzzyApplyPatchText(current, args.oldText ?? "", args.newText ?? "");
       if (!applied.ok) {
@@ -547,6 +631,14 @@ class SsanjTuiApp {
       }
       this.semanticIndex.updateFile(rel, applied.nextContent);
       const diag = await this.lspManager.diagnostics(abs, baseRoot);
+      let errContext = "";
+      if (diag.errorCount > 0) {
+        const errLine = Math.max(1, Number(diag.diagnostics?.[0]?.line) || 1);
+        const fileLines = applied.nextContent.split("\n");
+        const cStart = Math.max(1, errLine - 8);
+        const cEnd = Math.min(fileLines.length, errLine + 8);
+        errContext = "\nSurrounding lines:\n" + fileLines.slice(cStart - 1, cEnd).map((l, idx) => `${cStart + idx} | ${l}`).join("\n");
+      }
       const diagMsg =
         diag.errorCount === 0
           ? `LSP 0 errors ✓ (${diag.engine})`
@@ -554,7 +646,7 @@ class SsanjTuiApp {
       return withPostHook({
         ok: diag.errorCount === 0,
         summary: `apply_patch · ${rel} [${applied.mode}] · ${diagMsg} · ${Date.now() - started}ms`,
-        output: `Patched ${rel} (${applied.mode}). ${diagMsg}`,
+        output: `Patched ${rel} (${applied.mode}). ${diagMsg}${errContext}`,
       });
     }
 
@@ -568,24 +660,28 @@ class SsanjTuiApp {
           output: astSh.violations.map((v) => v.message).join("; "),
         };
       }
-      const res = spawnSync(cmd, { cwd: baseRoot, shell: true, encoding: "utf8", timeout: 20000 });
-      const out = `${res.stdout || ""}\n${res.stderr || ""}`.trim().slice(0, 4000);
+      const res = spawnSync(cmd, { cwd: baseRoot, shell: true, encoding: "utf8", timeout: 60000 });
+      const timedOutCmd = res.error?.code === "ETIMEDOUT";
+      const out = formatCommandOutput(res.stdout, res.stderr, 4500);
+      const exitCode = timedOutCmd ? 124 : (res.status ?? 1);
+      if (txId && /\b(?:test|vitest|jest|mocha|pytest|typecheck|tsc|lint|build)\b/i.test(cmd)) {
+        this.lastTxTestRun = { txId, cmd: cmd.slice(0, 80), ok: !timedOutCmd && res.status === 0, exitCode };
+      }
       return {
-        ok: res.status === 0,
-        summary: `run_command · "${cmd.slice(0, 48)}" → exit ${res.status ?? 1} · ${Date.now() - started}ms`,
-        output: out || `(exit ${res.status ?? 1})`,
+        ok: !timedOutCmd && res.status === 0,
+        summary: timedOutCmd
+          ? `run_command · "${cmd.slice(0, 48)}" → TIMEOUT (60s)`
+          : `run_command · "${cmd.slice(0, 48)}" → exit ${exitCode} · ${Date.now() - started}ms`,
+        output: timedOutCmd
+          ? `Command timed out after 60s. Run a more focused test file or command.\n${out}`.trim()
+          : (out || `(exit ${exitCode})`),
       };
     }
 
     if (toolName === "glob") {
       const pattern = String(args.pattern || "*").trim();
-      const res = spawnSync("rg", ["--files", "--glob", pattern], {
-        cwd: baseRoot,
-        encoding: "utf8",
-        timeout: 5000,
-      });
-      const out = String(res.stdout || "").trim().split(/\r?\n/).slice(0, 80).join("\n") || "(no matching files)";
-      return { ok: true, summary: `glob · "${pattern}" · ${Date.now() - started}ms`, output: out };
+      const g = globFiles(baseRoot, pattern, { limit: 80 });
+      return { ok: true, summary: `glob[${g.engine}] · "${pattern}" · ${Date.now() - started}ms`, output: g.output };
     }
 
     if (toolName === "mcp_call") {
@@ -630,11 +726,13 @@ class SsanjTuiApp {
    * SSANJ 5-Plane autonomous multi-step loop in the terminal:
    * Shadow Tx -> (LLM -> Native Tool Call -> Hooks -> Fuzzy Patch + Auto LSP -> Checkpoint)* -> Isolated Verifier -> Proof Bundle.
    */
-  async runAutonomousAgentLoop(goal) {
-    const evalRes = evaluateCalibratedUncertainty(goal);
-    if (evalRes.shouldPause) {
-      this.renderClarificationCard(evalRes, goal);
-      return;
+  async runAutonomousAgentLoop(goal, skipUncertainty = false) {
+    if (!skipUncertainty) {
+      const evalRes = evaluateCalibratedUncertainty(goal);
+      if (evalRes.shouldPause) {
+        this.renderClarificationCard(evalRes, goal, "agent");
+        return;
+      }
     }
 
     const tx = this.txEngine.txBegin({ taskSlug: goal.slice(0, 26), role: this.role, mode: this.gear });
@@ -643,17 +741,22 @@ class SsanjTuiApp {
 
     const canonicalTools = [...buildCoreToolSchemas({ readOnly: false }), ...buildMcpToolSchemas(this.mcpManager)];
     const mcpBlock = this.mcpManager.buildAgentToolPromptBlock();
-    const toolInstructions =
-      `You are in Autonomous Multi-Step Terminal Mode (up to ${MAX_AGENT_STEPS} steps, native structured tool_calls + automatic context compaction + real-time semantic index enabled). ` +
-      `Prefer calling the provided structured tools (symbol_search, glob, read_file, grep, apply_patch, run_command, spawn_subagent, mcp__*). ` +
-      `If your provider does not support native function calling, emit ONE XML tool tag per turn:\n` +
-      `<ssanj_tool>{"tool":"symbol_search","args":{"query":"...","mode":"search|callers|outline"}}</ssanj_tool>\n` +
-      `<ssanj_tool>{"tool":"read_file","args":{"path":"...","startLine":1,"endLine":120}}</ssanj_tool>\n` +
-      `<ssanj_tool>{"tool":"apply_patch","args":{"path":"...","oldText":"...","newText":"..."}}</ssanj_tool>\n` +
-      `<ssanj_tool>{"tool":"run_command","args":{"cmd":"..."}}</ssanj_tool>\n` +
-      mcpBlock +
-      `\nWhen finished and verified, reply without a tool call summarizing the change.`;
+    const sendNativeTools = this.model.mode !== "ollama";
+    const toolInstructions = sendNativeTools
+      ? `You are in Autonomous Multi-Step Terminal Mode (up to ${MAX_AGENT_STEPS} steps, native structured tool_calls + automatic context compaction + real-time semantic index enabled). ` +
+        `Use the provided native function tools (glob, grep, symbol_search, read_file, apply_patch, run_command, spawn_subagent, mcp__*) to inspect the codebase, apply minimal targeted edits, and run the relevant tests before finishing. Do NOT emit XML tool tags.` +
+        mcpBlock +
+        `\nWhen finished and verified, reply concisely without a tool call summarizing the change.`
+      : `You are in Autonomous Multi-Step Terminal Mode (up to ${MAX_AGENT_STEPS} steps). ` +
+        `Emit ONE XML tool tag per turn:\n` +
+        `<ssanj_tool>{"tool":"symbol_search","args":{"query":"...","mode":"search|callers|outline"}}</ssanj_tool>\n` +
+        `<ssanj_tool>{"tool":"read_file","args":{"path":"...","startLine":1,"endLine":120}}</ssanj_tool>\n` +
+        `<ssanj_tool>{"tool":"apply_patch","args":{"path":"...","oldText":"...","newText":"..."}}</ssanj_tool>\n` +
+        `<ssanj_tool>{"tool":"run_command","args":{"cmd":"..."}}</ssanj_tool>\n` +
+        mcpBlock +
+        `\nWhen finished and verified, reply without a tool call summarizing the change.`;
 
+    this.lastTxTestRun = null;
     let nextPrompt = `Goal: ${goal}`;
     let repeatErrors = 0;
     let lastErrSig = "";
@@ -672,31 +775,52 @@ class SsanjTuiApp {
         break;
       }
 
+      const useNativeToolHistory = sendNativeTools && activeCalls.every((tc) => tc.source === "openai_native");
       const outputs = [];
       let doomTriggered = false;
-      for (const tc of activeCalls) {
+      for (let idx = 0; idx < activeCalls.length; idx++) {
+        const tc = activeCalls[idx];
         const toolRes = await this.executeLocalAgentTool(tc.name, tc.args, tx.txId);
         const icon = toolRes.ok ? `${C.olive}✓${C.reset}` : `${C.coral}✕${C.reset}`;
         const modeBadge = tc.source !== "xml_fallback" ? `${C.muted}[json]${C.reset} ` : "";
         console.log(`  ${C.border}├─${C.reset} ${icon} ${modeBadge}${C.fg}${toolRes.summary}${C.reset}`);
-        outputs.push(`[Tool Output for ${tc.name} (step ${step}/${MAX_AGENT_STEPS})]\n${toolRes.output}`);
+
+        if (useNativeToolHistory) {
+          this.messages.push({
+            role: "tool",
+            tool_call_id: tc.id || `call_${step}_${idx}`,
+            content: String(toolRes.output || ""),
+          });
+        } else {
+          outputs.push(`[Tool Output for ${tc.name} (step ${step}/${MAX_AGENT_STEPS})]\n${toolRes.output}`);
+        }
 
         if (toolRes.ok) {
           this.txEngine.txCheckpoint({ txId: tx.txId, stepNumber: step, label: `${tc.name}_ok` });
           repeatErrors = 0;
         } else {
-          const sig = `${tc.name}:${toolRes.output.slice(0, 80)}`;
+          const argSig = JSON.stringify(tc.args || {}).slice(0, 120);
+          const sig = `${tc.name}:${argSig}:${toolRes.output.trim().slice(0, 220)}`;
           repeatErrors = sig === lastErrSig ? repeatErrors + 1 : 1;
           lastErrSig = sig;
-          if (repeatErrors >= 2) {
-            console.log(`${C.amber}▲ Doom-Loop Circuit Breaker triggered (same error twice). Pausing for human review.${C.reset}`);
+          if (repeatErrors >= 3) {
+            console.log(`${C.amber}▲ Doom-Loop Circuit Breaker triggered (same error 3x). Pausing for human review.${C.reset}`);
+            if (useNativeToolHistory) {
+              for (let rem = idx + 1; rem < activeCalls.length; rem++) {
+                this.messages.push({
+                  role: "tool",
+                  tool_call_id: activeCalls[rem].id || `call_${step}_${rem}`,
+                  content: "Skipped: doom-loop circuit breaker triggered.",
+                });
+              }
+            }
             doomTriggered = true;
             break;
           }
         }
       }
       if (doomTriggered) break;
-      nextPrompt = outputs.join("\n\n");
+      nextPrompt = useNativeToolHistory ? null : outputs.join("\n\n");
     }
 
     this.persistSession();
@@ -850,10 +974,50 @@ class SsanjTuiApp {
   async streamModelReply(userPrompt, systemExtras = "", options = {}) {
     await this.maybeAutoCompact(false);
     const sysPrompt =
-      `You are SSANJ Studio v3.1 — 5-Plane Autonomous Engineering Agent (Role: ${this.roleDisplay()}, Gear: ${this.gear}, Repo: ${this.repoProfile.repoName}, Stack: ${[...this.repoProfile.languages, ...this.repoProfile.frameworks].join("/")}). ` +
+      `You are SSANJ Code v3.4.0 — 5-Plane Autonomous Engineering Agent (Role: ${this.roleDisplay()}, Gear: ${this.gear}, Repo: ${this.repoProfile.repoName}, Stack: ${[...this.repoProfile.languages, ...this.repoProfile.frameworks].join("/")}). ` +
       `Be concise, exact, and engineering-first. ${systemExtras}`;
 
-    const history = [...this.messages.slice(-14), { role: "user", content: userPrompt }];
+    // Keep full multi-step agent history (up to 72 messages / token budget) while always pinning the active Goal user message
+    const hasUserPrompt = userPrompt !== null && userPrompt !== undefined;
+    let activeGoal = null;
+    for (let i = this.messages.length - 1; i >= 0; i--) {
+      const m = this.messages[i];
+      if (m?.role === "user" && typeof m.content === "string" && m.content.startsWith("Goal:")) {
+        activeGoal = m;
+        break;
+      }
+    }
+    const recent = this.messages.slice(-72);
+    while (recent.length > 0 && recent[0]?.role === "tool") recent.shift();
+    const estMsgTokens = (m) => {
+      const c = typeof m?.content === "string" ? m.content.length : JSON.stringify(m?.content || "").length;
+      const t = Array.isArray(m?.tool_calls) ? JSON.stringify(m.tool_calls).length : 0;
+      return Math.ceil((c + t) / 3.5) + 8;
+    };
+    const byokUrl = String(this.byok?.baseUrl || "");
+    const isSmallLocal =
+      this.model.mode === "ollama" ||
+      (this.model.mode === "byok" && /(?:localhost|127\.0\.0\.1|\.trycloudflare\.com)/i.test(byokUrl));
+    const tokenLimit = Number(this.byok?.maxContextTokens) > 0
+      ? Number(this.byok.maxContextTokens)
+      : isSmallLocal
+        ? 17_500
+        : this.model.mode === "byok"
+          ? 56_000
+          : 80_000;
+    const goalReserve = activeGoal ? estMsgTokens(activeGoal) : 0;
+    let totalTok = (hasUserPrompt ? estMsgTokens({ content: userPrompt }) : 0) + recent.reduce((a, m) => a + estMsgTokens(m), 0);
+    while (totalTok + goalReserve > tokenLimit && recent.length > 4) {
+      const dropped = recent.shift();
+      totalTok -= estMsgTokens(dropped);
+      while (recent.length > 0 && recent[0]?.role === "tool") {
+        totalTok -= estMsgTokens(recent.shift());
+      }
+    }
+    const pinnedArr = activeGoal && !recent.includes(activeGoal) ? [activeGoal] : [];
+    const history = hasUserPrompt
+      ? [...pinnedArr, ...recent, { role: "user", content: userPrompt }]
+      : [...pinnedArr, ...recent];
     const hasTools = Array.isArray(options.tools) && options.tools.length > 0;
     let endpoint = `${this.opts.apiUrl}/api/ai/stream`;
     let headers = { "Content-Type": "application/json" };
@@ -895,92 +1059,142 @@ class SsanjTuiApp {
     process.stdout.write(`${C.olive}${C.bold}ssanj>${C.reset} `);
     const acc = new StreamToolCallAccumulator();
     const ac = new AbortController();
-    const IDLE_TIMEOUT_MS = 60_000;
-    let idleTimer = setTimeout(() => ac.abort(new Error("Stream idle timeout (60s with no tokens)")), IDLE_TIMEOUT_MS);
-    const bumpIdle = () => {
-      clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => ac.abort(new Error("Stream idle timeout (60s with no tokens)")), IDLE_TIMEOUT_MS);
-    };
-
-    try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(payload),
-        signal: ac.signal,
-      });
-      if (!res.ok || !res.body) {
-        const errText = await res.text().catch(() => `HTTP ${res.status}`);
-        throw new Error(errText.slice(0, 180));
-      }
-
-      const reader = res.body.getReader();
-      const dec = new TextDecoder();
-      let buf = "";
-      let lineBuf = "";
-      let inCodeFence = false;
-      const emitStyledLine = (rawLine) => {
-        const isFence = rawLine.trim().startsWith("```");
-        const formatted = this.formatMarkdownLine(rawLine, inCodeFence);
-        if (isFence) inCodeFence = !inCodeFence;
-        process.stdout.write(`${formatted}\n`);
+    const IDLE_TIMEOUT_MS = 90_000;
+    const MAX_STREAM_ATTEMPTS = 3;
+    const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+    let lastStreamErr = null;
+    for (let attempt = 1; attempt <= MAX_STREAM_ATTEMPTS; attempt++) {
+      const attemptAc = new AbortController();
+      let idleTimer = setTimeout(
+        () => attemptAc.abort(new Error("Stream idle timeout (90s with no tokens)")),
+        IDLE_TIMEOUT_MS,
+      );
+      const bumpIdle = () => {
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(
+          () => attemptAc.abort(new Error("Stream idle timeout (90s with no tokens)")),
+          IDLE_TIMEOUT_MS,
+        );
       };
-
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        bumpIdle();
-        buf += dec.decode(value, { stream: true });
-        const lines = buf.split(/\r?\n/);
-        buf = lines.pop() ?? "";
-        for (const line of lines) {
-          const t = line.trim();
-          if (!t.startsWith("data:")) continue;
-          const raw = t.slice(5).trim();
-          if (!raw || raw === "[DONE]") continue;
-          try {
-            const parsed = JSON.parse(raw);
-            const tok = acc.feed(parsed);
-            if (tok) {
-              lineBuf += tok;
-              while (lineBuf.includes("\n")) {
-                const nlIdx = lineBuf.indexOf("\n");
-                const completed = lineBuf.slice(0, nlIdx);
-                lineBuf = lineBuf.slice(nlIdx + 1);
-                emitStyledLine(completed);
-              }
-            }
-          } catch {}
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload),
+          signal: attemptAc.signal,
+        });
+        if (!res.ok || !res.body) {
+          const errText = await res.text().catch(() => `HTTP ${res.status}`);
+          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 180)}`);
         }
+
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = "";
+        let lineBuf = "";
+        let inCodeFence = false;
+        const emitStyledLine = (rawLine) => {
+          const isFence = rawLine.trim().startsWith("```");
+          const formatted = this.formatMarkdownLine(rawLine, inCodeFence);
+          if (isFence) inCodeFence = !inCodeFence;
+          process.stdout.write(`${formatted}\n`);
+        };
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          bumpIdle();
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split(/\r?\n/);
+          buf = lines.pop() ?? "";
+          for (const line of lines) {
+            const t = line.trim();
+            if (!t.startsWith("data:")) continue;
+            const raw = t.slice(5).trim();
+            if (!raw || raw === "[DONE]") continue;
+            try {
+              const parsed = JSON.parse(raw);
+              const tok = acc.feed(parsed);
+              if (tok) {
+                lineBuf += tok;
+                while (lineBuf.includes("\n")) {
+                  const nlIdx = lineBuf.indexOf("\n");
+                  const completed = lineBuf.slice(0, nlIdx);
+                  lineBuf = lineBuf.slice(nlIdx + 1);
+                  emitStyledLine(completed);
+                }
+              }
+            } catch {}
+          }
+        }
+        if (lineBuf.length > 0) {
+          emitStyledLine(lineBuf);
+        } else {
+          process.stdout.write("\n");
+        }
+        lastStreamErr = null;
+        break;
+      } catch (err) {
+        lastStreamErr = err;
+        const gotAnyOutput = acc.text.length > 0 || acc.openaiByIndex.size > 0 || acc.anthropicByIndex.size > 0 || acc.geminiCalls.length > 0;
+        if (!gotAnyOutput && attempt < MAX_STREAM_ATTEMPTS && isTransientStreamError(err)) {
+          const backoff = attempt === 1 ? 1500 : 3500;
+          console.log(`${C.muted}[retry ${attempt}/${MAX_STREAM_ATTEMPTS - 1} after transient upstream error — waiting ${backoff}ms]${C.reset}`);
+          await sleepMs(backoff);
+          continue;
+        }
+        break;
+      } finally {
+        clearTimeout(idleTimer);
       }
-      if (lineBuf.length > 0) {
-        emitStyledLine(lineBuf);
-      } else {
-        process.stdout.write("\n");
-      }
-    } catch (err) {
+    }
+    if (lastStreamErr) {
       process.stdout.write("\n");
       console.log(
-        `${C.amber}[offline/local-daemon fallback]${C.reset} ${C.muted}Upstream stream unavailable (${err instanceof Error ? err.message : String(err)}).${C.reset}`,
+        `${C.amber}[offline/local-daemon fallback]${C.reset} ${C.muted}Upstream stream unavailable (${lastStreamErr instanceof Error ? lastStreamErr.message : String(lastStreamErr)}).${C.reset}`,
       );
       if (!acc.text) {
-        acc.text = `Local plan staged for '${userPrompt.slice(0, 80)}' in shadow transaction ${this.activeTx?.txId || "none"}.`;
+        acc.text = `Local plan staged for '${String(userPrompt || "tool-followup").slice(0, 80)}' in shadow transaction ${this.activeTx?.txId || "none"}.`;
       }
-    } finally {
-      clearTimeout(idleTimer);
     }
 
     const finalized = acc.finalize();
-    this.messages.push({ role: "user", content: userPrompt }, { role: "assistant", content: finalized.text });
+    if (hasUserPrompt) {
+      this.messages.push({ role: "user", content: userPrompt });
+    }
+    const saveNativeToolCalls =
+      this.model.mode !== "ollama" &&
+      finalized.toolCalls.length > 0 &&
+      finalized.toolCalls.every((tc) => tc.source === "openai_native");
+    if (saveNativeToolCalls) {
+      const normalizedToolCalls = finalized.toolCalls.map((tc, i) => {
+        if (!tc.id) tc.id = `call_${Date.now().toString(36)}_${i}`;
+        return {
+          id: tc.id,
+          type: "function",
+          function: {
+            name: tc.name,
+            arguments: JSON.stringify(tc.args || {}),
+          },
+        };
+      });
+      this.messages.push({
+        role: "assistant",
+        content: finalized.text || null,
+        tool_calls: normalizedToolCalls,
+      });
+    } else {
+      this.messages.push({ role: "assistant", content: finalized.text });
+    }
     this.persistSession();
-    const estTokens = Math.ceil((userPrompt.length + finalized.text.length) / 4);
+    const estTokens = Math.ceil((String(userPrompt || "").length + String(finalized.text || "").length) / 4);
     this.spentUsd += (estTokens / 1000) * (this.model.costPer1k || 0);
     this.contextPct = getContextBudget(this.messages).pct;
     return options.returnTurnObject ? finalized : finalized.text;
   }
 
-  renderClarificationCard(evalRes, originalGoal) {
-    this.pendingClarification = { evalRes, originalGoal };
+  renderClarificationCard(evalRes, originalGoal, resumeMode = "spec") {
+    this.pendingClarification = { evalRes, originalGoal, resumeMode };
     const lines = [
       `${C.muted}domain=${evalRes.riskDomain} · reversibility=${evalRes.reversibility} · ambiguity=${Math.round(evalRes.ambiguityScore * 100)}%${C.reset}`,
       `${C.fg}${evalRes.clarification.whyPaused}${C.reset}`,
@@ -1034,31 +1248,63 @@ class SsanjTuiApp {
       workspaceRoot: this.workspaceRoot,
       txId: this.activeTx.txId,
       modelId: this.model.id,
-      toolVersions: { node: process.version, tui: "2.0.0" },
+      toolVersions: { node: process.version, tui: "3.4.0" },
     });
 
-    this.pendingProofBundle = { ...diffInfo, gate };
+    const hasChanges = diffInfo.changedFiles.length > 0;
+    const effectiveGate = hasChanges
+      ? gate
+      : { ...gate, score: 0, locked: true, reasons: ["No files staged in shadow worktree — nothing verified."] };
+    this.pendingProofBundle = { ...diffInfo, gate: effectiveGate };
     const ls = gate.breakdown.lensScores;
-    const statusPill = gate.locked
-      ? `${C.coralBg} HARD LOCK · ${gate.score}/100 ${C.reset}`
-      : `${C.oliveBg}${C.bold} GREEN · ${gate.score}/100 ${C.reset}`;
+    const statusPill = !hasChanges
+      ? `${C.amberBg}${C.bold} NO CHANGES · 0/100 ${C.reset}`
+      : gate.locked
+        ? `${C.coralBg} HARD LOCK · ${gate.score}/100 ${C.reset}`
+        : `${C.oliveBg}${C.bold} GREEN · ${gate.score}/100 ${C.reset}`;
+
+    const lspBadge = !hasChanges
+      ? `${C.muted}— LSP (no files)${C.reset}`
+      : realLspErrors === 0
+        ? `${C.olive}✓ LSP (0 err)${C.reset}`
+        : `${C.coral}✕ LSP (${realLspErrors} err)${C.reset}`;
+    const astBadge = !hasChanges
+      ? `${C.muted}— AST & SAST${C.reset}`
+      : realAstViolations === 0
+        ? `${C.olive}✓ AST & SAST${C.reset}`
+        : `${C.coral}✕ AST (${realAstViolations})${C.reset}`;
+    const tr = this.lastTxTestRun && this.lastTxTestRun.txId === this.activeTx.txId ? this.lastTxTestRun : null;
+    const testsBadge = !hasChanges
+      ? `${C.muted}— Tests${C.reset}`
+      : tr
+        ? tr.ok
+          ? `${C.olive}✓ Tests (exit 0)${C.reset}`
+          : `${C.coral}✕ Tests (exit ${tr.exitCode})${C.reset}`
+        : `${C.amber}— Tests (not run)${C.reset}`;
+    const verifierBadge = !hasChanges
+      ? `${C.amber}— Isolated Verifier (skipped)${C.reset}`
+      : realLspErrors === 0 && realAstViolations === 0
+        ? `${C.olive}✓ Isolated Verifier${C.reset}`
+        : `${C.coral}✕ Isolated Verifier${C.reset}`;
 
     const body = [
-      `${C.olive}• What Changed:${C.reset} ${diffInfo.changedFiles.length} file(s) staged in isolated shadow worktree (${this.activeTx.taskSlug})`,
+      `${hasChanges ? C.olive : C.amber}• What Changed:${C.reset} ${hasChanges ? `${diffInfo.changedFiles.length} file(s) staged in isolated shadow worktree (${this.activeTx.taskSlug})` : "No files staged in shadow worktree"}`,
       `${C.olive}• Why This Design:${C.reset} 5-Plane ACID shadow execution; isolated read-only verifier & WAL+Saga ready.`,
       `${C.olive}• Blast Radius & Rollback:${C.reset} Instant rollback via ${C.fg}/rollback${C.reset} or post-commit ${C.fg}tx_undo${C.reset}.`,
       "",
-      `${C.bold}4-Lens Decomposed Scores:${C.reset} Security ${C.olive}${ls.security_exploitability}${C.reset} │ Logic ${C.olive}${ls.logic_correctness}${C.reset} │ Edge-Cases ${C.olive}${ls.untested_edge_cases}${C.reset} │ Clarity ${C.olive}${ls.doc_clarity}${C.reset}`,
-      `${C.bold}Proof Badges:${C.reset} ${C.olive}✓ LSP (0 err)${C.reset}  ${C.olive}✓ AST & SAST${C.reset}  ${C.olive}✓ Supply-Chain${C.reset}  ${C.olive}✓ Isolated Verifier${C.reset}  ${C.olive}✓ WAL+Saga${C.reset}`,
+      hasChanges
+        ? `${C.bold}4-Lens Decomposed Scores:${C.reset} Security ${C.olive}${ls.security_exploitability}${C.reset} │ Logic ${C.olive}${ls.logic_correctness}${C.reset} │ Edge-Cases ${C.olive}${ls.untested_edge_cases}${C.reset} │ Clarity ${C.olive}${ls.doc_clarity}${C.reset}`
+        : `${C.bold}4-Lens Decomposed Scores:${C.reset} ${C.muted}Security — │ Logic — │ Edge-Cases — │ Clarity — (0 files staged)${C.reset}`,
+      `${C.bold}Proof Badges:${C.reset} ${lspBadge}  ${astBadge}  ${testsBadge}  ${verifierBadge}  ${C.olive}✓ WAL+Saga${C.reset}`,
       `${C.muted}Exports:${C.reset} OTel → ${C.fg}${path.relative(this.workspaceRoot, otel.path)}${C.reset} · AIBOM → ${C.fg}${path.relative(this.workspaceRoot, bom.path)}${C.reset}`,
-      ...(gate.locked ? [`${C.coral}▲ HARD LOCK:${C.reset} ${gate.reasons.join(" | ")}`] : []),
+      ...(effectiveGate.locked ? [`${hasChanges ? C.coral : C.amber}▲ ${hasChanges ? "HARD LOCK" : "NO CHANGES"}:${C.reset} ${effectiveGate.reasons.join(" | ")}`] : []),
       ...(diffInfo.changedFiles.length > 0
         ? ["", `${C.bold}Impact Tree:${C.reset}`, ...diffInfo.changedFiles.map((f) => `  ${C.olive}${f.status}${C.reset}  ${C.fg}${f.path}${C.reset}`)]
         : []),
       "",
       `${C.muted}Choose:${C.reset} ${C.olive}[1] Approve & Commit${C.reset}   ${C.amber}[2] Rewind to Step 0${C.reset}   ${C.coral}[3] Rollback Completely${C.reset}`,
     ];
-    renderBox(`2-MINUTE COMPREHENSION PROOF BUNDLE · ${this.activeTx.txId} · ${statusPill}`, body, gate.locked ? C.coral : C.olive);
+    renderBox(`2-MINUTE COMPREHENSION PROOF BUNDLE · ${this.activeTx.txId} · ${statusPill}`, body, !hasChanges ? C.amber : effectiveGate.locked ? C.coral : C.olive);
   }
 
   async handleCommand(line) {
@@ -1072,10 +1318,14 @@ class SsanjTuiApp {
       if (Number.isInteger(num) && num >= 1 && num <= opts.length) chosenText = opts[num - 1].title;
       else if (trimmed.toLowerCase().startsWith("c ")) chosenText = trimmed.slice(2).trim();
       if (chosenText) {
-        const goal = this.pendingClarification.originalGoal;
+        const { originalGoal: goal, resumeMode } = this.pendingClarification;
         this.pendingClarification = null;
         console.log(`${C.olive}✓ Selected:${C.reset} ${chosenText} — resuming shadow transaction...`);
-        await this.startGuidedSpec(`${goal} [Decision: ${chosenText}]`, true);
+        if (resumeMode === "agent") {
+          await this.runAutonomousAgentLoop(`${goal} [Decision: ${chosenText}]`, true);
+        } else {
+          await this.startGuidedSpec(`${goal} [Decision: ${chosenText}]`, true);
+        }
         return;
       }
     }
@@ -1367,7 +1617,11 @@ class SsanjTuiApp {
     if (trimmed === "/commit") {
       if (!this.activeTx) { console.log(`${C.muted}No active transaction to commit.${C.reset}`); return; }
       const res = this.txEngine.txCommit({ txId: this.activeTx.txId, mode: "apply_to_working_tree", approvedBy: "tui-user" });
-      console.log(`${C.olive}✓ Committed ${res.txId} (${res.committedFiles.length} file(s)). Instant undo snapshot recorded.${C.reset}`);
+      if (res.committedFiles.length === 0) {
+        console.log(`${C.amber}• Committed ${res.txId} (0 file(s) changed — nothing applied).${C.reset}`);
+      } else {
+        console.log(`${C.olive}✓ Committed ${res.txId} (${res.committedFiles.length} file(s)). Instant undo snapshot recorded.${C.reset}`);
+      }
       this.activeTx = null;
       this.renderHud();
       return;
@@ -1376,7 +1630,7 @@ class SsanjTuiApp {
     if (trimmed === "/pr" || trimmed.startsWith("/pr ")) {
       const rest = trimmed.slice(3).trim();
       const dryRun = rest.includes("--dry-run");
-      const title = rest.replace("--dry-run", "").trim() || `feat: verified SSANJ Code update (${this.repoProfile.gitBranch || "branch"})`;
+      const title = rest.replace("--dry-run", "").trim() || `chore: proposed SSANJ Code update (${this.repoProfile.gitBranch || "branch"})`;
       const diffInfo = this.activeTx ? this.txEngine.txDiff({ txId: this.activeTx.txId }) : { changedFiles: [] };
       const audit = readAndVerifyAuditLog(this.workspaceRoot, 200);
       const body = buildProofPrBody({
@@ -1384,8 +1638,10 @@ class SsanjTuiApp {
         txId: this.activeTx?.txId || "working-tree",
         branch: this.repoProfile.gitBranch || "HEAD",
         baseBranch: "main",
+        headSha: this.repoProfile.gitHeadSha || null,
         changedFiles: diffInfo.changedFiles,
         gate: this.pendingProofBundle?.gate || null,
+        checks: this.pendingProofBundle?.checks || null,
         audit,
       });
       const res = createProofPr({ workspaceRoot: this.workspaceRoot, title, body, dryRun });
@@ -1701,7 +1957,7 @@ class SsanjTuiApp {
         console.log(`${C.coral}Studio UI not found at ${studioPath}${C.reset}`);
         return;
       }
-      console.log(`${C.olive}Launching Full-Screen SSANJ Studio v3.0...${C.reset}`);
+      console.log(`${C.olive}Launching Full-Screen SSANJ Code v3.4.0...${C.reset}`);
       this.rl?.close();
       const child = spawn(process.execPath, [studioPath], { stdio: "inherit", cwd: this.workspaceRoot });
       child.on("exit", (code) => process.exit(code ?? 0));
@@ -1824,7 +2080,7 @@ class SsanjTuiApp {
     if (this.daemonChild && !this.daemonChild.killed) {
       try { this.daemonChild.kill(); } catch {}
     }
-    console.log(`\n${C.olive}SSANJ Code 3.0 disconnected cleanly.${C.reset}`);
+    console.log(`\n${C.olive}SSANJ Code v3.4.0 disconnected cleanly.${C.reset}`);
     process.exit(0);
   }
 
@@ -1862,11 +2118,11 @@ class SsanjTuiApp {
 async function main() {
   const opts = parseCliArgs(process.argv.slice(2));
   if (opts.help) {
-    console.log("SSANJ Code v3.1.1 — Verifiable 5-Plane Terminal Agent · Usage: ssanj-code [--role dev|qa|devops|security|pm|data] [--gear inline|guided|swarm] [-p <prompt>] [--demo-run] [--doctor]");
+    console.log("SSANJ Code v3.4.0 — Verifiable 5-Plane Terminal Agent · Usage: ssanj-code [--role dev|qa|devops|security|pm|data] [--gear inline|guided|swarm] [-p <prompt>] [--demo-run] [--doctor]");
     process.exit(0);
   }
   if (opts.version) {
-    console.log("ssanj-code 3.1.1 (SSANJ.AI Verifiable 5-Plane Engineering Agent)");
+    console.log("ssanj-code 3.4.0 (SSANJ.AI Verifiable 5-Plane Engineering Agent)");
     process.exit(0);
   }
   if (opts.doctor) {
@@ -1876,7 +2132,7 @@ async function main() {
       JSON.stringify(
         {
           ok: true,
-          cli: "ssanj-code-3.1.1",
+          cli: "ssanj-code-3.4.0",
           repo: prof.repoName,
           branch: prof.gitBranch,
           languages: prof.languages,
@@ -1906,7 +2162,9 @@ async function main() {
   await app.run();
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

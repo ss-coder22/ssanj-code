@@ -3926,18 +3926,23 @@ server.on("upgrade", (req, socket) => {
               }),
             );
             return;
-          case "acp/pr.preview":
+          case "acp/pr.preview": {
+            const prof = getOrRefreshRepoProfile(false);
             replyOk({
               body: buildProofPrBody({
-                summary: String(p.summary || "Verified SSANJ Code change"),
+                summary: String(p.summary || "Proposed SSANJ Code change"),
                 txId: String(p.txId || "local"),
-                branch: getOrRefreshRepoProfile(false).gitBranch || "HEAD",
+                branch: prof.gitBranch || "HEAD",
+                headSha: prof.gitHeadSha || null,
                 baseBranch: String(p.baseBranch || "main"),
                 changedFiles: p.txId ? getTxEngine().txDiff({ txId: String(p.txId) }).changedFiles : [],
+                gate: p.gate || null,
+                checks: p.checks || null,
                 audit: readAndVerifyAuditLog(WORKSPACE_ROOT, 200),
               }),
             });
             return;
+          }
           case "acp/ci.failures":
             replyOk(fetchFailingCiRun({ workspaceRoot: WORKSPACE_ROOT, runId: p.runId || null }));
             return;
@@ -6526,20 +6531,36 @@ rl.on("line", (line) => {
       }
     });
 
-    // v3.2 Test 8: PR Proof-Bundle Markdown generator & CI Failure Log parser
-    assertTest("prCiEngine generates 4-Lens Proof PR body and extracts failing file/line traces from CI logs", () => {
-      const body = buildProofPrBody({
+    // v3.2 Test 8 (P03 hardened): PR Proof-Bundle Markdown generator & CI Failure Log parser
+    assertTest("prCiEngine generates truthful Proof PR body and extracts root + nested failing file/line traces", () => {
+      const uncheckedBody = buildProofPrBody({
         summary: "Harden auth middleware",
         txId: "tx-pr-test",
         branch: "feat/auth",
         changedFiles: [{ status: "M", path: "src/auth.ts" }],
         audit: { valid: true, totalEntries: 12 },
       });
-      if (!body.includes("5-Plane Confidence Proof Bundle") || !body.includes("src/auth.ts") || !body.includes("Hash-Chained Audit Verified")) {
-        throw new Error(`Unexpected PR body:\n${body}`);
+      if (
+        !uncheckedBody.includes("UNCHECKED") ||
+        /GREEN\b|95\/100|✓ Pre-Execution/i.test(uncheckedBody) ||
+        !uncheckedBody.includes("src/auth.ts") ||
+        !uncheckedBody.includes("Hash-Chained Audit Verified")
+      ) {
+        throw new Error(`Unexpected unchecked PR body:\n${uncheckedBody}`);
       }
-      const ci = parseCiFailureLogs("Run pnpm test\nFAIL src/auth.ts:42 TypeError: Cannot read properties of undefined\nProcess completed with exit code 1");
-      if (ci.errorCount < 2 || !ci.suspectedFiles.includes("src/auth.ts:42")) {
+      const verifiedBody = buildProofPrBody({
+        summary: "Harden auth middleware",
+        txId: "tx-pr-test",
+        branch: "feat/auth",
+        changedFiles: [{ status: "M", path: "src/auth.ts" }],
+        gate: { passed: true, score: 96, checks: { astGate: "passed", lsp: "passed", verifier: "passed", walSaga: "passed" } },
+        audit: { valid: true, totalEntries: 12 },
+      });
+      if (!verifiedBody.includes("PASSED (96/100)") || !verifiedBody.includes("✓ Isolated Verifier")) {
+        throw new Error(`Unexpected verified PR body:\n${verifiedBody}`);
+      }
+      const ci = parseCiFailureLogs("Run pnpm test\nFAIL src/auth.ts:42 TypeError: Cannot read properties of undefined\nindex.ts:12:4 error TS2322\nProcess completed with exit code 1");
+      if (ci.errorCount < 3 || !ci.suspectedFiles.includes("src/auth.ts:42") || !ci.suspectedFiles.includes("index.ts:12")) {
         throw new Error(`CI failure parser missed expected file/error: ${JSON.stringify(ci)}`);
       }
     });

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security, Privacy &amp; Architecture Spec — SSANJ Code v3.4.0</title>
+<meta name="description" content="Honest isolation architecture, SHA-256 hash-chained audit format, zero-telemetry local mode data handling, and reproducible hard-github-20 benchmark specification for SSANJ Code v3.4.0.">
+<style>
+  :root { --bg:#0d0f0e; --panel:#141816; --border:#26302a; --fg:#f2f5f2; --muted:#9aa8a0; --olive:#a3c952; --amber:#eab308; --coral:#f43f5e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Inter, system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--fg); line-height:1.6; }
+  header { border-bottom:1px solid var(--border); padding:16px 24px; display:flex; align-items:center; justify-content:space-between; max-width:1040px; margin:0 auto; }
+  header a { color:var(--fg); text-decoration:none; font-weight:600; font-size:14px; margin-left:18px; }
+  header a:hover { color:var(--olive); }
+  main { max-width:960px; margin:0 auto; padding:48px 24px 80px; }
+  h1 { font-size:clamp(28px,4vw,42px); letter-spacing:-0.02em; margin:0 0 12px; }
+  h2 { font-size:22px; margin:40px 0 12px; border-bottom:1px solid var(--border); padding-bottom:8px; }
+  p, li { color:#d2dad4; font-size:15px; }
+  .pill { display:inline-block; font-size:12px; font-weight:600; padding:3px 9px; border-radius:999px; border:1px solid var(--border); }
+  .ok { color:var(--olive); background:rgba(163,201,82,0.12); border-color:rgba(163,201,82,0.35); }
+  .plan { color:var(--amber); background:rgba(234,179,8,0.12); border-color:rgba(234,179,8,0.35); }
+  table { width:100%; border-collapse:collapse; margin:16px 0; background:var(--panel); border:1px solid var(--border); border-radius:10px; overflow:hidden; font-size:14px; }
+  th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; background:#101412; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; background:#090b0a; border:1px solid var(--border); border-radius:6px; }
+  code { padding:1px 5px; }
+  pre { padding:14px; overflow-x:auto; }
+  .callout { background:var(--panel); border-left:3px solid var(--amber); padding:14px 18px; border-radius:6px; margin:18px 0; }
+  footer { border-top:1px solid var(--border); max-width:960px; margin:0 auto; padding:24px; color:var(--muted); font-size:13px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  footer a { color:var(--olive); text-decoration:none; }
+</style>
+</head>
+<body>
+<header>
+  <a href="./index.html" style="margin-left:0;font-size:16px;">SSANJ Code <span class="pill ok">v3.4.0</span></a>
+  <nav>
+    <a href="./index.html">Home</a>
+    <a href="./index.html#paired">Benchmarks</a>
+    <a href="https://github.com/ss-coder22/ssanj-code/blob/main/LICENSE" target="_blank" rel="noopener">EULA</a>
+    <a href="./index.html#pilot">Team Pilot</a>
+  </nav>
+</header>
+<main>
+  <span class="pill ok">Security · Privacy · Architecture</span>
+  <h1>Honest Technical Specification</h1>
+  <p>Last updated: 24 December 2026 · Unified version: <code>v3.4.0</code> · Owner: Sanjai Suri · Security contact: <a href="mailto:security@orbzz.tech" style="color:var(--olive)">security@orbzz.tech</a></p>
+
+  <div class="callout">
+    <strong>Important Isolation Boundary:</strong> SSANJ Code <code>v3.4.0</code> enforces <strong>Git shadow worktrees</strong>, strict path-traversal containment, AST/shell gates, and SHA-256 hash-chained audit logs. It does <strong>not</strong> yet enforce OS-level container or microVM sandboxing by default. Do not run untrusted repositories or hostile prompts without wrapping execution inside your own container/VM.
+  </div>
+
+  <h2>1. Control Matrix (Shipped vs. Planned)</h2>
+  <table>
+    <thead><tr><th>Control</th><th>Status</th><th>Implementation Detail</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Shadow Git Worktree Isolation</strong></td><td><span class="pill ok">Shipped</span></td><td><code>cli/txRuntime.mjs</code> stages edits inside <code>.ssanj/worktrees/&lt;txId&gt;</code> via <code>git worktree add --detach</code> with symlinked <code>node_modules</code>. Your working branch stays clean until explicit <code>/commit</code>.</td></tr>
+      <tr><td><strong>Path Traversal Containment</strong></td><td><span class="pill ok">Shipped</span></td><td><code>resolveSafeWorkspacePath()</code> enforces <code>abs === root || abs.startsWith(root + path.sep)</code> on both <code>read_file</code> and <code>apply_patch</code>. Blocks <code>..</code> escapes and sibling prefix collisions.</td></tr>
+      <tr><td><strong>Pre-Execution AST &amp; Shell Gate</strong></td><td><span class="pill ok">Shipped</span></td><td><code>cli/astGate.mjs</code> inspects JS/TS edits and shell commands before execution, blocking destructive or exfiltration patterns.</td></tr>
+      <tr><td><strong>Hash-Chained Audit Log</strong></td><td><span class="pill ok">Shipped</span></td><td>Append-only JSONL ledger chaining <code>SHA-256(prevHash + canonicalEntry)</code>. Any 1-byte modification invalidates chain verification.</td></tr>
+      <tr><td><strong>Egress Domain Allowlist</strong></td><td><span class="pill ok">Shipped</span></td><td><code>cli/egressProxy.mjs</code> denies non-allowlisted outbound hosts with <code>403 EGRESS_DOMAIN_BLOCKED</code> for routed proxy requests.</td></tr>
+      <tr><td><strong>Honest Proof Bundle</strong></td><td><span class="pill ok">Shipped</span></td><td>Prints <code>NO CHANGES · 0/100</code> on empty diffs, real LSP/AST counts, and explicit <code>Tests (exit 0 / exit N / not run)</code> status.</td></tr>
+      <tr><td><strong>OS Container / microVM Sandbox</strong></td><td><span class="pill plan">Phase 3</span></td><td>Planned kernel-level filesystem and network egress isolation (Docker / Bubblewrap / Firecracker microVM) so shell commands cannot bypass host permissions.</td></tr>
+      <tr><td><strong>Ed25519 / Sigstore Signing</strong></td><td><span class="pill plan">Phase 3</span></td><td>Current logs are tamper-evident SHA-256 chains; hardware-backed signing keys for enterprise compliance are planned for Phase 3.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Privacy &amp; Data Handling</h2>
+  <table>
+    <thead><tr><th>Deployment Mode</th><th>Code / Prompt Egress</th><th>SSANJ Telemetry</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Local Mode (SSANJ Local / Ollama)</strong></td><td><strong>Zero outbound egress.</strong> Stays on <code>127.0.0.1</code>.</td><td>None</td></tr>
+      <tr><td><strong>BYOK Mode (Your API Key)</strong></td><td>Sent directly from your workstation to your chosen provider endpoint (OpenAI, Anthropic, NVIDIA NIM, OpenRouter, or self-hosted vLLM).</td><td>None stored by SSANJ Code</td></tr>
+      <tr><td><strong>Team / Security Pilot Form</strong></td><td>Only form contact metadata (<code>name</code>, <code>email</code>, <code>company</code>, <code>teamSize</code>, <code>deploymentMode</code>, <code>notes</code>).</td><td>Used only to respond to your inquiry</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Reproducing Verification &amp; Benchmarks</h2>
+  <pre>git clone https://github.com/ss-coder22/ssanj-code.git
+cd ssanj-code
+node --test cli/__tests__/*.test.mjs    # 16 unit/regression checks
+node cli/stressBenchmark.mjs            # local worktree, hash-chain &amp; index overhead</pre>
+  <p>Full same-model public-repo benchmark logs (<code>hard-github-20</code>, 24 December 2026) are summarized in <a href="https://github.com/ss-coder22/ssanj-code/blob/main/BENCHMARKS.md" style="color:var(--olive)" target="_blank" rel="noopener">BENCHMARKS.md</a>.</p>
+
+  <h2>4. Commercial License &amp; Disclosure</h2>
+  <p>SSANJ Code is proprietary software governed by the <a href="https://github.com/ss-coder22/ssanj-code/blob/main/LICENSE" style="color:var(--olive)" target="_blank" rel="noopener">SSANJ Code Evaluation &amp; Commercial License (EULA)</a>. It is <strong>not</strong> licensed under MIT. Report security vulnerabilities privately to <a href="mailto:security@orbzz.tech" style="color:var(--olive)">security@orbzz.tech</a>.</p>
+</main>
+<footer>
+  <span>© 2026 Sanjai Suri · SSANJ Code v3.4.0</span>
+  <span><a href="./index.html">Home</a> · <a href="https://github.com/ss-coder22/ssanj-code/blob/main/LICENSE" target="_blank" rel="noopener">EULA</a> · <a href="mailto:legal@orbzz.tech">legal@orbzz.tech</a></span>
+</footer>
+</body>
+</html>
