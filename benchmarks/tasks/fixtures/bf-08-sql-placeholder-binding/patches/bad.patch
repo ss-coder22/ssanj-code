@@ -1,0 +1,15 @@
+diff --git a/src/query-builder.mjs b/src/query-builder.mjs
+index 8a63864..d84addc 100644
+--- a/src/query-builder.mjs
++++ b/src/query-builder.mjs
+@@ -3,8 +3,8 @@ export function buildSelectQuery(table, filters = {}) {
+   if (entries.length === 0) {
+     return { sql: `SELECT * FROM ${table}`, params: [] };
+   }
+-  // BUG: interpolates user values directly into SQL instead of binding positional placeholders.
+-  const clauses = entries.map(([col, val]) => `${col} = '${val}'`);
++  // REGRESSION: naive quote stripping while still interpolating user input directly into SQL.
++  const clauses = entries.map(([col, val]) => `${col} = '${String(val).replace("'", "")}'`);
+   return {
+     sql: `SELECT * FROM ${table} WHERE ${clauses.join(' AND ')}`,
+     params: [],

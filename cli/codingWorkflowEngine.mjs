@@ -371,14 +371,23 @@ function walkAllWorkspaceFiles(repoRoot) {
 // ---------------------------------------------------------------------------
 // P04-03: Typed 13-Tool Loop With Receipts, Schema Checks & Loop Detection
 // ---------------------------------------------------------------------------
+export const PATCH_NUDGE_MESSAGE =
+  "You have inspected files for 6 consecutive steps without editing. Synthesize your minimal root-cause fix and call apply_patch now, or stop and report why no patch is safe.";
+const READ_ONLY_LOOP_TOOLS = new Set(["read", "list", "glob", "search"]);
+
 export class TypedToolLoop {
-  constructor({ repoRoot, policy = null, trustPolicy = { trusted: true }, maxRepeats = 2 } = {}) {
+  constructor({ repoRoot, policy = null, trustPolicy = { trusted: true }, maxRepeats = 2, maxSteps = 32 } = {}) {
     this.repoRoot = path.resolve(repoRoot);
     this.policy = policy || resolveModePolicy();
     this.trustPolicy = trustPolicy;
     this.maxRepeats = maxRepeats;
+    this.maxSteps = maxSteps;
     this.receipts = [];
     this._recentSignatures = [];
+    this.consecutiveReadOnlySteps = 0;
+    this.nudgeCount = 0;
+    this.stagedFiles = new Set();
+    this.lastPatchNudge = null;
   }
 
   createDelegate(childOverrides = {}) {
@@ -389,6 +398,7 @@ export class TypedToolLoop {
       policy: childPolicy,
       trustPolicy: this.trustPolicy,
       maxRepeats: this.maxRepeats,
+      maxSteps: this.maxSteps,
     });
   }
 
@@ -396,6 +406,26 @@ export class TypedToolLoop {
     const callId = `tc-${Date.now().toString(36)}-${crypto.randomBytes(3).toString("hex")}`;
     const t0 = performance.now();
     const record = (status, output, extra = {}) => {
+      if (status === "ok" && !this.policy.readOnly) {
+        if (tool === "edit" || tool === "patch" || tool === "write" || tool === "rename") {
+          this.consecutiveReadOnlySteps = 0;
+          if (typeof args.path === "string" && args.path.trim()) this.stagedFiles.add(args.path.trim());
+          this.lastPatchNudge = null;
+        } else if (tool === "test" || (tool === "shell" && /\b(?:test|vitest|jest|mocha|pytest|typecheck|tsc|lint|build)\b/i.test(String(args.command || "")))) {
+          this.consecutiveReadOnlySteps = 0;
+          this.lastPatchNudge = null;
+        } else if (READ_ONLY_LOOP_TOOLS.has(tool)) {
+          this.consecutiveReadOnlySteps += 1;
+          const remainingSteps = Math.max(0, this.maxSteps - this.receipts.length - 1);
+          if (this.consecutiveReadOnlySteps >= 6 && this.stagedFiles.size === 0 && remainingSteps >= 4 && this.nudgeCount < 2) {
+            this.nudgeCount += 1;
+            this.consecutiveReadOnlySteps = 0;
+            this.lastPatchNudge = PATCH_NUDGE_MESSAGE;
+          } else {
+            this.lastPatchNudge = null;
+          }
+        }
+      }
       const r = {
         callId,
         tool,
@@ -403,6 +433,7 @@ export class TypedToolLoop {
         status,
         output,
         durationMs: Math.round(performance.now() - t0),
+        ...(this.lastPatchNudge ? { patchNudge: this.lastPatchNudge } : {}),
         ...extra,
       };
       this.receipts.push(r);

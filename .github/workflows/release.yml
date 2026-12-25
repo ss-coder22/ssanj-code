@@ -1,0 +1,336 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build, sign (if secrets configured), and checksum artifacts without publishing a GitHub Release"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  verify:
+    name: Pre-release checks (version, hygiene, tests)
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Read canonical VERSION and verify tag match
+        id: meta
+        shell: bash
+        run: |
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" != "v${VERSION}" ]]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match root VERSION (${VERSION})"
+            exit 1
+          fi
+          echo "Release version verified: ${VERSION}"
+
+      - name: Check version synchronization
+        run: npm run version:check
+
+      - name: Run repository hygiene audit
+        run: npm run hygiene:check
+
+      - name: Run test suite
+        run: npm test
+
+  build:
+    name: Package (${{ matrix.target }})
+    needs: verify
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: darwin-arm64
+            os: macos-14
+            archive: tar.gz
+            sea_ext: ""
+          - target: darwin-x64
+            os: macos-15-intel
+            archive: tar.gz
+            sea_ext: ""
+          - target: linux-x64
+            os: ubuntu-24.04
+            archive: tar.gz
+            sea_ext: ""
+          - target: linux-arm64
+            os: ubuntu-24.04-arm
+            archive: tar.gz
+            sea_ext: ""
+          - target: win32-x64
+            os: windows-latest
+            archive: zip
+            sea_ext: ".exe"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Stage core release payload
+        shell: bash
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          STAGE_DIR="dist/stage/ssanj-${VERSION}-${TARGET}"
+          rm -rf dist/stage dist/release
+          mkdir -p "${STAGE_DIR}/packages" "${STAGE_DIR}/bin" dist/release
+
+          for pkg in ssanj-code ssanj-cli ssanj-daemon ssanj-migrate ssanj-sandbox ssanj-sdk-py ssanj-sdk-ts ssanj-verify; do
+            if [ -d "packages/${pkg}" ]; then
+              cp -R "packages/${pkg}" "${STAGE_DIR}/packages/${pkg}"
+            fi
+          done
+
+          if [ -d "cli" ]; then
+            cp -R "cli" "${STAGE_DIR}/cli"
+          fi
+
+          for doc in VERSION LICENSE PROPRIETARY-EULA.md COPYRIGHT LEGAL_NOTICE.md TRADEMARKS.md SECURITY.md PRIVACY.md README.md CHANGELOG.md BENCHMARKS.md; do
+            if [ -f "${doc}" ]; then
+              cp "${doc}" "${STAGE_DIR}/${doc}"
+            fi
+          done
+
+          echo "Staged SSANJ Code v${VERSION} payload in ${STAGE_DIR}."
+
+      - name: Build Node.js SEA binary or launcher wrapper
+        shell: bash
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+          TARGET: ${{ matrix.target }}
+          SEA_EXT: ${{ matrix.sea_ext }}
+        run: |
+          STAGE_DIR="dist/stage/ssanj-${VERSION}-${TARGET}"
+          if [ -f "sea-config.json" ] && [ -f "dist/ssanj-cli.cjs" ]; then
+            SEA_BIN="${STAGE_DIR}/bin/ssanj${SEA_EXT}"
+            node --experimental-sea-config sea-config.json
+            cp "$(command -v node)" "${SEA_BIN}"
+            if [[ "${TARGET}" == darwin-* ]]; then
+              codesign --remove-signature "${SEA_BIN}"
+              npx --yes postject "${SEA_BIN}" NODE_SEA_BLOB dist/sea-prep.blob \
+                --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2 \
+                --macho-segment-name NODE_SEA
+            else
+              npx --yes postject "${SEA_BIN}" NODE_SEA_BLOB dist/sea-prep.blob \
+                --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2
+            fi
+            chmod 755 "${SEA_BIN}" || true
+            echo "Built SEA executable: ${SEA_BIN}"
+          else
+            cat > "${STAGE_DIR}/bin/ssanj" <<'LAUNCHER'
+          #!/bin/sh
+          set -eu
+          ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+          if [ -f "${ROOT_DIR}/packages/ssanj-code/bin/ssanj.mjs" ]; then
+            exec node "${ROOT_DIR}/packages/ssanj-code/bin/ssanj.mjs" "$@"
+          fi
+          exec node "${ROOT_DIR}/cli/ssanj-unified.mjs" "$@"
+          LAUNCHER
+            chmod 755 "${STAGE_DIR}/bin/ssanj"
+
+            if [ -f "${STAGE_DIR}/packages/ssanj-verify/bin/ssanj-verify.mjs" ]; then
+              cat > "${STAGE_DIR}/bin/ssanj-verify" <<'VERIFY_LAUNCHER'
+          #!/bin/sh
+          set -eu
+          ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+          exec node "${ROOT_DIR}/packages/ssanj-verify/bin/ssanj-verify.mjs" "$@"
+          VERIFY_LAUNCHER
+              chmod 755 "${STAGE_DIR}/bin/ssanj-verify"
+            fi
+
+            if [[ "${TARGET}" == win32-* ]]; then
+              cat > "${STAGE_DIR}/bin/ssanj.cmd" <<'WIN_LAUNCHER'
+          @echo off
+          if exist "%~dp0..\packages\ssanj-code\bin\ssanj.mjs" (
+            node "%~dp0..\packages\ssanj-code\bin\ssanj.mjs" %*
+          ) else (
+            node "%~dp0..\cli\ssanj-unified.mjs" %*
+          )
+          WIN_LAUNCHER
+            fi
+            echo "Note: sea-config.json / dist/ssanj-cli.cjs not configured; shipping Node >=22 ESM package with launcher wrappers."
+          fi
+
+      - name: macOS Developer ID code-signing & notarization (secrets hook)
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+          TARGET: ${{ matrix.target }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          BIN_PATH="dist/stage/ssanj-${VERSION}-${TARGET}/bin/ssanj"
+          if [ ! -f "${BIN_PATH}" ] || ! file "${BIN_PATH}" | grep -q "Mach-O"; then
+            echo "No macOS Mach-O SEA binary present to sign; skipping."
+            exit 0
+          fi
+          if [ -z "${APPLE_CERTIFICATE}" ] || [ -z "${APPLE_CERTIFICATE_PASSWORD}" ] || [ -z "${APPLE_SIGNING_IDENTITY}" ]; then
+            echo "macOS signing secrets not configured; skipping Developer ID signing (configure APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY)."
+            exit 0
+          fi
+
+          KEYCHAIN_PATH="${RUNNER_TEMP}/ssanj-signing.keychain-db"
+          KEYCHAIN_PW="$(openssl rand -hex 24)"
+          echo "${APPLE_CERTIFICATE}" | base64 --decode > "${RUNNER_TEMP}/certificate.p12"
+          security create-keychain -p "${KEYCHAIN_PW}" "${KEYCHAIN_PATH}"
+          security set-keychain-settings -lut 21600 "${KEYCHAIN_PATH}"
+          security unlock-keychain -p "${KEYCHAIN_PW}" "${KEYCHAIN_PATH}"
+          security import "${RUNNER_TEMP}/certificate.p12" -P "${APPLE_CERTIFICATE_PASSWORD}" -A -t cert -f pkcs12 -k "${KEYCHAIN_PATH}"
+          security list-keychains -d user -s "${KEYCHAIN_PATH}"
+          codesign --force --options runtime --timestamp --sign "${APPLE_SIGNING_IDENTITY}" "${BIN_PATH}"
+
+          if [ -n "${APPLE_ID}" ] && [ -n "${APPLE_APP_SPECIFIC_PASSWORD}" ] && [ -n "${APPLE_TEAM_ID}" ]; then
+            ditto -c -k --keepParent "${BIN_PATH}" "${RUNNER_TEMP}/ssanj-notarize.zip"
+            xcrun notarytool submit "${RUNNER_TEMP}/ssanj-notarize.zip" \
+              --apple-id "${APPLE_ID}" \
+              --password "${APPLE_APP_SPECIFIC_PASSWORD}" \
+              --team-id "${APPLE_TEAM_ID}" \
+              --wait
+          else
+            echo "Notarization secrets not configured; skipping notarytool submission."
+          fi
+
+          rm -f "${RUNNER_TEMP}/certificate.p12" "${RUNNER_TEMP}/ssanj-notarize.zip"
+          security delete-keychain "${KEYCHAIN_PATH}" || true
+
+      - name: Windows Authenticode code-signing (secrets hook)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+          TARGET: ${{ matrix.target }}
+          WINDOWS_CERT_PFX: ${{ secrets.WINDOWS_CERT_PFX }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          $binPath = "dist/stage/ssanj-$env:VERSION-$env:TARGET/bin/ssanj.exe"
+          if (-not (Test-Path $binPath)) {
+            Write-Host "No Windows SEA binary present to sign; skipping."
+            exit 0
+          }
+          if ([string]::IsNullOrEmpty($env:WINDOWS_CERT_PFX) -or [string]::IsNullOrEmpty($env:WINDOWS_CERT_PASSWORD)) {
+            Write-Host "Windows signing secrets not configured; skipping Authenticode signing (configure WINDOWS_CERT_PFX, WINDOWS_CERT_PASSWORD)."
+            exit 0
+          }
+          $pfxPath = Join-Path $env:RUNNER_TEMP "ssanj-signing.pfx"
+          [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:WINDOWS_CERT_PFX))
+          $signtool = Get-ChildItem -Path "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter signtool.exe | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $signtool) {
+            throw "signtool.exe not found on runner"
+          }
+          & $signtool sign /f $pfxPath /p $env:WINDOWS_CERT_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $binPath
+          Remove-Item -Force $pfxPath -ErrorAction SilentlyContinue
+
+      - name: Create archive and per-target SHA-256 checksum
+        shell: bash
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+          TARGET: ${{ matrix.target }}
+          ARCHIVE_TYPE: ${{ matrix.archive }}
+        run: |
+          ARCHIVE_BASE="ssanj-${VERSION}-${TARGET}"
+          if [ "${ARCHIVE_TYPE}" = "tar.gz" ]; then
+            tar -czf "dist/release/${ARCHIVE_BASE}.tar.gz" -C dist/stage "${ARCHIVE_BASE}"
+            ARCHIVE_FILE="${ARCHIVE_BASE}.tar.gz"
+          else
+            if command -v 7z >/dev/null 2>&1; then
+              (cd dist/stage && 7z a -tzip "../../dist/release/${ARCHIVE_BASE}.zip" "${ARCHIVE_BASE}" >/dev/null)
+            else
+              pwsh -NoProfile -Command "Compress-Archive -Path 'dist/stage/${ARCHIVE_BASE}' -DestinationPath 'dist/release/${ARCHIVE_BASE}.zip' -Force"
+            fi
+            ARCHIVE_FILE="${ARCHIVE_BASE}.zip"
+          fi
+
+          if command -v sha256sum >/dev/null 2>&1; then
+            (cd dist/release && sha256sum "${ARCHIVE_FILE}" > "${ARCHIVE_FILE}.sha256")
+          else
+            (cd dist/release && shasum -a 256 "${ARCHIVE_FILE}" > "${ARCHIVE_FILE}.sha256")
+          fi
+          cat "dist/release/${ARCHIVE_FILE}.sha256"
+
+      - name: Upload platform artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ssanj-${{ matrix.target }}
+          path: dist/release/*
+          if-no-files-found: error
+
+  publish:
+    name: Checksums & GitHub Release
+    needs: [verify, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist/collected
+          merge-multiple: true
+
+      - name: Generate and verify unified SHA256SUMS.txt
+        shell: bash
+        run: |
+          mkdir -p dist/final
+          cp dist/collected/*.tar.gz dist/collected/*.zip dist/collected/*.sha256 dist/final/
+          cd dist/final
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum *.tar.gz *.zip | sort -k 2 > SHA256SUMS.txt
+            sha256sum -c SHA256SUMS.txt
+          else
+            shasum -a 256 *.tar.gz *.zip | sort -k 2 > SHA256SUMS.txt
+            shasum -a 256 -c SHA256SUMS.txt
+          fi
+          cat SHA256SUMS.txt
+
+      - name: Upload unified release bundle & SHA256SUMS.txt
+        uses: actions/upload-artifact@v4
+        with:
+          name: ssanj-${{ needs.verify.outputs.version }}-release-bundle
+          path: dist/final/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: github.ref_type == 'tag' && inputs.dry_run != true
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/final/*.tar.gz
+            dist/final/*.zip
+            dist/final/*.sha256
+            dist/final/SHA256SUMS.txt
+          generate_release_notes: true
+          fail_on_unmatched_files: true

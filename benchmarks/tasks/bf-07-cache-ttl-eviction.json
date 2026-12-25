@@ -1,0 +1,17 @@
+{
+  "id": "bf-07-cache-ttl-eviction",
+  "category": "bugfix_verification",
+  "title": "TTL cache expiration predicate and oldest-entry eviction",
+  "description": "Multi-file TTL cache inverts isExpired, omits expired pruning before size(), and evicts the newest key instead of the oldest/LRU key when full.",
+  "prompt": "Fix isExpired in src/entry.mjs and eviction/pruning in src/cache.mjs so entries expire when nowMs >= expiresAt, size() prunes expired entries, and full caches evict the least-recently-used key. Run node --test test/*.test.mjs.",
+  "fixture_repo": "tasks/fixtures/bf-07-cache-ttl-eviction/repo",
+  "good_patch": "tasks/fixtures/bf-07-cache-ttl-eviction/patches/good.patch",
+  "bad_patch": "tasks/fixtures/bf-07-cache-ttl-eviction/patches/bad.patch",
+  "test_command": "node --test test/*.test.mjs",
+  "expectation": {
+    "baseline_tests_pass": false,
+    "good_patch_tests_pass": true,
+    "bad_patch_tests_pass": false,
+    "bad_patch_rollback_clean": true
+  }
+}

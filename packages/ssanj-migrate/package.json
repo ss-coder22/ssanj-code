@@ -1,0 +1,20 @@
+{
+  "name": "@ssanj/migrate",
+  "version": "3.5.0",
+  "description": "OpenCode, AGENTS.md, SKILL.md, and MCP migration utilities for SSANJ Code with local Ollama discovery.",
+  "type": "module",
+  "license": "SEE LICENSE IN ../../PROPRIETARY-EULA.md",
+  "homepage": "https://ss-coder22.github.io/ssanj-code",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "src/"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "bf-08-sql-placeholder-binding",
+  "category": "bugfix_verification",
+  "title": "Parameterized SQL placeholder binding",
+  "description": "Multi-file SQL query builder interpolates filter values directly into query strings and skips identifier validation.",
+  "prompt": "Fix buildSelectQuery in src/query-builder.mjs to validate table and column identifiers via assertValidIdentifier, bind values with $1..$n placeholders, and check assertPlaceholderParity. Run node --test test/*.test.mjs.",
+  "fixture_repo": "tasks/fixtures/bf-08-sql-placeholder-binding/repo",
+  "good_patch": "tasks/fixtures/bf-08-sql-placeholder-binding/patches/good.patch",
+  "bad_patch": "tasks/fixtures/bf-08-sql-placeholder-binding/patches/bad.patch",
+  "test_command": "node --test test/*.test.mjs",
+  "expectation": {
+    "baseline_tests_pass": false,
+    "good_patch_tests_pass": true,
+    "bad_patch_tests_pass": false,
+    "bad_patch_rollback_clean": true
+  }
+}

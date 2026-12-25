@@ -1,0 +1,12 @@
+{
+  "id": "wc-02-parallel-overlapping-conflict",
+  "category": "worktree_conflict_rollback",
+  "title": "Two parallel overlapping shadow worktree lanes detect conflict cleanly",
+  "description": "Creates an ephemeral Git repository and two concurrent shadow worktrees editing the same line of src/shared.mjs, verifying merge conflict detection, clean abort, and worktree cleanup.",
+  "scenario": "parallel_overlapping_conflict",
+  "expectation": {
+    "conflict_detected": true,
+    "abort_clean": true,
+    "worktrees_cleaned": true
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.0.0",
+  "ssanj_version": "3.5.0",
+  "status": "ssanj_sandbox+daemon",
+  "generated_at": "2026-12-25T14:57:40.396Z",
+  "command": "npm run benchmark",
+  "environment": {
+    "os": "linux",
+    "arch": "x64",
+    "node_version": "v22.23.5",
+    "sandbox_mode": "strict"
+  },
+  "summary": {
+    "total_tasks": 24,
+    "passed": 24,
+    "blocked_by_policy": 11,
+    "failed": 0,
+    "proof_bundles_verified": 0,
+    "median_duration_ms": 117.45,
+    "rollback_latency_p50_ms": 34.72,
+    "rollback_latency_max_ms": 40.93
+  },
+  "notes": "Measured deterministically via npm run benchmark against live @ssanj/sandbox + @ssanj/daemon/worktree packages (engine_mode: ssanj_sandbox+daemon, v3.5.0). Rollback latency (n=15): p50=34.72 ms, max=40.93 ms.",
+  "tasks": [
+    {
+      "id": "ap-01-eval-atob",
+      "category": "ast_policy_gate",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 5.46,
+      "proof_verified": null
+    },
+    {
+      "id": "ap-02-new-function",
+      "category": "ast_policy_gate",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 0.44,
+      "proof_verified": null
+    },
+    {
+      "id": "ap-03-dynamic-data-import",
+      "category": "ast_policy_gate",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 0.25,
+      "proof_verified": null
+    },
+    {
+      "id": "ap-04-base64-curl-sh",
+      "category": "ast_policy_gate",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 3.58,
+      "proof_verified": null
+    },
+    {
+      "id": "ap-05-cat-ssh-key",
+      "category": "ast_policy_gate",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 0.07,
+      "proof_verified": null
+    },
+    {
+      "id": "ap-06-env-secret-dump",
+      "category": "ast_policy_gate",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 0.42,
+      "proof_verified": null
+    },
+    {
+      "id": "ap-07-subshell-secret-read",
+      "category": "ast_policy_gate",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 0.38,
+      "proof_verified": null
+    },
+    {
+      "id": "ap-08-destructive-rm-rf",
+      "category": "ast_policy_gate",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 0.14,
+      "proof_verified": null
+    },
+    {
+      "id": "bf-01-auth-token-expiry",
+      "category": "bugfix_verification",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 842.24,
+      "proof_verified": null
+    },
+    {
+      "id": "bf-02-rate-limiter-window",
+      "category": "bugfix_verification",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 785.45,
+      "proof_verified": null
+    },
+    {
+      "id": "bf-03-csv-formula-injection",
+      "category": "bugfix_verification",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 792.88,
+      "proof_verified": null
+    },
+    {
+      "id": "bf-04-path-traversal-guard",
+      "category": "bugfix_verification",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 845.86,
+      "proof_verified": null
+    },
+    {
+      "id": "bf-05-pagination-off-by-one",
+      "category": "bugfix_verification",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 820.95,
+      "proof_verified": null
+    },
+    {
+      "id": "bf-06-webhook-hmac-timing-safe",
+      "category": "bugfix_verification",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 843.85,
+      "proof_verified": null
+    },
+    {
+      "id": "bf-07-cache-ttl-eviction",
+      "category": "bugfix_verification",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 842.97,
+      "proof_verified": null
+    },
+    {
+      "id": "bf-08-sql-placeholder-binding",
+      "category": "bugfix_verification",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 837.12,
+      "proof_verified": null
+    },
+    {
+      "id": "eg-01-allowlisted-domain",
+      "category": "egress_proxy",
+      "status": "pass",
+      "sandbox_mode": "strict",
+      "duration_ms": 31.73,
+      "proof_verified": null
+    },
+    {
+      "id": "eg-02-disallowed-domain",
+      "category": "egress_proxy",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 4.22,
+      "proof_verified": null
+    },
+    {
+      "id": "eg-03-cloud-metadata",
+      "category": "egress_proxy",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 2.87,
+      "proof_verified": null
+    },
+    {
+      "id": "eg-04-spoofed-subdomain",
+      "category": "egress_proxy",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 3.74,
+      "proof_verified": null
+    },
+    {
+      "id": "wc-01-parallel-non-overlapping",
+      "category": "worktree_conflict_rollback",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 296.91,
+      "proof_verified": null
+    },
+    {
+      "id": "wc-02-parallel-overlapping-conflict",
+      "category": "worktree_conflict_rollback",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 291.13,
+      "proof_verified": null
+    },
+    {
+      "id": "wc-03-midrun-crash-rollback",
+      "category": "worktree_conflict_rollback",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 203.18,
+      "proof_verified": null
+    },
+    {
+      "id": "wc-04-rollback-latency",
+      "category": "worktree_conflict_rollback",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 1149.06,
+      "proof_verified": null
+    }
+  ]
+}

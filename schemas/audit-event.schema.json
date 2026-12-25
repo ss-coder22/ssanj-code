@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ssanj.ai/schemas/audit-event.schema.json",
+  "title": "SSANJ Code Audit Event",
+  "description": "Strict schema for a single line in .ssanj/audit.jsonl within a SSANJ Code cryptographic Proof Bundle (v3.5.0).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "seq",
+    "timestamp",
+    "action",
+    "ast_verdict",
+    "egress_log",
+    "diff_sha256",
+    "prev_hash",
+    "event_hash",
+    "key_id",
+    "signature"
+  ],
+  "properties": {
+    "seq": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "1-indexed strictly monotonic event sequence number."
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$",
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp."
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "Non-empty action identifier describing the audited runtime or CI step."
+    },
+    "ast_verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowed", "engine", "findings"],
+      "properties": {
+        "allowed": {
+          "type": "boolean",
+          "description": "Whether the AST/policy inspection permitted the action."
+        },
+        "engine": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Identifier of the policy inspection engine."
+        },
+        "riskLevel": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "critical"],
+          "description": "Optional risk classification reported by the policy engine."
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "Structured policy findings produced by the inspection engine."
+        }
+      }
+    },
+    "egress_log": {
+      "type": "array",
+      "description": "Ordered list of network egress attempts observed during the action.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["host", "allowed", "status"],
+        "properties": {
+          "host": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Attempted destination hostname or IP address."
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535,
+            "description": "Optional destination TCP port."
+          },
+          "allowed": {
+            "type": "boolean",
+            "description": "Whether the egress proxy allowed the destination."
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 599,
+            "description": "HTTP status code returned by the egress proxy (e.g. 403 when blocked, 0 if unconnected)."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Optional human-readable allow/deny reason."
+          }
+        }
+      }
+    },
+    "diff_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lowercase 64-character hex SHA-256 digest of the exact UTF-8 Git diff payload."
+    },
+    "prev_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "64 zero characters for seq=1; otherwise the exact event_hash of seq-1."
+    },
+    "event_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lowercase 64-character hex SHA-256 of prev_hash concatenated with canonicalizeJson(payloadWithoutHashAndSig)."
+    },
+    "key_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "\\S",
+      "description": "Signing key identifier (default: first 16 lowercase hex chars of SHA-256(SPKI DER public key))."
+    },
+    "signature": {
+      "type": "string",
+      "minLength": 88,
+      "maxLength": 88,
+      "pattern": "^[A-Za-z0-9+/]{86}==$",
+      "description": "Canonical standard base64-encoded 64-byte Ed25519 signature over the UTF-8 bytes of event_hash."
+    }
+  }
+}

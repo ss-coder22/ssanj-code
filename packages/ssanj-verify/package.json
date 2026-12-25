@@ -1,0 +1,26 @@
+{
+  "name": "@ssanj/verify",
+  "version": "3.5.0",
+  "description": "Standalone zero-dependency open-source verifier for SSANJ Code cryptographic Proof Bundles (SHA-256 hash chains and Ed25519 signatures).",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://ss-coder22.github.io/ssanj-code",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssanj-verify": "./bin/ssanj-verify.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/verify.test.mjs"
+  }
+}

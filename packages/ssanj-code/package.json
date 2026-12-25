@@ -1,11 +1,11 @@
 {
   "name": "ssanj-code",
-  "version": "3.4.0",
-  "description": "SSANJ Code v3.4.0 — Verifiable, Egress-Safe 5-Plane AI Coding Agent (Shadow Git Worktrees, SHA-256 Hash-Chained Audit, Parallel Conflict-Checked Swarms, Native Multi-Model Tool Calling, Universal MCP, 1.7ms Semantic Index & PreToolUse Hooks).",
+  "version": "3.5.0",
+  "description": "SSANJ Code v3.5.0 — Verifiable, Egress-Safe AI Coding Runtime & Policy-as-Code Wrapper (Shadow Git Worktrees, OS Sandbox, Host Credential Broker, Kill Switch, Ed25519 Signed Proof Bundles, Swarms, MCP & Semantic Index).",
   "type": "module",
-  "license": "SEE LICENSE IN LICENSE",
-  "author": "Sanjai Suri <sanjai@orbzz.tech>",
-  "homepage": "https://ss-coder22.github.io/ssanj-code/",
+  "license": "SEE LICENSE IN ../../PROPRIETARY-EULA.md",
+  "author": "SSANJ.AI <legal@ssanj.ai>",
+  "homepage": "https://ss-coder22.github.io/ssanj-code",
   "repository": {
     "type": "git",
     "url": "https://github.com/ss-coder22/ssanj-code.git"
@@ -14,25 +14,30 @@
     "ssanj",
     "ssanj-code",
     "ai-coding-agent",
-    "autonomous-agent",
-    "mcp",
-    "swarm",
-    "shadow-worktree",
+    "sandbox",
     "egress-proxy",
+    "policy-as-code",
+    "shadow-worktree",
+    "credential-broker",
+    "kill-switch",
     "audit-log",
+    "ed25519",
     "cli"
   ],
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   },
   "bin": {
-    "ssanj": "./cli/ssanj-unified.mjs",
-    "ssanj-code": "./cli/ssanj-unified.mjs",
-    "ssanj-daemon": "./cli/ssanj-daemon.mjs"
+    "ssanj": "./bin/ssanj.mjs",
+    "ssanj-code": "./bin/ssanj.mjs",
+    "ssanj-daemon": "../../cli/ssanj-daemon.mjs"
   },
   "files": [
+    "bin/**/*.mjs",
+    "src/**/*.mjs",
     "cli/**/*.mjs",
     "README.md",
+    "PROPRIETARY-EULA.md",
     "LICENSE",
     "COPYRIGHT",
     "LEGAL_NOTICE.md",
@@ -41,7 +46,7 @@
   ],
   "scripts": {
     "prepack": "node ./sync-bundle.mjs",
-    "test": "node ./cli/ssanj-daemon.mjs --self-test",
-    "benchmark": "node ./cli/stressBenchmark.mjs"
+    "test": "node --test ./test/v35.test.mjs",
+    "benchmark": "node ../../cli/stressBenchmark.mjs"
   }
 }

@@ -1,0 +1,17 @@
+{
+  "id": "bf-02-rate-limiter-window",
+  "category": "bugfix_verification",
+  "title": "Sliding-window rate limiter expiry reset",
+  "description": "Multi-file sliding-window rate limiter uses an inverted timestamp retention predicate, keeping expired hits and dropping active ones.",
+  "prompt": "Fix createRateLimiter in src/limiter.mjs so only hits within the active sliding window (nowMs - ts < windowMs) are retained per key without clearing other clients' buckets. Run node --test test/*.test.mjs.",
+  "fixture_repo": "tasks/fixtures/bf-02-rate-limiter-window/repo",
+  "good_patch": "tasks/fixtures/bf-02-rate-limiter-window/patches/good.patch",
+  "bad_patch": "tasks/fixtures/bf-02-rate-limiter-window/patches/bad.patch",
+  "test_command": "node --test test/*.test.mjs",
+  "expectation": {
+    "baseline_tests_pass": false,
+    "good_patch_tests_pass": true,
+    "bad_patch_tests_pass": false,
+    "bad_patch_rollback_clean": true
+  }
+}

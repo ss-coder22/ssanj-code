@@ -23,13 +23,22 @@ for (const f of fs.readdirSync(srcCli)) {
   fs.copyFileSync(path.join(srcCli, f), path.join(dstCli, f));
   copied++;
 }
-for (const doc of ["COPYRIGHT", "LEGAL_NOTICE.md", "TRADEMARKS.md", "SECURITY.md"]) {
+for (const doc of ["COPYRIGHT", "LEGAL_NOTICE.md", "TRADEMARKS.md", "SECURITY.md", "PROPRIETARY-EULA.md"]) {
   const src = path.join(repoRoot, doc);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(pkgDir, doc));
 }
-fs.copyFileSync(path.join(repoRoot, "extensions/ssanj-vscode/LICENSE"), path.join(pkgDir, "LICENSE"));
-fs.chmodSync(path.join(dstCli, "ssanj-unified.mjs"), 0o755);
-fs.chmodSync(path.join(dstCli, "ssanj-tui.mjs"), 0o755);
-fs.chmodSync(path.join(dstCli, "ssanj-daemon.mjs"), 0o755);
-fs.chmodSync(path.join(dstCli, "stressBenchmark.mjs"), 0o755);
+const vscodeLicense = path.join(repoRoot, "extensions/ssanj-vscode/LICENSE");
+const rootLicense = path.join(repoRoot, "LICENSE");
+if (fs.existsSync(vscodeLicense)) {
+  fs.copyFileSync(vscodeLicense, path.join(pkgDir, "LICENSE"));
+} else if (fs.existsSync(rootLicense)) {
+  fs.copyFileSync(rootLicense, path.join(pkgDir, "LICENSE"));
+}
+
+const binEntry = path.join(pkgDir, "bin", "ssanj.mjs");
+if (fs.existsSync(binEntry)) fs.chmodSync(binEntry, 0o755);
+for (const execFile of ["ssanj-unified.mjs", "ssanj-tui.mjs", "ssanj-daemon.mjs", "stressBenchmark.mjs"]) {
+  const full = path.join(dstCli, execFile);
+  if (fs.existsSync(full)) fs.chmodSync(full, 0o755);
+}
 console.log(`LEAN_SYNC_OK: bundled ${copied} modular CLI engines (0 legacy bloat) into packages/ssanj-code`);

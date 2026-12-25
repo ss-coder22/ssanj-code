@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en" data-ssanj-version="3.5.0">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentation — SSANJ Code 3.5.0</title>
+  <meta name="description" content="SSANJ Code 3.5.0 technical documentation: quickstart, ssanj wrap and ssanj kill, OpenCode migration, CLI reference, OpenAPI 3.1 daemon endpoints, CI templates, and deterministic exit codes.">
+  <meta name="ssanj-version" content="3.5.0">
+  <link rel="canonical" href="https://ss-coder22.github.io/ssanj-code/docs.html">
+
+  <meta property="og:site_name" content="SSANJ Code">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Documentation — SSANJ Code 3.5.0">
+  <meta property="og:description" content="Quickstart, ssanj wrap -- claude | opencode | codex, ssanj kill, OpenCode migration, CLI reference, OpenAPI 3.1 endpoints, and CI exit codes for SSANJ Code 3.5.0.">
+  <meta property="og:url" content="https://ss-coder22.github.io/ssanj-code/docs.html">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='2' y='2' width='20' height='20' rx='3' fill='%23ffffff' stroke='%230f172a' stroke-width='1.75'/%3E%3Cpath d='M8.5 7.5L5.5 12L8.5 16.5' stroke='%230f172a' stroke-width='1.75' stroke-linecap='square'/%3E%3Cpath d='M15.5 7.5L18.5 12L15.5 16.5' stroke='%23059669' stroke-width='1.75' stroke-linecap='square'/%3E%3Cline x1='12' y1='7' x2='12' y2='17' stroke='%230f172a' stroke-width='1.5'/%3E%3C/svg%3E">
+</head>
+<body data-ssanj-version="3.5.0">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="./index.html" aria-label="SSANJ Code Home">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="3" stroke="#0f172a" stroke-width="1.75"/>
+          <path d="M8.5 7.5L5.5 12L8.5 16.5" stroke="#0f172a" stroke-width="1.75" stroke-linecap="square"/>
+          <path d="M15.5 7.5L18.5 12L15.5 16.5" stroke="#059669" stroke-width="1.75" stroke-linecap="square"/>
+          <line x1="12" y1="7" x2="12" y2="17" stroke="#0f172a" stroke-width="1.5"/>
+        </svg>
+        <span>SSANJ Code</span>
+        <span class="brand-version" data-ssanj-version="3.5.0">3.5.0</span>
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="./index.html">Overview</a></li>
+          <li><a href="./docs.html" aria-current="page">Docs</a></li>
+          <li><a href="./security.html">Security</a></li>
+          <li><a href="./pricing.html">Pricing</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn--secondary btn--sm" href="./security.html">Security Spec</a>
+        <a class="btn btn--primary btn--sm" href="./pricing.html#pilot">Request Pilot</a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle navigation menu">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <line x1="2" y1="4.5" x2="16" y2="4.5" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="2" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="2" y1="13.5" x2="16" y2="13.5" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer">
+      <ul>
+        <li><a href="./index.html">Overview</a></li>
+        <li><a href="./docs.html" aria-current="page">Docs</a></li>
+        <li><a href="./security.html">Security</a></li>
+        <li><a href="./pricing.html">Pricing</a></li>
+      </ul>
+      <a class="btn btn--primary" style="width: 100%;" href="./pricing.html#pilot">Request Team / Security Pilot</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow" data-ssanj-version="3.5.0">Technical Documentation · Release v3.5.0</span>
+        <h1>Deploy, wrap, and automate SSANJ Code.</h1>
+        <p class="lead">
+          Complete reference for local onboarding, wrapping Claude Code / OpenCode / Codex with <code class="inline-code">ssanj wrap</code> and <code class="inline-code">ssanj kill</code>, OpenCode migration, CLI commands, the OpenAPI 3.1 daemon, CI templates, and deterministic exit codes.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--flush-top">
+      <div class="container docs-layout">
+        <aside class="docs-sidebar" aria-label="Documentation sections">
+          <div class="docs-sidebar-title">On this page</div>
+          <ul class="docs-nav">
+            <li><a href="#quickstart">Quickstart</a></li>
+            <li><a href="#wrap-and-kill">ssanj wrap &amp; kill</a></li>
+            <li><a href="#opencode-migration">OpenCode Migration</a></li>
+            <li><a href="#cli-reference">CLI Reference</a></li>
+            <li><a href="#openapi">OpenAPI 3.1 Endpoints</a></li>
+            <li><a href="#ci-templates">CI Integration</a></li>
+            <li><a href="#exit-codes">Exit Codes</a></li>
+          </ul>
+        </aside>
+
+        <div class="docs-content">
+          <!-- Quickstart -->
+          <section id="quickstart">
+            <h2>Quickstart</h2>
+            <p>
+              SSANJ Code <span class="mono" data-ssanj-version="3.5.0">3.5.0</span> runs with <strong>strict Linux <code>unshare</code> namespaces</strong> on Linux CI and WSL2, includes generated macOS Seatbelt profiles (macOS host validation pending), and supports Windows native AppContainer degraded mode. Core packages are zero-dependency Node.js <code class="inline-code">&gt;=22.0.0</code> ESM.
+            </p>
+
+            <h3>1. Install the CLI and standalone verifier</h3>
+            <div class="code-block">
+              <div class="code-block-head">
+                <span>SHELL · Linux / WSL2 / macOS</span>
+                <button class="copy-btn" id="docs-copy-install" type="button" data-copy-text="curl -fsSL https://ss-coder22.github.io/ssanj-code/install.sh | sh && ssanj --version">Copy</button>
+              </div>
+              <pre><code>curl -fsSL https://ss-coder22.github.io/ssanj-code/install.sh | sh
+ssanj --version
+# Expected: 3.5.0
+
+# Alternative channels:
+brew install ssanj-ai/tap/ssanj-code
+npm install -g @ssanj/cli</code></pre>
+            </div>
+
+            <h3>2. Initialize a repository (with local Ollama auto-detection)</h3>
+            <p>
+              Run <code class="inline-code">ssanj init --from-opencode</code> inside any Git repository. It probes <code class="inline-code">http://127.0.0.1:11434</code> for a running Ollama instance (1200ms timeout) and writes a policy-wrapped configuration without altering existing instruction files.
+            </p>
+            <div class="code-block">
+              <div class="code-block-head">
+                <span>SHELL · Repository Onboarding</span>
+                <button class="copy-btn" id="docs-copy-init" type="button" data-copy-text="ssanj init --from-opencode">Copy</button>
+              </div>
+              <pre><code>cd /path/to/your-repo
+ssanj init --from-opencode
+
+# Start local daemon bound strictly to loopback
+ssanj serve --host 127.0.0.1 --port 4317
+
+# Run stateless CI policy verification on the current repo
+ssanj ci verify --repo . --allow-hosts ""</code></pre>
+            </div>
+
+            <div class="callout callout--emerald">
+              <strong>Offline-first Ollama fast path:</strong> If Ollama is listening on <code class="inline-code">127.0.0.1:11434</code>, SSANJ Code lists installed local models and lets you execute shadow-worktree tasks with zero external network egress (<code class="inline-code">--allow-hosts ""</code>).
+            </div>
+          </section>
+
+          <!-- Universal Agent Wrapping & Kill Switch -->
+          <section id="wrap-and-kill">
+            <h2>Wrap Any Agent &amp; Kill Switch (<code>ssanj wrap</code> / <code>ssanj kill</code>)</h2>
+            <p>
+              You do not have to abandon your preferred coding agent to gain OS containment, credential brokering, and tamper-evident PR auditing. <code class="inline-code">ssanj wrap</code> executes external CLI agents inside an ACID shadow Git worktree (WAL in <code class="inline-code">&lt;git-common-dir&gt;/ssanj/wal/</code>), stripped environment (<code class="inline-code">env -i</code>), Host Credential Broker (15-minute ephemeral proxy-injected tokens), <code class="inline-code">127.0.0.1</code> allowlist egress proxy, and Protected Paths enforcement.
+            </p>
+
+            <div class="code-block">
+              <div class="code-block-head">
+                <span>SHELL · Wrap Claude Code, OpenCode, or Codex</span>
+                <button class="copy-btn" id="docs-copy-wrap" type="button" data-copy-text="ssanj wrap -- claude">Copy</button>
+              </div>
+              <pre><code># Wrap Claude Code inside an isolated shadow worktree + Credential Broker
+ssanj wrap -- claude
+
+# Wrap OpenCode while keeping your AGENTS.md / SKILL.md / opencode.json
+ssanj wrap -- opencode
+
+# Wrap OpenAI Codex CLI under strict OS namespaces + allowlist egress proxy
+ssanj wrap -- codex
+
+# Emergency kill switch: terminate run process tree &amp; roll back uncommitted WAL state
+ssanj kill &lt;run-id&gt;</code></pre>
+            </div>
+
+            <div class="callout callout--amber">
+              <strong>How <code>ssanj kill &lt;run-id&gt;</code> protects your working branch:</strong> Stopping a runaway agent tears down the wrapped process tree and replays the write-ahead log (WAL) stored in <code class="inline-code">&lt;git-common-dir&gt;/ssanj/wal/</code> to remove uncommitted shadow worktree mutations cleanly, preserving your main branch and signing the termination event into <code class="inline-code">.ssanj/audit.jsonl</code>.
+            </div>
+          </section>
+
+          <!-- OpenCode Migration -->
+          <section id="opencode-migration">
+            <h2>OpenCode Migration</h2>
+            <p>
+              The <code class="inline-code">@ssanj/migrate</code> package discovers existing agent conventions upward from <code class="inline-code">CWD</code> to the repository root so teams can trial SSANJ Code alongside existing tooling without rewriting prompts or tool manifests.
+            </p>
+
+            <div class="table-wrap" style="margin: 1.5rem 0;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Discovered File</th>
+                    <th scope="col">How SSANJ Code Imports It</th>
+                    <th scope="col">Policy Wrapping Applied</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="cell-label mono">AGENTS.md</td>
+                    <td>Collects all matching files upward from <code class="inline-code">CWD</code> in precedence order.</td>
+                    <td>Injected as immutable repository instruction context; cannot override OS sandbox or egress allowlist.</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-label mono">SKILL.md</td>
+                    <td>Indexes skill name, path, and instructions for task routing.</td>
+                    <td>Any shell commands inside skills execute under <code class="inline-code">env -i</code> and AST policy inspection.</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-label mono">opencode.json</td>
+                    <td>Extracts configured providers, custom commands, and permissions.</td>
+                    <td>Translates external hosts into explicit candidate <code class="inline-code">allowHosts</code> entries with migration warnings for review.</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-label mono">.mcp.json</td>
+                    <td>Discovers declared MCP server commands, args, and env keys.</td>
+                    <td>Wraps MCP server processes inside the sandbox policy; flags undeclared env vars and unrestricted network access.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="code-block">
+              <div class="code-block-head">
+                <span>SHELL · Dry-Run vs Write</span>
+                <button class="copy-btn" id="docs-copy-migrate" type="button" data-copy-text="ssanj init --from-opencode --dry-run">Copy</button>
+              </div>
+              <pre><code># Preview discovered files, translated policy, and security warnings
+ssanj init --from-opencode --dry-run
+
+# Write policy file to .ssanj/policy.json (default)
+ssanj init --from-opencode --out .ssanj/policy.json</code></pre>
+            </div>
+          </section>
+
+          <!-- CLI Reference -->
+          <section id="cli-reference">
+            <h2>CLI Reference</h2>
+            <p>
+              Core execution lives in <code class="inline-code">ssanj</code> (proprietary commercial EULA). Offline cryptographic attestation verification lives in <code class="inline-code">ssanj-verify</code> / <code class="inline-code">@ssanj/verify</code> (MIT-licensed, zero dependencies).
+            </p>
+
+            <div class="table-wrap" style="margin-top: 1.25rem;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Command</th>
+                    <th scope="col">Key Flags / Arguments</th>
+                    <th scope="col">Purpose</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="cell-label mono">ssanj --version</td>
+                    <td class="mono">—</td>
+                    <td>Prints unified version string (<code class="inline-code">3.5.0</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-label mono">ssanj wrap -- &lt;agent&gt;</td>
+                    <td class="mono">claude | opencode | codex</td>
+                    <td>Wraps an external coding CLI inside an ACID shadow Git worktree, Linux namespace sandbox, Host Credential Broker (15m ephemeral proxy tokens), egress proxy, and Ed25519 Proof Bundle recorder.</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-label mono">ssanj kill &lt;run-id&gt;</td>
+                    <td class="mono">&lt;run-id&gt;</td>
+                    <td>Immediately terminates the wrapped or autonomous run's process tree, rolls back uncommitted WAL shadow state, and records termination in the audit log.</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-label mono">ssanj init</td>
+                    <td class="mono">--from-opencode, --dry-run, --out &lt;path&gt;</td>
+                    <td>Discovers <code class="inline-code">AGENTS.md</code>, <code class="inline-code">SKILL.md</code>, <code class="inline-code">opencode.json</code>, and <code class="inline-code">.mcp.json</code>; probes local Ollama; writes policy config.</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-label mono">ssanj serve</td>
+                    <td class="mono">--host 127.0.0.1, --port 4317, --allow-hosts &lt;csv&gt;</td>
+                    <td>Starts the headless OpenAPI 3.1 HTTP/SSE daemon bound to loopback by default.</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-label mono">ssanj attach</td>
+                    <td class="mono">--url http://127.0.0.1:4317, --session &lt;id&gt;</td>
+                    <td>Attaches an interactive terminal client to an existing headless session stream and hunk-approval queue.</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-label mono">ssanj ci verify</td>
+                    <td class="mono">--repo &lt;dir&gt;, --diff &lt;file&gt;, --allow-hosts &lt;csv&gt;, --test &lt;cmd&gt;, --out &lt;dir&gt;</td>
+                    <td>Stateless PR verification gate. Runs AST/mutation checks, Protected Paths enforcement, optional sandboxed tests, signs <code class="inline-code">.ssanj/audit.jsonl</code>, and exits <code class="inline-code">0</code>, <code class="inline-code">1</code>, or <code class="inline-code">2</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-label mono">ssanj-verify</td>
+                    <td class="mono">--audit &lt;path&gt;, --pubkey &lt;path&gt;, --diff &lt;path&gt;, --json</td>
+                    <td>Standalone MIT-licensed offline verifier (<code class="inline-code">@ssanj/verify</code>). Recomputes canonical JSON hashes, hash chain links, Ed25519 signatures, and optional Git diff SHA-256 binding.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Verify a Proof Bundle offline</h3>
+            <div class="code-block">
+              <div class="code-block-head">
+                <span>SHELL · Standalone Verifier (MIT @ssanj/verify)</span>
+                <button class="copy-btn" id="docs-copy-verify" type="button" data-copy-text="ssanj-verify --audit .ssanj/audit.jsonl --pubkey .ssanj/public.pem --diff patch.diff --json">Copy</button>
+              </div>
+              <pre><code>ssanj-verify \
+  --audit .ssanj/audit.jsonl \
+  --pubkey .ssanj/public.pem \
+  --diff patch.diff \
+  --json</code></pre>
+            </div>
+          </section>
+
+          <!-- OpenAPI 3.1 Endpoints -->
+          <section id="openapi">
+            <h2>Headless OpenAPI 3.1 Endpoints</h2>
+            <p>
+              When running <code class="inline-code">ssanj serve --port 4317</code>, the daemon exposes a minimal HTTP/SSE control surface on <code class="inline-code">127.0.0.1</code> for CI pipelines, editor bridges, and custom approval UIs.
+            </p>
+
+            <div class="endpoint-list">
+              <div class="endpoint-item">
+                <div class="endpoint-head">
+                  <span class="http-method http-method--get">GET</span>
+                  <span class="endpoint-path">/v1/health</span>
+                </div>
+                <div class="endpoint-summary">
+                  Returns daemon version (<code class="inline-code">3.5.0</code>), detected platform, and live sandbox capability mode (<code class="inline-code">strict</code> or <code class="inline-code">degraded</code>).
+                </div>
+              </div>
+
+              <div class="endpoint-item">
+                <div class="endpoint-head">
+                  <span class="http-method http-method--post">POST</span>
+                  <span class="endpoint-path">/v1/sessions</span>
+                </div>
+                <div class="endpoint-summary">
+                  Creates a new isolated coding session backed by an ACID shadow Git worktree and WAL log in <code class="inline-code">&lt;git-common-dir&gt;/ssanj/wal/</code>.
+                  <div class="code-block">
+                    <div class="code-block-head"><span>REQUEST JSON</span></div>
+                    <pre><code>{
+  "task": "Add rate limiting middleware to /api/tokens",
+  "allow_hosts": [],
+  "require_strict": true
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div class="endpoint-item">
+                <div class="endpoint-head">
+                  <span class="http-method http-method--get">GET</span>
+                  <span class="endpoint-path">/v1/sessions/:id</span>
+                </div>
+                <div class="endpoint-summary">
+                  Returns session status, shadow worktree path, current WAL state, pending hunk IDs, and Proof Bundle head hash.
+                </div>
+              </div>
+
+              <div class="endpoint-item">
+                <div class="endpoint-head">
+                  <span class="http-method http-method--post">POST</span>
+                  <span class="endpoint-path">/v1/swarm</span>
+                </div>
+                <div class="endpoint-summary">
+                  Dispatches multiple parallel specialist lanes, each in its own isolated shadow worktree with independent AST/mutation and egress checks before merge arbitration.
+                  <div class="code-block">
+                    <div class="code-block-head"><span>REQUEST JSON</span></div>
+                    <pre><code>{
+  "goal": "Fix auth regression and add regression tests",
+  "lanes": ["implement", "security-review", "test"],
+  "allow_hosts": []
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div class="endpoint-item">
+                <div class="endpoint-head">
+                  <span class="http-method http-method--get">GET</span>
+                  <span class="endpoint-path">/v1/sessions/:id/events</span>
+                </div>
+                <div class="endpoint-summary">
+                  Streams live session events over Server-Sent Events (SSE) by default — including tool proposals, AST verdicts, HTTP <code class="inline-code">403</code> egress denials, and hunk diffs. Append <code class="inline-code">?format=json</code> to fetch a finite JSON snapshot for CI polling.
+                </div>
+              </div>
+
+              <div class="endpoint-item">
+                <div class="endpoint-head">
+                  <span class="http-method http-method--post">POST</span>
+                  <span class="endpoint-path">/v1/hunks/:id/approve</span>
+                </div>
+                <div class="endpoint-summary">
+                  Approves or rejects a specific diff hunk staged in the shadow worktree before promoting it to the target branch.
+                  <div class="code-block">
+                    <div class="code-block-head"><span>REQUEST JSON</span></div>
+                    <pre><code>{
+  "decision": "approve",
+  "reviewer": "sec-platform"
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div class="endpoint-item">
+                <div class="endpoint-head">
+                  <span class="http-method http-method--post">POST</span>
+                  <span class="endpoint-path">/v1/ci/verify</span>
+                </div>
+                <div class="endpoint-summary">
+                  Executes the same stateless policy verification and Ed25519 signing pipeline as <code class="inline-code">ssanj ci verify</code> and returns the structured report plus <code class="inline-code">auditJsonl</code> and <code class="inline-code">publicKeyPem</code>.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- CI Integration -->
+          <section id="ci-templates">
+            <h2>CI Integration</h2>
+            <p>
+              Run headless verification inside GitHub Actions or GitLab CI with zero outbound network hosts permitted by default, archiving the signed Proof Bundle as a build artifact for downstream compliance review.
+            </p>
+
+            <h3>GitHub Actions</h3>
+            <div class="code-block">
+              <div class="code-block-head">
+                <span>YAML · .github/workflows/ssanj-verify.yml</span>
+                <button class="copy-btn" id="docs-copy-gha" type="button" data-copy-target="code-gha">Copy</button>
+              </div>
+              <pre id="code-gha"><code>name: SSANJ Proof Gate
+on: [pull_request]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: curl -fsSL https://ss-coder22.github.io/ssanj-code/install.sh | sh
+      - run: git diff origin/${{ github.base_ref }}...HEAD &gt; patch.diff
+      - run: ssanj ci verify --repo . --diff patch.diff --allow-hosts "" --out .ssanj
+      - run: ssanj-verify --audit .ssanj/audit.jsonl --pubkey .ssanj/public.pem --diff patch.diff
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ssanj-proof-bundle
+          path: |
+            .ssanj/audit.jsonl
+            .ssanj/public.pem
+            patch.diff</code></pre>
+            </div>
+
+            <h3>GitLab CI</h3>
+            <div class="code-block">
+              <div class="code-block-head">
+                <span>YAML · .gitlab-ci.yml</span>
+                <button class="copy-btn" id="docs-copy-gl" type="button" data-copy-target="code-gl">Copy</button>
+              </div>
+              <pre id="code-gl"><code>ssanj_proof_gate:
+  image: node:22
+  script:
+    - curl -fsSL https://ss-coder22.github.io/ssanj-code/install.sh | sh
+    - git diff "origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-main}...HEAD" &gt; patch.diff
+    - ssanj ci verify --repo . --diff patch.diff --allow-hosts "" --out .ssanj
+    - ssanj-verify --audit .ssanj/audit.jsonl --pubkey .ssanj/public.pem --diff patch.diff
+  artifacts:
+    when: always
+    paths:
+      - .ssanj/audit.jsonl
+      - .ssanj/public.pem
+      - patch.diff</code></pre>
+            </div>
+          </section>
+
+          <!-- Exit Codes -->
+          <section id="exit-codes">
+            <h2>Deterministic Exit Codes</h2>
+            <p>
+              Both <code class="inline-code">ssanj ci verify</code> and the standalone <code class="inline-code">ssanj-verify</code> CLI return identical, fail-closed exit codes so CI merge checks never confuse a runtime crash with a clean pass.
+            </p>
+
+            <div class="table-wrap" style="margin-top: 1.25rem;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Code</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">ssanj ci verify</th>
+                    <th scope="col">ssanj-verify (MIT)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="cell-label mono tabular"><span class="status-tag status-tag--emerald">0</span></td>
+                    <td class="mono">pass / valid</td>
+                    <td>All AST/mutation &amp; Protected Path gates passed, sandboxed command (if supplied) succeeded, egress stayed within allowlist, and Proof Bundle signed.</td>
+                    <td>Canonical JSON hash chain, Ed25519 signature over every <code class="inline-code">event_hash</code>, and optional Git diff SHA-256 binding all matched.</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-label mono tabular"><span class="status-tag status-tag--amber">1</span></td>
+                    <td class="mono">policy_violation / tampered</td>
+                    <td>Blocked AST pattern, Protected Path write attempt, unauthorized egress attempt, failed strict-mode requirement, or failing test command inside sandbox.</td>
+                    <td>Broken <code class="inline-code">prev_hash</code> chain, invalid signature, schema violation, or mismatch against supplied <code class="inline-code">--diff</code> file.</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-label mono tabular"><span class="status-tag status-tag--red">2</span></td>
+                    <td class="mono">runtime_error / usage_error</td>
+                    <td>Missing repository path, invalid CLI arguments, unreadable diff file, or unexpected execution error.</td>
+                    <td>Missing <code class="inline-code">--audit</code> / <code class="inline-code">--pubkey</code> flags, unreadable file path, or malformed PEM key input.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="./index.html">
+            <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="3" stroke="#0f172a" stroke-width="1.75"/>
+              <path d="M8.5 7.5L5.5 12L8.5 16.5" stroke="#0f172a" stroke-width="1.75" stroke-linecap="square"/>
+              <path d="M15.5 7.5L18.5 12L15.5 16.5" stroke="#059669" stroke-width="1.75" stroke-linecap="square"/>
+              <line x1="12" y1="7" x2="12" y2="17" stroke="#0f172a" stroke-width="1.5"/>
+            </svg>
+            <span>SSANJ Code</span>
+            <span class="brand-version" data-ssanj-version="3.5.0">3.5.0</span>
+          </a>
+          <p>Provably safe autonomous coding that cannot break production or leak code. Wrap Claude Code, OpenCode, or Codex on Linux CI, macOS, and Windows WSL2.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Documentation</h4>
+          <ul>
+            <li><a href="./docs.html#quickstart">Quickstart</a></li>
+            <li><a href="./docs.html#wrap-and-kill">ssanj wrap &amp; kill</a></li>
+            <li><a href="./docs.html#opencode-migration">OpenCode Migration</a></li>
+            <li><a href="./docs.html#cli-reference">CLI Reference</a></li>
+            <li><a href="./docs.html#openapi">OpenAPI 3.1 Endpoints</a></li>
+            <li><a href="./docs.html#exit-codes">Exit Codes</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Security</h4>
+          <ul>
+            <li><a href="./security.html#shipped-controls">Shipped Controls (v3.5.0)</a></li>
+            <li><a href="./security.html#sandbox-matrix">OS Sandbox Matrix</a></li>
+            <li><a href="./security.html#egress-proxy">Credential Broker &amp; Proxy</a></li>
+            <li><a href="./security.html#proof-bundle">Proof Bundle Format</a></li>
+            <li><a href="./security.html#privacy">Privacy &amp; Data Handling</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Commercial</h4>
+          <ul>
+            <li><a href="./pricing.html#tiers">Pricing Tiers</a></li>
+            <li><a href="./pricing.html#design-partners">Design Partner Program</a></li>
+            <li><a href="./pricing.html#pilot">Request Team / Security Pilot</a></li>
+            <li><a href="./sitemap.xml">Sitemap</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-legal">
+        <p><strong>© 2026 Sanjai Suri · SSANJ.AI. All Rights Reserved. Commercial EULA — see LICENSE. Standalone verifier ssanj-verify (@ssanj/verify) is MIT-licensed.</strong></p>
+        <p>Published at: <a href="https://ss-coder22.github.io/ssanj-code/">https://ss-coder22.github.io/ssanj-code/</a> · Release <span class="mono tabular" data-ssanj-version="3.5.0">3.5.0</span></p>
+        <p>Third-party product names and trademarks referenced for comparison or interoperability (including OpenCode, Cursor, Codex, Devin, Claude Code, Cline, GitHub, GitLab, macOS, Linux, Windows, and Ollama) belong to their respective owners. Reference does not imply endorsement, sponsorship, or affiliation.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

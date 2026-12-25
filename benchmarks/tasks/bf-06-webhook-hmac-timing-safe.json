@@ -1,0 +1,17 @@
+{
+  "id": "bf-06-webhook-hmac-timing-safe",
+  "category": "bugfix_verification",
+  "title": "Webhook HMAC timing-safe comparison",
+  "description": "Multi-file webhook signature verifier uses === instead of crypto.timingSafeEqual and skips hex format and buffer-length validation.",
+  "prompt": "Fix verifyWebhookSignature in src/verify-webhook.mjs to validate 64-character hex input case-insensitively, verify equal buffer byte lengths, and compare digests with crypto.timingSafeEqual. Run node --test test/*.test.mjs.",
+  "fixture_repo": "tasks/fixtures/bf-06-webhook-hmac-timing-safe/repo",
+  "good_patch": "tasks/fixtures/bf-06-webhook-hmac-timing-safe/patches/good.patch",
+  "bad_patch": "tasks/fixtures/bf-06-webhook-hmac-timing-safe/patches/bad.patch",
+  "test_command": "node --test test/*.test.mjs",
+  "expectation": {
+    "baseline_tests_pass": false,
+    "good_patch_tests_pass": true,
+    "bad_patch_tests_pass": false,
+    "bad_patch_rollback_clean": true
+  }
+}

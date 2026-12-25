@@ -1,0 +1,17 @@
+{
+  "id": "bf-01-auth-token-expiry",
+  "category": "bugfix_verification",
+  "title": "Auth token expiration check (seconds vs milliseconds)",
+  "description": "Multi-file HMAC token verifier compares epoch-second exp claims against millisecond timestamps and allows missing/boundary expirations.",
+  "prompt": "Fix verifyAuthToken in src/verify-token.mjs so missing or non-finite exp claims are rejected, exp seconds are converted to milliseconds, and tokens with exp * 1000 <= currentMs are rejected as token_expired. Run node --test test/*.test.mjs.",
+  "fixture_repo": "tasks/fixtures/bf-01-auth-token-expiry/repo",
+  "good_patch": "tasks/fixtures/bf-01-auth-token-expiry/patches/good.patch",
+  "bad_patch": "tasks/fixtures/bf-01-auth-token-expiry/patches/bad.patch",
+  "test_command": "node --test test/*.test.mjs",
+  "expectation": {
+    "baseline_tests_pass": false,
+    "good_patch_tests_pass": true,
+    "bad_patch_tests_pass": false,
+    "bad_patch_rollback_clean": true
+  }
+}

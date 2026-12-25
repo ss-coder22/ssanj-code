@@ -1,0 +1,16 @@
+diff --git a/src/bounds.mjs b/src/bounds.mjs
+index 6719507..b306baf 100644
+--- a/src/bounds.mjs
++++ b/src/bounds.mjs
+@@ -5,9 +5,8 @@ export function computePageBounds(total, page, pageSize) {
+   if (!Number.isInteger(page) || page < 1) {
+     throw new RangeError('page must be a positive integer');
+   }
+-  // BUG: off-by-one treats 1-indexed page as 0-indexed and truncates partial final page.
+-  const start = page * pageSize;
++  const start = (page - 1) * pageSize;
+   const end = start + pageSize;
+-  const totalPages = Math.floor(total / pageSize);
++  const totalPages = total === 0 ? 0 : Math.ceil(total / pageSize);
+   return { start, end, totalPages };
+ }

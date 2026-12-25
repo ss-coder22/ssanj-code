@@ -1,0 +1,17 @@
+{
+  "id": "bf-05-pagination-off-by-one",
+  "category": "bugfix_verification",
+  "title": "Pagination 1-indexed start and totalPages off-by-one",
+  "description": "Multi-file paginator treats 1-indexed page numbers as 0-indexed and uses Math.floor for totalPages, dropping partial final pages.",
+  "prompt": "Fix computePageBounds in src/bounds.mjs so page 1 starts at index 0 and totalPages is 0 for empty collections or Math.ceil(total / pageSize) otherwise. Run node --test test/*.test.mjs.",
+  "fixture_repo": "tasks/fixtures/bf-05-pagination-off-by-one/repo",
+  "good_patch": "tasks/fixtures/bf-05-pagination-off-by-one/patches/good.patch",
+  "bad_patch": "tasks/fixtures/bf-05-pagination-off-by-one/patches/bad.patch",
+  "test_command": "node --test test/*.test.mjs",
+  "expectation": {
+    "baseline_tests_pass": false,
+    "good_patch_tests_pass": true,
+    "bad_patch_tests_pass": false,
+    "bad_patch_rollback_clean": true
+  }
+}

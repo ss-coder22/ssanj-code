@@ -11,6 +11,7 @@ import { globFiles, grepText } from "./fsSearch.mjs";
 import { analyzeJsTsAst, analyzeShellCommandAst } from "./astGate.mjs";
 import { compactConversation, getCheckpointsDir, getContextBudget } from "./contextCompactor.mjs";
 import { buildCoreToolSchemas, buildMcpToolSchemas, normalizeToolDispatch, parseXmlToolCalls } from "./toolCalling.mjs";
+import { DEFAULT_PROTECTED_GLOBS, executeSandboxedCommand, guardProtectedWrite } from "./sandboxBridge.mjs";
 
 /**
  * Splits a high-level goal or pipe-separated list into parallel worker task slices.
@@ -110,7 +111,7 @@ function fuzzyPatch(originalContent, oldText, newText) {
   const oldNorm = String(oldText || "").replace(/\r\n/g, "\n");
   const newNorm = String(newText || "").replace(/\r\n/g, "\n");
   if (!oldNorm) return { ok: true, mode: "full_write", nextContent: newNorm };
-  if (orig.includes(oldNorm)) return { ok: true, mode: "exact", nextContent: orig.replace(oldNorm, newNorm) };
+  if (orig.includes(oldNorm)) return { ok: true, mode: "exact", nextContent: orig.replace(oldNorm, () => newNorm) };
 
   const origLines = orig.split("\n");
   const oldLines = oldNorm.split("\n").map((l) => l.trim());
@@ -139,7 +140,21 @@ function fuzzyPatch(originalContent, oldText, newText) {
  * Parallel Subagent Swarm Orchestrator.
  */
 export class SwarmOrchestrator {
-  constructor({ workspaceRoot, txEngine, lspManager, mcpManager = null, semanticIndex = null, hooksEngine = null, completeModelFn = null, onEvent = null }) {
+  constructor({
+    workspaceRoot,
+    txEngine,
+    lspManager,
+    mcpManager = null,
+    semanticIndex = null,
+    hooksEngine = null,
+    completeModelFn = null,
+    onEvent = null,
+    unlockProtected = false,
+    protectedGlobs = DEFAULT_PROTECTED_GLOBS,
+    proofWriter = null,
+    requireStrictSandbox = false,
+    allowHosts = [],
+  }) {
     this.workspaceRoot = path.resolve(workspaceRoot);
     this.txEngine = txEngine;
     this.lspManager = lspManager;
@@ -148,6 +163,11 @@ export class SwarmOrchestrator {
     this.hooksEngine = hooksEngine;
     this.completeModelFn = completeModelFn;
     this.onEvent = typeof onEvent === "function" ? onEvent : () => {};
+    this.unlockProtected = Boolean(unlockProtected);
+    this.protectedGlobs = Array.isArray(protectedGlobs) && protectedGlobs.length > 0 ? protectedGlobs : DEFAULT_PROTECTED_GLOBS;
+    this.proofWriter = proofWriter;
+    this.requireStrictSandbox = Boolean(requireStrictSandbox);
+    this.allowHosts = Array.isArray(allowHosts) ? allowHosts : [];
     this.runs = new Map();
   }
 
@@ -252,8 +272,25 @@ export class SwarmOrchestrator {
     }
 
     if (toolName === "apply_patch") {
-      const rel = String(args.path || "").replace(/\\/g, "/").replace(/^\/+/, "");
-      const abs = path.resolve(baseRoot, rel);
+      const rawPath = String(args.path || "").replace(/\\/g, "/").trim();
+      const rootAbs = path.resolve(baseRoot);
+      const abs = path.isAbsolute(rawPath) ? path.resolve(rawPath) : path.resolve(rootAbs, rawPath);
+      const inRoot = abs !== rootAbs && abs.startsWith(rootAbs + path.sep);
+      if (!rawPath || !inRoot) {
+        return { ok: false, summary: `apply_patch ${rawPath} blocked`, output: `Path escapes workspace root: ${rawPath}` };
+      }
+      const rel = path.relative(rootAbs, abs).replace(/\\/g, "/");
+      const guard = guardProtectedWrite({
+        baseRoot,
+        relPath: rel,
+        unlockProtected: this.unlockProtected,
+        protectedGlobs: this.protectedGlobs,
+        proofWriter: this.proofWriter,
+        workspaceRoot: this.workspaceRoot,
+      });
+      if (!guard.allowed) {
+        return { ok: false, summary: `apply_patch ${rel} BLOCKED (PROTECTED PATH)`, output: guard.error };
+      }
       const current = fs.existsSync(abs) ? fs.readFileSync(abs, "utf8") : "";
       const patched = fuzzyPatch(current, args.oldText ?? "", args.newText ?? "");
       if (!patched.ok) return { ok: false, summary: `apply_patch ${rel} failed`, output: patched.error };
@@ -289,9 +326,22 @@ export class SwarmOrchestrator {
       if (!astSh.allowed) {
         return { ok: false, summary: "run_command BLOCKED BY AST GATE", output: astSh.violations.map((v) => v.message).join("; ") };
       }
-      const res = spawnSync(cmd, { cwd: baseRoot, shell: true, encoding: "utf8", timeout: 25000 });
-      const out = `${res.stdout || ""}\n${res.stderr || ""}`.trim().slice(0, 4000);
-      return { ok: res.status === 0, summary: `run_command exit=${res.status ?? 1}`, output: out || `(exit ${res.status ?? 1})` };
+      const sbx = await executeSandboxedCommand({
+        worktreePath: baseRoot,
+        command: cmd,
+        allowHosts: this.allowHosts,
+        timeoutMs: 25000,
+        requireStrict: this.requireStrictSandbox,
+        maxChars: 4000,
+      });
+      if (this.proofWriter && Array.isArray(sbx.egressLog) && sbx.egressLog.length > 0) {
+        this.proofWriter.recordEgressEntries(sbx.egressLog);
+      }
+      return {
+        ok: sbx.ok,
+        summary: `run_command [${sbx.modeLabel}] exit=${sbx.exitCode}`,
+        output: sbx.output || sbx.error || `(exit ${sbx.exitCode})`,
+      };
     }
 
     return { ok: false, summary: `unknown tool ${toolName}`, output: `Unsupported tool '${toolName}'.` };

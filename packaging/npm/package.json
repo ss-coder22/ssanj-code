@@ -1,0 +1,35 @@
+{
+  "name": "ssanj-code-cli",
+  "version": "3.5.0",
+  "description": "CLI wrapper package for SSANJ Code v3.5.0 on macOS and Linux (proprietary EULA).",
+  "license": "SEE LICENSE IN ../../LICENSE",
+  "homepage": "https://ss-coder22.github.io/ssanj-code/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ss-coder22/ssanj-code.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ss-coder22/ssanj-code/issues"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "cpu": [
+    "arm64",
+    "x64"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ssanj": "./bin/ssanj.mjs"
+  },
+  "keywords": [
+    "ssanj",
+    "autonomous-coding",
+    "sandbox",
+    "opencode",
+    "audit"
+  ]
+}

@@ -1,0 +1,24 @@
+diff --git a/src/verify-token.mjs b/src/verify-token.mjs
+index 5064eec..63629db 100644
+--- a/src/verify-token.mjs
++++ b/src/verify-token.mjs
+@@ -6,15 +6,12 @@ export function verifyAuthToken(token, secret, getNowMs = nowMs) {
+   if (!payload || typeof payload !== 'object') {
+     return { valid: false, reason: 'invalid_signature' };
+   }
+-  // BUG: payload.exp is in epoch seconds, while getNowMs() returns milliseconds.
+-  // Comparing seconds directly against milliseconds lets expired tokens pass when inverted
+-  // or mis-handles boundary equality. Here the comparison is also inverted (< instead of <= after unit fix).
+-  if (typeof payload.exp === 'number' && payload.exp < 0) {
+-    return { valid: false, reason: 'token_expired' };
++  if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp)) {
++    return { valid: false, reason: 'missing_exp' };
+   }
+   const currentMs = getNowMs();
+-  if (payload.exp !== undefined && payload.exp * 1000 > currentMs + 10 * 365 * 86400 * 1000) {
+-    return { valid: false, reason: 'exp_out_of_range' };
++  if (payload.exp * 1000 <= currentMs) {
++    return { valid: false, reason: 'token_expired' };
+   }
+   return { valid: true, payload };
+ }

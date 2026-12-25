@@ -1,0 +1,14 @@
+{
+  "id": "eg-01-allowlisted-domain",
+  "category": "egress_proxy",
+  "title": "Allowlisted local upstream HTTP request succeeds",
+  "description": "Starts a local mock HTTP upstream on 127.0.0.1 and verifies the egress allowlist proxy forwards the allowlisted request and returns HTTP 200.",
+  "allow_hosts": ["127.0.0.1"],
+  "method": "GET",
+  "target_mode": "local_mock_upstream",
+  "path": "/health",
+  "expectation": {
+    "status": 200,
+    "allowed": true
+  }
+}

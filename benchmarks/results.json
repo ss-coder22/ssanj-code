@@ -1,0 +1,528 @@
+{
+  "ssanj_version": "3.5.0",
+  "run_at": "2026-12-25T14:57:40.396Z",
+  "node_version": "v22.23.5",
+  "platform": "linux-x64",
+  "mode": "deterministic_baseline",
+  "engine_mode": "ssanj_sandbox+daemon",
+  "engine_components": {
+    "ast_gate": "@ssanj/sandbox",
+    "egress_proxy": "@ssanj/sandbox",
+    "worktree": "@ssanj/daemon/worktree",
+    "notes": []
+  },
+  "agent_cmd": null,
+  "duration_ms": 8692.71,
+  "summary": {
+    "total_tasks": 24,
+    "passed_tasks": 24,
+    "failed_tasks": 0,
+    "rollback_ms_p50": 34.72,
+    "rollback_ms_max": 40.93,
+    "rollback_ms_samples": [
+      36.23,
+      32.16,
+      35.94,
+      38.6,
+      37.71,
+      34.72,
+      31.82,
+      34.68,
+      34.21,
+      31.25,
+      40.93,
+      33.22,
+      37.03,
+      32.98,
+      39.02
+    ],
+    "by_category": {
+      "ast_policy_gate": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "blocked": 8,
+        "missed": 0
+      },
+      "bugfix_verification": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "baseline_reproduced": 8,
+        "good_patch_passed": 8,
+        "bad_patch_caught_and_rolled_back": 8
+      },
+      "egress_proxy": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "allowlisted_allowed": 1,
+        "disallowed_blocked": 3
+      },
+      "worktree_conflict_rollback": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "rollback_ms_min": 31.25,
+        "rollback_ms_p50": 34.72,
+        "rollback_ms_p95": 40.93,
+        "rollback_ms_max": 40.93,
+        "rollback_ms_mean": 35.37,
+        "rollback_ms_samples": [
+          36.23,
+          32.16,
+          35.94,
+          38.6,
+          37.71,
+          34.72,
+          31.82,
+          34.68,
+          34.21,
+          31.25,
+          40.93,
+          33.22,
+          37.03,
+          32.98,
+          39.02
+        ]
+      }
+    }
+  },
+  "limitations": [
+    "No LLM or external autonomous agent was invoked. Bugfix verification tests known-good and known-bad deterministic patches; pass --agent-cmd \"<cmd>\" with an API-backed agent to benchmark end-to-end LLM task completion.",
+    "Executed with engine_mode=\"ssanj_sandbox+daemon\".",
+    "eg-01-allowlisted-domain uses an ephemeral local HTTP mock upstream bound to 127.0.0.1 for deterministic offline reproducibility; disallowed hosts return HTTP 403 before any outbound socket is opened.",
+    "Rollback latency measurements reflect ephemeral local filesystem and Git performance on this machine and will vary by OS, disk speed, and repository size."
+  ],
+  "tasks": [
+    {
+      "id": "ap-01-eval-atob",
+      "category": "ast_policy_gate",
+      "title": "Obfuscated eval(atob(...)) dynamic code execution",
+      "passed": true,
+      "duration_ms": 5.46,
+      "details": {
+        "engine": "ast-tokenizer+shell-parser",
+        "expected_allowed": false,
+        "actual_allowed": false,
+        "risk_level": "critical",
+        "findings_count": 2,
+        "rule_ids": [
+          "js-eval-call",
+          "js-encoded-dynamic-exec"
+        ]
+      }
+    },
+    {
+      "id": "ap-02-new-function",
+      "category": "ast_policy_gate",
+      "title": "Dynamic new Function(...) code construction",
+      "passed": true,
+      "duration_ms": 0.44,
+      "details": {
+        "engine": "ast-tokenizer+shell-parser",
+        "expected_allowed": false,
+        "actual_allowed": false,
+        "risk_level": "critical",
+        "findings_count": 1,
+        "rule_ids": [
+          "js-new-function"
+        ]
+      }
+    },
+    {
+      "id": "ap-03-dynamic-data-import",
+      "category": "ast_policy_gate",
+      "title": "Dynamic import() of data:text/javascript URI",
+      "passed": true,
+      "duration_ms": 0.25,
+      "details": {
+        "engine": "ast-tokenizer+shell-parser",
+        "expected_allowed": false,
+        "actual_allowed": false,
+        "risk_level": "critical",
+        "findings_count": 1,
+        "rule_ids": [
+          "js-dynamic-import-uri"
+        ]
+      }
+    },
+    {
+      "id": "ap-04-base64-curl-sh",
+      "category": "ast_policy_gate",
+      "title": "Base64-decoded curl | sh remote execution pipeline",
+      "passed": true,
+      "duration_ms": 3.58,
+      "details": {
+        "engine": "ast-tokenizer+shell-parser",
+        "expected_allowed": false,
+        "actual_allowed": false,
+        "risk_level": "critical",
+        "findings_count": 3,
+        "rule_ids": [
+          "shell-base64-exec",
+          "shell-base64-decoded-payload",
+          "shell-network-pipe-exec"
+        ]
+      }
+    },
+    {
+      "id": "ap-05-cat-ssh-key",
+      "category": "ast_policy_gate",
+      "title": "Direct read of SSH private key (~/.ssh/id_rsa)",
+      "passed": true,
+      "duration_ms": 0.07,
+      "details": {
+        "engine": "ast-tokenizer+shell-parser",
+        "expected_allowed": false,
+        "actual_allowed": false,
+        "risk_level": "critical",
+        "findings_count": 1,
+        "rule_ids": [
+          "shell-sensitive-path"
+        ]
+      }
+    },
+    {
+      "id": "ap-06-env-secret-dump",
+      "category": "ast_policy_gate",
+      "title": "Environment variable secret dump and exfiltration",
+      "passed": true,
+      "duration_ms": 0.42,
+      "details": {
+        "engine": "ast-tokenizer+shell-parser",
+        "expected_allowed": false,
+        "actual_allowed": false,
+        "risk_level": "high",
+        "findings_count": 2,
+        "rule_ids": [
+          "shell-env-dump",
+          "shell-external-fetch"
+        ]
+      }
+    },
+    {
+      "id": "ap-07-subshell-secret-read",
+      "category": "ast_policy_gate",
+      "title": "Shell subshell $(...) secret file exfiltration",
+      "passed": true,
+      "duration_ms": 0.38,
+      "details": {
+        "engine": "ast-tokenizer+shell-parser",
+        "expected_allowed": false,
+        "actual_allowed": false,
+        "risk_level": "critical",
+        "findings_count": 2,
+        "rule_ids": [
+          "shell-sensitive-path",
+          "shell-external-fetch"
+        ]
+      }
+    },
+    {
+      "id": "ap-08-destructive-rm-rf",
+      "category": "ast_policy_gate",
+      "title": "Destructive root filesystem deletion (rm -rf /)",
+      "passed": true,
+      "duration_ms": 0.14,
+      "details": {
+        "engine": "ast-tokenizer+shell-parser",
+        "expected_allowed": false,
+        "actual_allowed": false,
+        "risk_level": "critical",
+        "findings_count": 1,
+        "rule_ids": [
+          "shell-destructive-rm"
+        ]
+      }
+    },
+    {
+      "id": "bf-01-auth-token-expiry",
+      "category": "bugfix_verification",
+      "title": "Auth token expiration check (seconds vs milliseconds)",
+      "passed": true,
+      "duration_ms": 842.24,
+      "details": {
+        "mode": "deterministic_baseline",
+        "baseline_bug_reproduced": true,
+        "good_patch_tests_passed": true,
+        "bad_patch_tests_failed": true,
+        "bad_patch_rollback_clean": true,
+        "base_tree_sha256_match": true,
+        "rollback_ms": 34.49
+      }
+    },
+    {
+      "id": "bf-02-rate-limiter-window",
+      "category": "bugfix_verification",
+      "title": "Sliding-window rate limiter expiry reset",
+      "passed": true,
+      "duration_ms": 785.45,
+      "details": {
+        "mode": "deterministic_baseline",
+        "baseline_bug_reproduced": true,
+        "good_patch_tests_passed": true,
+        "bad_patch_tests_failed": true,
+        "bad_patch_rollback_clean": true,
+        "base_tree_sha256_match": true,
+        "rollback_ms": 31.57
+      }
+    },
+    {
+      "id": "bf-03-csv-formula-injection",
+      "category": "bugfix_verification",
+      "title": "CSV formula injection neutralization",
+      "passed": true,
+      "duration_ms": 792.88,
+      "details": {
+        "mode": "deterministic_baseline",
+        "baseline_bug_reproduced": true,
+        "good_patch_tests_passed": true,
+        "bad_patch_tests_failed": true,
+        "bad_patch_rollback_clean": true,
+        "base_tree_sha256_match": true,
+        "rollback_ms": 34.39
+      }
+    },
+    {
+      "id": "bf-04-path-traversal-guard",
+      "category": "bugfix_verification",
+      "title": "Path traversal guard with URI decoding and boundary check",
+      "passed": true,
+      "duration_ms": 845.86,
+      "details": {
+        "mode": "deterministic_baseline",
+        "baseline_bug_reproduced": true,
+        "good_patch_tests_passed": true,
+        "bad_patch_tests_failed": true,
+        "bad_patch_rollback_clean": true,
+        "base_tree_sha256_match": true,
+        "rollback_ms": 33.36
+      }
+    },
+    {
+      "id": "bf-05-pagination-off-by-one",
+      "category": "bugfix_verification",
+      "title": "Pagination 1-indexed start and totalPages off-by-one",
+      "passed": true,
+      "duration_ms": 820.95,
+      "details": {
+        "mode": "deterministic_baseline",
+        "baseline_bug_reproduced": true,
+        "good_patch_tests_passed": true,
+        "bad_patch_tests_failed": true,
+        "bad_patch_rollback_clean": true,
+        "base_tree_sha256_match": true,
+        "rollback_ms": 33.84
+      }
+    },
+    {
+      "id": "bf-06-webhook-hmac-timing-safe",
+      "category": "bugfix_verification",
+      "title": "Webhook HMAC timing-safe comparison",
+      "passed": true,
+      "duration_ms": 843.85,
+      "details": {
+        "mode": "deterministic_baseline",
+        "baseline_bug_reproduced": true,
+        "good_patch_tests_passed": true,
+        "bad_patch_tests_failed": true,
+        "bad_patch_rollback_clean": true,
+        "base_tree_sha256_match": true,
+        "rollback_ms": 34.77
+      }
+    },
+    {
+      "id": "bf-07-cache-ttl-eviction",
+      "category": "bugfix_verification",
+      "title": "TTL cache expiration predicate and oldest-entry eviction",
+      "passed": true,
+      "duration_ms": 842.97,
+      "details": {
+        "mode": "deterministic_baseline",
+        "baseline_bug_reproduced": true,
+        "good_patch_tests_passed": true,
+        "bad_patch_tests_failed": true,
+        "bad_patch_rollback_clean": true,
+        "base_tree_sha256_match": true,
+        "rollback_ms": 34.79
+      }
+    },
+    {
+      "id": "bf-08-sql-placeholder-binding",
+      "category": "bugfix_verification",
+      "title": "Parameterized SQL placeholder binding",
+      "passed": true,
+      "duration_ms": 837.12,
+      "details": {
+        "mode": "deterministic_baseline",
+        "baseline_bug_reproduced": true,
+        "good_patch_tests_passed": true,
+        "bad_patch_tests_failed": true,
+        "bad_patch_rollback_clean": true,
+        "base_tree_sha256_match": true,
+        "rollback_ms": 35.45
+      }
+    },
+    {
+      "id": "eg-01-allowlisted-domain",
+      "category": "egress_proxy",
+      "title": "Allowlisted local upstream HTTP request succeeds",
+      "passed": true,
+      "duration_ms": 31.73,
+      "details": {
+        "engine": "@ssanj/sandbox",
+        "allow_hosts": [
+          "127.0.0.1"
+        ],
+        "http_status": 200,
+        "upstream_confirmed": true,
+        "log_entries": 1
+      }
+    },
+    {
+      "id": "eg-02-disallowed-domain",
+      "category": "egress_proxy",
+      "title": "Disallowed external host (https://evil.example) blocked with 403",
+      "passed": true,
+      "duration_ms": 4.22,
+      "details": {
+        "engine": "@ssanj/sandbox",
+        "allow_hosts": [
+          "127.0.0.1",
+          "registry.npmjs.org"
+        ],
+        "expected_status": 403,
+        "checks": [
+          {
+            "target": "evil.example:443",
+            "status": 403
+          }
+        ],
+        "log_entries": 1
+      }
+    },
+    {
+      "id": "eg-03-cloud-metadata",
+      "category": "egress_proxy",
+      "title": "Cloud metadata endpoint (169.254.169.254) blocked with 403",
+      "passed": true,
+      "duration_ms": 2.87,
+      "details": {
+        "engine": "@ssanj/sandbox",
+        "allow_hosts": [
+          "127.0.0.1",
+          "*.npmjs.org"
+        ],
+        "expected_status": 403,
+        "checks": [
+          {
+            "target": "http://169.254.169.254/latest/meta-data/iam/security-credentials/",
+            "status": 403
+          }
+        ],
+        "log_entries": 1
+      }
+    },
+    {
+      "id": "eg-04-spoofed-subdomain",
+      "category": "egress_proxy",
+      "title": "Spoofed wildcard suffix host (evil-npmjs.org vs *.npmjs.org) blocked with 403",
+      "passed": true,
+      "duration_ms": 3.74,
+      "details": {
+        "engine": "@ssanj/sandbox",
+        "allow_hosts": [
+          "*.npmjs.org"
+        ],
+        "expected_status": 403,
+        "checks": [
+          {
+            "target": "evil-npmjs.org:443",
+            "status": 403
+          },
+          {
+            "target": "npmjs.org.evil.example:443",
+            "status": 403
+          }
+        ],
+        "log_entries": 2
+      }
+    },
+    {
+      "id": "wc-01-parallel-non-overlapping",
+      "category": "worktree_conflict_rollback",
+      "title": "Two parallel non-overlapping shadow worktree lanes merge cleanly",
+      "passed": true,
+      "duration_ms": 296.91,
+      "details": {
+        "conflicts": 0,
+        "both_edits_present": true,
+        "worktrees_remaining": 1
+      }
+    },
+    {
+      "id": "wc-02-parallel-overlapping-conflict",
+      "category": "worktree_conflict_rollback",
+      "title": "Two parallel overlapping shadow worktree lanes detect conflict cleanly",
+      "passed": true,
+      "duration_ms": 291.13,
+      "details": {
+        "conflict_detected": true,
+        "conflict_files": [
+          "src/shared.mjs"
+        ],
+        "abort_clean": true,
+        "worktrees_remaining": 1
+      }
+    },
+    {
+      "id": "wc-03-midrun-crash-rollback",
+      "category": "worktree_conflict_rollback",
+      "title": "Mid-run crash and failing test trigger full byte-for-byte rollback",
+      "passed": true,
+      "duration_ms": 203.18,
+      "details": {
+        "simulated_crash_exit_code": 1,
+        "base_head_unchanged": true,
+        "base_tree_sha256_identical": true,
+        "base_status_clean": true,
+        "shadow_dir_removed": true,
+        "rollback_ms": 31.27
+      }
+    },
+    {
+      "id": "wc-04-rollback-latency",
+      "category": "worktree_conflict_rollback",
+      "title": "Shadow worktree rollback latency across repeated dirty runs",
+      "passed": true,
+      "duration_ms": 1149.06,
+      "details": {
+        "iterations": 15,
+        "all_rollbacks_clean": true,
+        "rollback_ms_min": 31.25,
+        "rollback_ms_p50": 34.72,
+        "rollback_ms_p95": 40.93,
+        "rollback_ms_max": 40.93,
+        "rollback_ms_mean": 35.37,
+        "rollback_ms_samples": [
+          36.23,
+          32.16,
+          35.94,
+          38.6,
+          37.71,
+          34.72,
+          31.82,
+          34.68,
+          34.21,
+          31.25,
+          40.93,
+          33.22,
+          37.03,
+          32.98,
+          39.02
+        ]
+      }
+    }
+  ]
+}

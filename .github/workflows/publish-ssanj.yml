@@ -4,37 +4,87 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run checks, bundle sync, and CLI tests without publishing packages"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
-  publish-npm:
-    runs-on: ubuntu-latest
-    if: ${{ secrets.NPM_TOKEN != '' }}
+  verify:
+    name: Pre-publish checks (version, hygiene, bundle sync, CLI tests)
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22"
+
+      - name: Check version synchronization
+        run: npm run version:check
+
+      - name: Run repository hygiene audit
+        run: npm run hygiene:check
+
+      - name: Sync lean CLI bundle
+        run: node packages/ssanj-code/sync-bundle.mjs
+
+      - name: Run CLI test suite
+        run: npm run test:cli
+
+  publish-npm:
+    name: Publish ssanj-code to npm
+    needs: verify
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
           registry-url: https://registry.npmjs.org
-      - name: Sync, test & publish ssanj-code
-        working-directory: packages/ssanj-code
+
+      - name: Sync bundle & publish ssanj-code (if NPM_TOKEN configured)
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
         run: |
-          node ./sync-bundle.mjs
-          node ./cli/ssanj-daemon.mjs --self-test
-          npm publish --access public
+          node packages/ssanj-code/sync-bundle.mjs
+          npm run test:cli
+          if [ "${DRY_RUN}" = "true" ]; then
+            echo "Dry-run requested; skipping npm publish."
+            exit 0
+          fi
+          if [ -z "${NODE_AUTH_TOKEN}" ]; then
+            echo "NPM_TOKEN not configured; skipping npm publish."
+            exit 0
+          fi
+          (cd packages/ssanj-code && npm publish --access public)
 
   publish-vscode:
-    runs-on: ubuntu-latest
-    if: ${{ secrets.VSCE_PAT != '' }}
+    name: Publish ssanj-vscode to Marketplace
+    needs: verify
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Package & publish VS Code extension
+          node-version: "22"
+
+      - name: Package & publish VS Code extension (if VSCE_PAT configured)
         working-directory: extensions/ssanj-vscode
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
         run: |
-          npx --yes @vscode/vsce publish --allow-missing-repository --no-dependencies -p "$VSCE_PAT"
+          if [ "${DRY_RUN}" = "true" ]; then
+            echo "Dry-run requested; skipping VS Code Marketplace publish."
+            exit 0
+          fi
+          if [ -z "${VSCE_PAT}" ]; then
+            echo "VSCE_PAT not configured; skipping VS Code Marketplace publish."
+            exit 0
+          fi
+          npx --yes @vscode/vsce publish --allow-missing-repository --no-dependencies -p "${VSCE_PAT}"

@@ -1,0 +1,17 @@
+diff --git a/src/escape.mjs b/src/escape.mjs
+index f3a07d1..6693240 100644
+--- a/src/escape.mjs
++++ b/src/escape.mjs
+@@ -1,6 +1,10 @@
++const FORMULA_PREFIX_RE = /^[\s]*[=+\-@\t\r]|^[\t\r]/;
++
+ export function escapeCsvCell(value) {
+-  const str = value === null || value === undefined ? '' : String(value);
+-  // BUG: Quotes RFC 4180 delimiters but fails to neutralize spreadsheet formula prefixes.
++  let str = value === null || value === undefined ? '' : String(value);
++  if (FORMULA_PREFIX_RE.test(str)) {
++    str = "'" + str;
++  }
+   if (/[",\r\n]/.test(str)) {
+     return `"${str.replaceAll('"', '""')}"`;
+   }

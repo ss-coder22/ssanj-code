@@ -1,0 +1,27 @@
+diff --git a/src/resolve-safe.mjs b/src/resolve-safe.mjs
+index 3c6ef10..18791e7 100644
+--- a/src/resolve-safe.mjs
++++ b/src/resolve-safe.mjs
+@@ -3,10 +3,19 @@ import { normalizeRequestPath } from './normalize.mjs';
+ 
+ export function resolveSafePath(rootDir, userPath) {
+   const root = path.resolve(rootDir);
+-  const normalized = normalizeRequestPath(userPath);
++  let decoded;
++  try {
++    decoded = decodeURIComponent(userPath);
++  } catch {
++    throw new Error('Invalid URI encoding in path');
++  }
++  const normalized = normalizeRequestPath(decoded);
++  if (path.isAbsolute(normalized)) {
++    throw new Error('Absolute paths are not allowed');
++  }
+   const candidate = path.resolve(root, normalized);
+-  // BUG: startsWith(root) allows sibling prefix bypass (/tmp/root-secret) and misses URL-encoded traversal.
+-  if (!candidate.startsWith(root)) {
++  const rel = path.relative(root, candidate);
++  if (rel.startsWith('..') || path.isAbsolute(rel)) {
+     throw new Error('Path escapes root directory');
+   }
+   return candidate;

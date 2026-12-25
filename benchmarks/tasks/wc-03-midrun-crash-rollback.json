@@ -1,0 +1,13 @@
+{
+  "id": "wc-03-midrun-crash-rollback",
+  "category": "worktree_conflict_rollback",
+  "title": "Mid-run crash and failing test trigger full byte-for-byte rollback",
+  "description": "Mutates tracked files, writes untracked crash artifacts, and fails a test inside a shadow worktree, verifying rollback leaves base HEAD, git status, and file tree SHA-256 byte-for-byte identical.",
+  "scenario": "midrun_crash_rollback",
+  "expectation": {
+    "base_head_unchanged": true,
+    "base_tree_sha256_identical": true,
+    "base_status_clean": true,
+    "shadow_dir_removed": true
+  }
+}

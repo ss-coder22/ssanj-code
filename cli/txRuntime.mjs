@@ -58,6 +58,35 @@ function isGitRepo(rootDir) {
   return res.status === 0 && String(res.stdout || "").trim() === "true";
 }
 
+/**
+ * Resolves runtime state storage (WAL, tx-journal, shadow worktrees) under
+ * `<git-common-dir>/ssanj/` so user working trees and `git status` remain 100% clean.
+ * Falls back to `<workspaceRoot>/.ssanj/` only when not inside a Git repository.
+ */
+function hasGitAncestor(startDir) {
+  let cur = path.resolve(startDir);
+  while (true) {
+    if (fs.existsSync(path.join(cur, ".git"))) return true;
+    const parent = path.dirname(cur);
+    if (parent === cur) return false;
+    cur = parent;
+  }
+}
+
+export function resolveSsanjRuntimeDir(workspaceRoot) {
+  const root = path.resolve(workspaceRoot);
+  if (hasGitAncestor(root)) {
+    const res = runGit(root, ["rev-parse", "--git-common-dir"], 3000);
+    if (res.status === 0) {
+      const rawCommon = String(res.stdout || "").trim();
+      if (rawCommon) {
+        return path.join(path.resolve(root, rawCommon), "ssanj");
+      }
+    }
+  }
+  return path.join(root, ".ssanj");
+}
+
 function ensureDir(dirPath) {
   fs.mkdirSync(dirPath, { recursive: true });
 }
@@ -149,7 +178,7 @@ export function dryRunSqlMigration(sqlContent, filePath = "migration.sql") {
 // ============================================================================
 
 export function appendAuditEntry(workspaceRoot, entry) {
-  const auditPath = path.join(workspaceRoot, AUDIT_LOG_REL);
+  const auditPath = path.join(resolveSsanjRuntimeDir(workspaceRoot), path.basename(AUDIT_LOG_REL));
   ensureDir(path.dirname(auditPath));
 
   let prevHash = "GENESIS";
@@ -193,7 +222,7 @@ export function appendAuditEntry(workspaceRoot, entry) {
 }
 
 export function readAndVerifyAuditLog(workspaceRoot, limit = 200) {
-  const auditPath = path.join(workspaceRoot, AUDIT_LOG_REL);
+  const auditPath = path.join(resolveSsanjRuntimeDir(workspaceRoot), path.basename(AUDIT_LOG_REL));
   if (!fs.existsSync(auditPath)) {
     return { valid: true, totalEntries: 0, tamperedAtSeq: null, entries: [] };
   }
@@ -249,8 +278,12 @@ export class TransactionalEngine {
     this.sagaRegistry = new Map(); // txId -> Array<{ walSeq, idempotencyKey, action, target, compensate }>
   }
 
+  _runtimeDir() {
+    return resolveSsanjRuntimeDir(this.workspaceRoot);
+  }
+
   _walPath() {
-    return path.join(this.workspaceRoot, WAL_LOG_REL);
+    return path.join(this._runtimeDir(), path.basename(WAL_LOG_REL));
   }
 
   appendWalEntry({ txId, idempotencyKey, action, target, status = "PENDING", checkpointTreeHash = null }) {
@@ -366,7 +399,7 @@ export class TransactionalEngine {
   }
 
   _journalPath() {
-    return path.join(this.workspaceRoot, TX_JOURNAL_REL);
+    return path.join(this._runtimeDir(), path.basename(TX_JOURNAL_REL));
   }
 
   _loadJournal() {
@@ -433,7 +466,7 @@ export class TransactionalEngine {
       .replace(/^-+|-+$/g, "")
       .slice(0, 32) || "task";
     const txId = `tx-${Date.now().toString(36)}-${crypto.randomBytes(3).toString("hex")}`;
-    const worktreesRoot = path.join(this.workspaceRoot, WORKTREES_DIR_REL);
+    const worktreesRoot = path.join(this._runtimeDir(), path.basename(WORKTREES_DIR_REL));
     ensureDir(worktreesRoot);
     const worktreePath = path.join(worktreesRoot, txId);
 

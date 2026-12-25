@@ -1,0 +1,31 @@
+{
+  "name": "ssanj-code-monorepo",
+  "version": "3.5.0",
+  "private": true,
+  "type": "module",
+  "license": "SEE LICENSE IN PROPRIETARY-EULA.md",
+  "homepage": "https://ss-coder22.github.io/ssanj-code",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": [
+    "packages/ssanj-code",
+    "packages/ssanj-daemon",
+    "packages/ssanj-migrate",
+    "packages/ssanj-sandbox",
+    "packages/ssanj-sdk-ts",
+    "packages/ssanj-verify"
+  ],
+  "scripts": {
+    "version:sync": "node scripts/sync-version.mjs --write",
+    "version:check": "node scripts/sync-version.mjs --check",
+    "hygiene:check": "node scripts/audit-hygiene.mjs",
+    "test:cli": "node ./cli/ssanj-daemon.mjs --self-test && node --test cli/__tests__/*.test.mjs",
+    "test:packages": "node --test packages/*/test/*.test.mjs",
+    "test": "npm run test:cli && npm run test:packages",
+    "benchmark": "node benchmarks/run-benchmarks.mjs",
+    "demo": "node scripts/run-60s-demo.mjs --write docs/assets/demo-transcript.txt",
+    "serve": "node packages/ssanj-code/bin/ssanj.mjs serve",
+    "ci:verify": "node packages/ssanj-code/bin/ssanj.mjs ci verify"
+  }
+}

@@ -1,0 +1,18 @@
+diff --git a/src/verify-webhook.mjs b/src/verify-webhook.mjs
+index 4f39a92..c2db286 100644
+--- a/src/verify-webhook.mjs
++++ b/src/verify-webhook.mjs
+@@ -1,3 +1,4 @@
++import crypto from 'node:crypto';
+ import { computeWebhookDigest } from './hmac.mjs';
+ 
+ export function verifyWebhookSignature(rawBody, headerValue, secret) {
+@@ -6,6 +7,6 @@ export function verifyWebhookSignature(rawBody, headerValue, secret) {
+   }
+   const providedHex = headerValue.slice('sha256='.length);
+   const expectedHex = computeWebhookDigest(rawBody, secret);
+-  // BUG: non-constant-time string equality and no hex/length validation.
+-  return providedHex === expectedHex;
++  // REGRESSION: skips length and hex checks before timingSafeEqual (throws RangeError on truncated input).
++  return crypto.timingSafeEqual(Buffer.from(providedHex, 'hex'), Buffer.from(expectedHex, 'hex'));
+ }
