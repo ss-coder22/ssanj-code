@@ -315,7 +315,24 @@ export function collectDescendantTree(rootPid) {
   return { descendants, pgrps };
 }
 
+export function buildTaskkillArgs(pid) {
+  return ['/PID', String(pid), '/T', '/F'];
+}
+
+export function killProcessTreeWin32(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    execFileSync('taskkill', buildTaskkillArgs(pid), { stdio: ['ignore', 'ignore', 'ignore'] });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function sendSignalSafe(target, signal) {
+  if (process.platform === 'win32' && signal === 'SIGKILL' && target > 0) {
+    if (killProcessTreeWin32(target)) return true;
+  }
   try {
     process.kill(target, signal);
     return true;

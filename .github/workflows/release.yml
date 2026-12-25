@@ -97,7 +97,7 @@ jobs:
           VERSION: ${{ needs.verify.outputs.version }}
           TARGET: ${{ matrix.target }}
         run: |
-          STAGE_DIR="dist/stage/ssanj-${VERSION}-${TARGET}"
+          STAGE_DIR="dist/stage/ssanj-code-v${VERSION}-${TARGET}"
           rm -rf dist/stage dist/release
           mkdir -p "${STAGE_DIR}/packages" "${STAGE_DIR}/bin" dist/release
 
@@ -111,7 +111,7 @@ jobs:
             cp -R "cli" "${STAGE_DIR}/cli"
           fi
 
-          for doc in VERSION LICENSE PROPRIETARY-EULA.md COPYRIGHT LEGAL_NOTICE.md TRADEMARKS.md SECURITY.md PRIVACY.md README.md CHANGELOG.md BENCHMARKS.md; do
+          for doc in VERSION LICENSE PROPRIETARY-EULA.md COPYRIGHT LEGAL_NOTICE.md TRADEMARKS.md SECURITY.md PRIVACY.md README.md CHANGELOG.md BENCHMARKS.md ssanj.policy.yaml; do
             if [ -f "${doc}" ]; then
               cp "${doc}" "${STAGE_DIR}/${doc}"
             fi
@@ -126,7 +126,7 @@ jobs:
           TARGET: ${{ matrix.target }}
           SEA_EXT: ${{ matrix.sea_ext }}
         run: |
-          STAGE_DIR="dist/stage/ssanj-${VERSION}-${TARGET}"
+          STAGE_DIR="dist/stage/ssanj-code-v${VERSION}-${TARGET}"
           if [ -f "sea-config.json" ] && [ -f "dist/ssanj-cli.cjs" ]; then
             SEA_BIN="${STAGE_DIR}/bin/ssanj${SEA_EXT}"
             node --experimental-sea-config sea-config.json
@@ -190,7 +190,7 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          BIN_PATH="dist/stage/ssanj-${VERSION}-${TARGET}/bin/ssanj"
+          BIN_PATH="dist/stage/ssanj-code-v${VERSION}-${TARGET}/bin/ssanj"
           if [ ! -f "${BIN_PATH}" ] || ! file "${BIN_PATH}" | grep -q "Mach-O"; then
             echo "No macOS Mach-O SEA binary present to sign; skipping."
             exit 0
@@ -233,7 +233,7 @@ jobs:
           WINDOWS_CERT_PFX: ${{ secrets.WINDOWS_CERT_PFX }}
           WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
         run: |
-          $binPath = "dist/stage/ssanj-$env:VERSION-$env:TARGET/bin/ssanj.exe"
+          $binPath = "dist/stage/ssanj-code-v$env:VERSION-$env:TARGET/bin/ssanj.exe"
           if (-not (Test-Path $binPath)) {
             Write-Host "No Windows SEA binary present to sign; skipping."
             exit 0
@@ -258,7 +258,7 @@ jobs:
           TARGET: ${{ matrix.target }}
           ARCHIVE_TYPE: ${{ matrix.archive }}
         run: |
-          ARCHIVE_BASE="ssanj-${VERSION}-${TARGET}"
+          ARCHIVE_BASE="ssanj-code-v${VERSION}-${TARGET}"
           if [ "${ARCHIVE_TYPE}" = "tar.gz" ]; then
             tar -czf "dist/release/${ARCHIVE_BASE}.tar.gz" -C dist/stage "${ARCHIVE_BASE}"
             ARCHIVE_FILE="${ARCHIVE_BASE}.tar.gz"

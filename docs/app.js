@@ -472,7 +472,7 @@
         "Security / Workflow Notes:",
         payload.notes || "(none provided)",
       ].join("\n");
-      return `mailto:security@ssanj.ai?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      return `mailto:ssanjcode@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     }
 
     function showConfirmation(payload, mode, heading, message) {
@@ -518,7 +518,7 @@
               : "Previous local fallback draft found.",
             wasSubmitted
               ? "A copy of your submitted pilot request is stored locally in this browser. You can review, download, or clear it below."
-              : "A previous request draft is saved locally so you can download the JSON or open a pre-filled email draft to security@ssanj.ai."
+              : "A previous request draft is saved locally so you can download the JSON or open a pre-filled email draft to ssanjcode@gmail.com."
           );
         }
       }
@@ -630,6 +630,8 @@
         submitBtn.textContent = "Submitting...";
       }
 
+      const abortController = typeof AbortController === "function" ? new AbortController() : null;
+      const timeoutId = abortController ? setTimeout(() => abortController.abort(), 8000) : null;
       try {
         const resp = await fetch(resolvePilotApiUrl(), {
           method: "POST",
@@ -638,7 +640,9 @@
             Accept: "application/json",
           },
           body: JSON.stringify(basePayload),
+          ...(abortController ? { signal: abortController.signal } : {}),
         });
+        if (timeoutId) clearTimeout(timeoutId);
 
         if (!resp.ok) {
           throw new Error(`HTTP ${resp.status}`);
@@ -672,8 +676,8 @@
           "submitted",
           "Pilot request received.",
           receiptId
-            ? `Reference ${receiptId}. A copy is shown below for your records; you can also download the JSON receipt or follow up via security@ssanj.ai.`
-            : "Your structured pilot request was submitted successfully. A copy is shown below for your records; you can also download the JSON or follow up via security@ssanj.ai."
+            ? `Reference ${receiptId}. A copy is shown below for your records; you can also download the JSON receipt or follow up via ssanjcode@gmail.com.`
+            : "Your structured pilot request was submitted successfully. A copy is shown below for your records; you can also download the JSON or follow up via ssanjcode@gmail.com."
         );
       } catch (err) {
         const reason = err instanceof Error && /^HTTP \d+$/.test(err.message) ? err.message : "network or CORS restriction";
@@ -694,9 +698,10 @@
           fallbackPayload,
           "fallback",
           "Direct submission unavailable — draft saved locally.",
-          `Could not reach the pilot intake endpoint (${reason}). Nothing was lost: download the JSON payload below or open the pre-filled email draft to security@ssanj.ai.`
+          `Could not reach the pilot intake endpoint (${reason}). Nothing was lost: download the JSON payload below or open the pre-filled email draft to ssanjcode@gmail.com.`
         );
       } finally {
+        if (timeoutId) clearTimeout(timeoutId);
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.textContent = originalBtnLabel;

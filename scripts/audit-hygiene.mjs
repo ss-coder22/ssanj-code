@@ -21,6 +21,7 @@ const RULE_NAMES = [
   'bloat-claim',
   'vanity-test-claim',
   'version-drift',
+  'dead-placeholder-email',
 ];
 
 const PUBLIC_DOCS_FILES = new Set([
@@ -61,6 +62,7 @@ const NEGATED_MIT_RE = /\b(?:not|never|no\s+longer|revoked?|superseded?)\b[^.!?\
 const THIRD_PARTY_MIT_RE = /\b(?:lucide|ssanj-verify)\b/i;
 const LEGACY_VERSION_RE = /(?<![\d.])v?(?:3\.0(?:\.\d+|\.x)?|3\.1(?:\.\d+|\.x)?|3\.4(?:\.\d+|\.x)?)(?![\d.])/i;
 const LEGACY_SEMVER_RE = /^(?:3\.0|3\.1|3\.4)(?:\.|$)/;
+const DEAD_EMAIL_RE = new RegExp(['@ssanj', 'ai'].join('\\.'), 'i');
 
 function toRelPosix(absPath) {
   return path.relative(ROOT, absPath).split(path.sep).join('/');
@@ -189,6 +191,7 @@ function checkManifestMit(findings, relPath, text) {
 }
 
 function checkOrbzzBranding(findings, relPath, text) {
+  if (relPath === 'docs/guides/ORBZZ-GATE8-CUTOVER.md') return;
   const allowPilotUrl = relPath === 'site.config.json' || relPath === 'docs/app.js';
   const lines = text.split(/\r?\n/);
   for (let i = 0; i < lines.length; i += 1) {
@@ -505,6 +508,24 @@ function main() {
       rel.startsWith('specs/')
     ) {
       checkVersionDrift(findings, rel, text, canonicalVersion);
+    }
+  }
+
+  // 8. Dead @ssanj.ai placeholder emails anywhere in the repo when customDomainConfigured === false
+  if (!customDomainConfigured) {
+    for (const { abs, rel } of walkDir(ROOT)) {
+      if (rel === 'scripts/audit-hygiene.mjs' || rel === 'scripts/sync-version.mjs') continue;
+      if (rel.startsWith('benchmarks/tasks/fixtures/')) continue;
+      const text = readTextIfNotBinary(abs);
+      if (text === null) continue;
+      checkRegexPerLine(
+        findings,
+        'dead-placeholder-email',
+        rel,
+        text,
+        DEAD_EMAIL_RE,
+        'Found unowned @ssanj.ai placeholder email while customDomainConfigured=false'
+      );
     }
   }
 

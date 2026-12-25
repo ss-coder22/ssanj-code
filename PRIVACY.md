@@ -3,7 +3,7 @@
 **Effective Date:** December 25, 2026
 **Applies To:** SSANJ Code `3.5.x`
 **Current Hosting:** `https://ss-coder22.github.io/ssanj-code` *(custom domain cutover pending)*
-**Contact:** `security@ssanj.ai` *(placeholder — confirm mailbox before public GA)*
+**Contact:** `ssanjcode@gmail.com`
 
 ---
 
@@ -75,4 +75,4 @@ The static documentation site hosted at `https://ss-coder22.github.io/ssanj-code
 
 ## 6. Policy Updates & Contact
 
-Material changes to this policy will be documented in [`CHANGELOG.md`](./CHANGELOG.md) alongside release notes. For privacy, data-handling, or security questionnaire inquiries (including SOC 2 / enterprise procurement reviews), contact `security@ssanj.ai` *(placeholder)*.
+Material changes to this policy will be documented in [`CHANGELOG.md`](./CHANGELOG.md) alongside release notes. For privacy, data-handling, or security questionnaire inquiries (including SOC 2 / enterprise procurement reviews), contact `ssanjcode@gmail.com`.

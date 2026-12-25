@@ -30,7 +30,7 @@ function createTempRepo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ssanj-daemon-test-'));
   git(dir, ['init', '-b', 'main']);
   git(dir, ['config', 'user.name', 'SSANJ Test']);
-  git(dir, ['config', 'user.email', 'test@ssanj.ai']);
+  git(dir, ['config', 'user.email', 'test@example.invalid']);
   fs.writeFileSync(path.join(dir, 'index.js'), 'export const value = 1;\n', 'utf8');
   fs.writeFileSync(path.join(dir, 'helper.js'), 'export const help = () => "ok";\n', 'utf8');
   fs.writeFileSync(path.join(dir, '.gitignore'), '.ssanj/\n', 'utf8');

@@ -26,12 +26,15 @@ const DEFAULT_GH_PAGES_URL = 'https://ss-coder22.github.io/ssanj-code';
 function parseArgs(argv) {
   let mode = 'check';
   let domain = null;
+  let updateEmails = false;
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--check') {
       mode = 'check';
     } else if (arg === '--write') {
       mode = 'write';
+    } else if (arg === '--update-emails') {
+      updateEmails = true;
     } else if (arg === '--domain') {
       const value = argv[i + 1];
       if (!value || value.startsWith('--')) {
@@ -46,15 +49,15 @@ function parseArgs(argv) {
       mode = 'domain';
       i += 1;
     } else if (arg === '--help' || arg === '-h') {
-      console.log('Usage: node scripts/sync-version.mjs [--check | --write | --domain <domain>]');
+      console.log('Usage: node scripts/sync-version.mjs [--check | --write | --domain <domain> [--update-emails]]');
       process.exit(0);
     } else {
       console.error(`Unknown argument: ${arg}`);
-      console.error('Usage: node scripts/sync-version.mjs [--check | --write | --domain <domain>]');
+      console.error('Usage: node scripts/sync-version.mjs [--check | --write | --domain <domain> [--update-emails]]');
       process.exit(2);
     }
   }
-  return { mode, domain };
+  return { mode, domain, updateEmails };
 }
 
 function readCanonicalVersion() {
@@ -77,6 +80,9 @@ function readSiteConfig() {
     return {
       siteBaseUrl: DEFAULT_GH_PAGES_URL,
       pilotApiUrl: 'https://orbzz.tech/v1/pilot/request',
+      contactEmail: 'ssanjcode@gmail.com',
+      securityEmail: 'ssanjcode@gmail.com',
+      legalEmail: 'ssanjcode@gmail.com',
       customDomainConfigured: false,
       _exists: false,
     };
@@ -85,6 +91,9 @@ function readSiteConfig() {
   return {
     siteBaseUrl: String(parsed.siteBaseUrl ?? DEFAULT_GH_PAGES_URL).replace(/\/+$/, ''),
     pilotApiUrl: String(parsed.pilotApiUrl ?? 'https://orbzz.tech/v1/pilot/request'),
+    contactEmail: String(parsed.contactEmail ?? 'ssanjcode@gmail.com'),
+    securityEmail: String(parsed.securityEmail ?? 'ssanjcode@gmail.com'),
+    legalEmail: String(parsed.legalEmail ?? 'ssanjcode@gmail.com'),
     customDomainConfigured: Boolean(parsed.customDomainConfigured),
     _exists: true,
   };
@@ -351,7 +360,7 @@ function syncRegexPatterns(filePath, expectedVersion, patterns, mode, report) {
   }
 }
 
-function applyDomainCutover(domain) {
+function applyDomainCutover(domain, { updateEmails = false } = {}) {
   const siteCfgPath = path.join(ROOT, 'site.config.json');
   const prevCfg = readSiteConfig();
   const nextBaseUrl = `https://${domain}`;
@@ -366,10 +375,16 @@ function applyDomainCutover(domain) {
   fs.writeFileSync(cnamePath, `${domain}\n`, 'utf8');
   updatedFiles.push(rel(cnamePath));
 
-  // 2. Update site.config.json
+  // 2. Update site.config.json (only switch mailboxes when --update-emails is explicitly passed)
+  const nextContactEmail = updateEmails ? `hello@${domain}` : prevCfg.contactEmail;
+  const nextSecurityEmail = updateEmails ? `security@${domain}` : prevCfg.securityEmail;
+  const nextLegalEmail = updateEmails ? `legal@${domain}` : prevCfg.legalEmail;
   const nextCfg = {
     siteBaseUrl: nextBaseUrl,
     pilotApiUrl: nextPilotApiUrl,
+    contactEmail: nextContactEmail,
+    securityEmail: nextSecurityEmail,
+    legalEmail: nextLegalEmail,
     customDomainConfigured: true,
   };
   fs.writeFileSync(siteCfgPath, `${JSON.stringify(nextCfg, null, 2)}\n`, 'utf8');
@@ -408,9 +423,11 @@ function applyDomainCutover(domain) {
   replaceBaseUrlsInFile(path.join(docsDir, 'robots.txt'));
   replaceBaseUrlsInFile(path.join(docsDir, 'sitemap.xml'));
   replaceBaseUrlsInFile(path.join(ROOT, 'install.sh'));
+  replaceBaseUrlsInFile(path.join(docsDir, 'install.sh'));
 
   console.log(`SSANJ Code custom domain cutover complete -> ${nextBaseUrl}`);
   console.log(`  Pilot API URL: ${nextPilotApiUrl}`);
+  console.log(`  Emails:        ${updateEmails ? `updated (${nextContactEmail}, ${nextSecurityEmail}, ${nextLegalEmail})` : `preserved (${prevCfg.contactEmail})`}`);
   console.log(`  Updated (${updatedFiles.length}):`);
   for (const f of updatedFiles) console.log(`    [updated] ${f}`);
   if (skippedFiles.length > 0) {
@@ -420,10 +437,10 @@ function applyDomainCutover(domain) {
 }
 
 function main() {
-  const { mode, domain } = parseArgs(process.argv.slice(2));
+  const { mode, domain, updateEmails } = parseArgs(process.argv.slice(2));
 
   if (mode === 'domain') {
-    applyDomainCutover(domain);
+    applyDomainCutover(domain, { updateEmails });
     return;
   }
 

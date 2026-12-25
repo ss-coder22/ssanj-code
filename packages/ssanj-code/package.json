@@ -4,7 +4,7 @@
   "description": "SSANJ Code v3.5.0 — Verifiable, Egress-Safe AI Coding Runtime & Policy-as-Code Wrapper (Shadow Git Worktrees, OS Sandbox, Host Credential Broker, Kill Switch, Ed25519 Signed Proof Bundles, Swarms, MCP & Semantic Index).",
   "type": "module",
   "license": "SEE LICENSE IN ../../PROPRIETARY-EULA.md",
-  "author": "SSANJ.AI <legal@ssanj.ai>",
+  "author": "SSANJ.AI <ssanjcode@gmail.com>",
   "homepage": "https://ss-coder22.github.io/ssanj-code",
   "repository": {
     "type": "git",

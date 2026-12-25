@@ -3,7 +3,7 @@
 **Version:** `3.5.0` (canonical source: [`VERSION`](../VERSION))
 **Status:** Engineering & Security Audit Specification
 **Licensing:** Core runtime, daemon, sandbox, migration layer, SDKs, and CLI are proprietary ([`PROPRIETARY-EULA.md`](../PROPRIETARY-EULA.md)). The standalone Proof Bundle verifier ([`packages/ssanj-verify`](../packages/ssanj-verify)) is open-source under the MIT License for independent offline auditing.
-**Security Contact:** `security@ssanj.ai` *(placeholder — confirm before public GA)*
+**Security Contact:** `ssanjcode@gmail.com`
 
 ---
 

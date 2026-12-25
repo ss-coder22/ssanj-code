@@ -491,4 +491,66 @@ describe("v3.5.0 Proof Writer & Multi-File Patch-Nudge", () => {
     assert.ok(src.includes("Do NOT emit XML tool tags."), "native tool_calls XML suppression preserved");
     assert.ok(src.includes("st.isDirectory()"), "EISDIR guard preserved");
   });
+
+  it("cli/fsSearch.mjs globFiles & grepText exclude all secret files identically in ripgrep and pure-Node fallback", async () => {
+    const { globFiles, grepText, hasRipgrep } = await import("../fsSearch.mjs");
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ssanj-fs-secret-"));
+    try {
+      fs.mkdirSync(path.join(dir, "src"), { recursive: true });
+      fs.mkdirSync(path.join(dir, "certs"), { recursive: true });
+      fs.mkdirSync(path.join(dir, "keys"), { recursive: true });
+      fs.writeFileSync(path.join(dir, "src/index.mjs"), "export const marker = 'SSANJ_NEEDLE_OK';\n");
+      fs.writeFileSync(path.join(dir, ".env"), "API_KEY=SSANJ_NEEDLE_SECRET_ENV\n");
+      fs.writeFileSync(path.join(dir, ".env.local"), "TOKEN=SSANJ_NEEDLE_SECRET_LOCAL\n");
+      fs.writeFileSync(path.join(dir, "certs/server.pem"), "SSANJ_NEEDLE_SECRET_PEM\n");
+      fs.writeFileSync(path.join(dir, "keys/private.key"), "SSANJ_NEEDLE_SECRET_KEY\n");
+      fs.writeFileSync(path.join(dir, "id_rsa"), "SSANJ_NEEDLE_SECRET_RSA\n");
+      fs.writeFileSync(path.join(dir, "certs/client.p12"), "SSANJ_NEEDLE_SECRET_P12\n");
+      fs.writeFileSync(path.join(dir, "certs/client.pfx"), "SSANJ_NEEDLE_SECRET_PFX\n");
+      fs.writeFileSync(path.join(dir, "keys/id_ed25519"), "SSANJ_NEEDLE_SECRET_ED25519\n");
+
+      const checkResult = (label, gAll, gStar, grepRes) => {
+        assert.deepEqual(gAll.files, ["src/index.mjs"], `${label} globFiles(**/*) leaked secrets: ${gAll.files}`);
+        assert.deepEqual(gStar.files, ["src/index.mjs"], `${label} globFiles(*) leaked secrets: ${gStar.files}`);
+        assert.ok(grepRes.output.includes("SSANJ_NEEDLE_OK"), `${label} grepText missed src/index.mjs`);
+        assert.ok(!grepRes.output.includes("SSANJ_NEEDLE_SECRET_"), `${label} grepText leaked secret content: ${grepRes.output}`);
+      };
+
+      // 1. Default engine (uses real rg when installed)
+      const gAllDefault = globFiles(dir, "**/*");
+      const gStarDefault = globFiles(dir, "*");
+      const grepDefault = grepText(dir, "SSANJ_NEEDLE_");
+      if (hasRipgrep()) {
+        assert.equal(gAllDefault.engine, "ripgrep");
+        assert.equal(grepDefault.engine, "ripgrep");
+      }
+      checkResult("default/ripgrep", gAllDefault, gStarDefault, grepDefault);
+
+      // 2. Forced pure-Node fallback in a fresh child process with empty PATH
+      const { pathToFileURL } = await import("node:url");
+      const fsSearchUrl = pathToFileURL(path.join(CLI_DIR, "fsSearch.mjs")).href;
+      const nodeRes = spawnSync(
+        process.execPath,
+        [
+          "--input-type=module",
+          "-e",
+          `import { globFiles, grepText } from ${JSON.stringify(fsSearchUrl)};
+           const dir = ${JSON.stringify(dir)};
+           console.log(JSON.stringify({
+             gAll: globFiles(dir, "**/*"),
+             gStar: globFiles(dir, "*"),
+             grep: grepText(dir, "SSANJ_NEEDLE_")
+           }));`,
+        ],
+        { encoding: "utf8", env: { PATH: "" } },
+      );
+      assert.equal(nodeRes.status, 0, nodeRes.stderr);
+      const parsed = JSON.parse(nodeRes.stdout);
+      assert.equal(parsed.gAll.engine, "node-fs");
+      assert.equal(parsed.grep.engine, "node-fs");
+      checkResult("forced-node-fs", parsed.gAll, parsed.gStar, parsed.grep);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

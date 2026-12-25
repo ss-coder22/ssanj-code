@@ -40,7 +40,7 @@ const ROOT_POLICY_PATH = path.join(REPO_ROOT, 'ssanj.policy.yaml');
 function makeTempGitRepo(prefix = 'ssanj-v35-test-') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
   execFileSync('git', ['init', '-b', 'main'], { cwd: dir, stdio: 'ignore' });
-  execFileSync('git', ['config', 'user.email', 'test@ssanj.ai'], { cwd: dir, stdio: 'ignore' });
+  execFileSync('git', ['config', 'user.email', 'test@example.invalid'], { cwd: dir, stdio: 'ignore' });
   execFileSync('git', ['config', 'user.name', 'SSANJ Test'], { cwd: dir, stdio: 'ignore' });
   fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'src', 'app.js'), 'export const answer = 42;\n', 'utf8');
@@ -537,5 +537,45 @@ describe('unified CLI router (bin/ssanj.mjs & cli/ssanj-unified.mjs)', () => {
     } finally {
       cleanupDir(repo);
     }
+  });
+});
+
+describe('Windows / WSL2 defensive hardening', () => {
+  it('normalizes Windows backslashes for Protected Paths, hard_deny globs, and taskkill fallback', async () => {
+    const { loadPolicy, evaluatePathPolicy } = await import('../src/policy.mjs');
+    const { buildTaskkillArgs } = await import('../src/kill.mjs');
+    const { guardProtectedWrite } = await import('../../../cli/sandboxBridge.mjs');
+    const { probeSandboxCapabilities } = await import('../../ssanj-sandbox/src/index.mjs');
+
+    const policy = loadPolicy({ repoRoot: REPO_ROOT });
+
+    // Protected Paths with Windows backslashes
+    const winTestPolicy = evaluatePathPolicy('tests\\auth.test.mjs', policy);
+    assert.equal(winTestPolicy.decision, 'human_gate');
+    assert.equal(winTestPolicy.tier, 'human_gate');
+
+    const winCiPolicy = evaluatePathPolicy('.github\\workflows\\release.yml', policy);
+    assert.equal(winCiPolicy.tier, 'human_gate');
+
+    const winGuard = guardProtectedWrite({ relPath: 'tests\\auth.test.mjs', unlockProtected: false });
+    assert.equal(winGuard.allowed, false);
+    assert.equal(winGuard.protected, true);
+    assert.equal(winGuard.relPath, 'tests/auth.test.mjs');
+
+    // hard_deny with Windows backslashes
+    const winEnvPolicy = evaluatePathPolicy('config\\.env.local', policy);
+    assert.equal(winEnvPolicy.decision, 'deny');
+    assert.equal(winEnvPolicy.tier, 'hard_deny');
+
+    const winSshPolicy = evaluatePathPolicy('~\\.ssh\\id_rsa', policy);
+    assert.equal(winSshPolicy.decision, 'deny');
+    assert.equal(winSshPolicy.tier, 'hard_deny');
+
+    // taskkill args for native win32
+    assert.deepEqual(buildTaskkillArgs(4242), ['/PID', '4242', '/T', '/F']);
+
+    // Sandbox probe reports isWsl2 boolean honestly
+    const caps = probeSandboxCapabilities();
+    assert.equal(typeof caps.isWsl2, 'boolean');
   });
 });

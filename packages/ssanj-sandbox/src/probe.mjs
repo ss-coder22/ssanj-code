@@ -136,12 +136,27 @@ export function probeSandboxCapabilities() {
   let userNamespacesAllowed = false;
   let bwrapAvailable = false;
   let seatbeltAvailable = false;
+  let isWsl2 = false;
 
   if (platform === 'linux') {
+    if (Boolean(process.env.WSL_DISTRO_NAME) || Boolean(process.env.WSL_INTEROP)) {
+      isWsl2 = true;
+    } else {
+      try {
+        const procVersion = fs.readFileSync('/proc/version', 'utf8');
+        if (/microsoft|wsl/i.test(procVersion)) isWsl2 = true;
+      } catch {
+        // /proc/version unavailable
+      }
+    }
     const details = probeLinuxDetails();
     unshareAvailable = details.unshareAvailable;
     userNamespacesAllowed = details.userNamespacesAllowed;
     bwrapAvailable = details.bwrapAvailable;
+    if (isWsl2) {
+      const distro = process.env.WSL_DISTRO_NAME ? ` (${process.env.WSL_DISTRO_NAME})` : '';
+      notes.push(`Running inside WSL2 Linux environment${distro}; kernel namespaces follow the WSL2 kernel configuration.`);
+    }
     notes.push(...details.notes);
 
     if (details.bwrapUsable || (details.unshareAvailable && details.userNamespacesAllowed && details.fullNamespacesAllowed)) {
@@ -185,6 +200,7 @@ export function probeSandboxCapabilities() {
   return {
     platform,
     mode,
+    isWsl2,
     unshareAvailable,
     userNamespacesAllowed,
     bwrapAvailable,

@@ -470,7 +470,7 @@ describe('install.sh and packaging templates', () => {
         assert.match(output, /dry-run/i);
         assert.match(
           output,
-          new RegExp(`${escapedBaseUrl}v${escapedVersion}/ssanj-${escapedVersion}-(?:linux|darwin)-(?:arm64|x64)\\.tar\\.gz`)
+          new RegExp(`${escapedBaseUrl}v${escapedVersion}/ssanj-code-v${escapedVersion}-(?:linux|darwin)-(?:arm64|x64)\\.tar\\.gz`)
         );
         assert.match(output, /SHA-256/i);
         assert.match(output, /ssanj init --from-opencode/);

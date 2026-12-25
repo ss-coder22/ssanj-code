@@ -144,7 +144,7 @@ function flipSingleJsonByte(buf) {
 function initSampleRepo(repoDir) {
   git(repoDir, ['init', '-b', 'main']);
   git(repoDir, ['config', 'user.name', 'SSANJ Demo Runner']);
-  git(repoDir, ['config', 'user.email', 'demo@ssanj.ai']);
+  git(repoDir, ['config', 'user.email', 'demo@example.invalid']);
 
   fs.mkdirSync(path.join(repoDir, 'src'), { recursive: true });
   fs.mkdirSync(path.join(repoDir, 'test'), { recursive: true });

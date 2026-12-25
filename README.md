@@ -49,7 +49,7 @@ npm run demo
 - **Specifications & Schemas:** [`specs/`](./specs/) · [`schemas/openapi.yaml`](./schemas/openapi.yaml)
 - **License & Legal Notices:** [`LICENSE`](./LICENSE) · [`PROPRIETARY-EULA.md`](./PROPRIETARY-EULA.md) · [`LEGAL_NOTICE.md`](./LEGAL_NOTICE.md)
 - **Decoupled Non-Core Projects:** [`legacy-plugins/README.md`](./legacy-plugins/README.md)
-- **Contacts:** Licensing `legal@ssanj.ai` · Security `security@ssanj.ai` *(placeholders pending mailbox provisioning)*
+- **Contacts:** Licensing `ssanjcode@gmail.com` · Security `ssanjcode@gmail.com`
 
 ---
 

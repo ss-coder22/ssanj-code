@@ -93,7 +93,7 @@ case "$RAW_ARCH" in
 esac
 
 TARGET="${OS}-${ARCH}"
-ARCHIVE_NAME="ssanj-${VERSION}-${TARGET}.tar.gz"
+ARCHIVE_NAME="ssanj-code-v${VERSION}-${TARGET}.tar.gz"
 ARCHIVE_URL="${BASE_URL}/v${VERSION}/${ARCHIVE_NAME}"
 CHECKSUM_URL="${ARCHIVE_URL}.sha256"
 BIN_DIR="${PREFIX}/bin"
@@ -188,8 +188,8 @@ mkdir -p "$EXTRACT_DIR" "$BIN_DIR"
 tar -xzf "$ARCHIVE_PATH" -C "$EXTRACT_DIR"
 
 PAYLOAD_ROOT=""
-if [ -d "${EXTRACT_DIR}/ssanj-${VERSION}-${TARGET}" ]; then
-  PAYLOAD_ROOT="${EXTRACT_DIR}/ssanj-${VERSION}-${TARGET}"
+if [ -d "${EXTRACT_DIR}/ssanj-code-v${VERSION}-${TARGET}" ]; then
+  PAYLOAD_ROOT="${EXTRACT_DIR}/ssanj-code-v${VERSION}-${TARGET}"
 else
   PAYLOAD_ROOT="$EXTRACT_DIR"
 fi

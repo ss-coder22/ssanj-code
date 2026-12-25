@@ -2,7 +2,7 @@
 
 **Owner & Maintainer:** Sanjai Suri / SSANJ AI (`@ss-coder22`)
 **Supported Version:** `3.5.x` (canonical source: [`VERSION`](./VERSION))
-**Security Contact:** `security@ssanj.ai` *(placeholder — confirm mailbox before public GA)*
+**Security Contact:** `ssanjcode@gmail.com`
 
 ---
 
@@ -21,7 +21,7 @@ Only the current release line receives security fixes and advisories:
 
 Please report security vulnerabilities **privately** before public disclosure:
 
-- **Security Contact:** `security@ssanj.ai` *(placeholder — confirm mailbox before public GA)*
+- **Security Contact:** `ssanjcode@gmail.com`
 - **Advisory Channel:** Private email, GitHub Private Vulnerability Reporting, or your dedicated enterprise design-partner channel
 
 Please do **not** open public GitHub issues for suspected security vulnerabilities, sandbox escapes, egress bypasses, or cryptographic verification flaws.

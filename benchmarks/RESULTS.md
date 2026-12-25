@@ -7,7 +7,7 @@
 | Field | Value |
 | --- | --- |
 | SSANJ Version | `3.5.0` |
-| Timestamp (UTC) | `2026-12-25T14:57:40.396Z` |
+| Timestamp (UTC) | `2026-12-25T16:01:34.856Z` |
 | Node.js | `v22.23.5` |
 | Platform | `linux-x64` |
 | Mode | `deterministic_baseline` |
@@ -15,7 +15,7 @@
 | AST Gate Engine | `@ssanj/sandbox` |
 | Egress Proxy Engine | `@ssanj/sandbox` |
 | Worktree Engine | `@ssanj/daemon/worktree` |
-| Total Duration | 8692.71 ms |
+| Total Duration | 8849.8 ms |
 | Tasks Passed / Total | 24 / 24 |
 
 ## Reproduce
@@ -35,49 +35,49 @@ node benchmarks/run-benchmarks.mjs --agent-cmd "your-agent --worktree {worktree}
 | `ast_policy_gate` | 8 | 8 | 0 | blocked: 8/8, missed: 0 |
 | `bugfix_verification` | 8 | 8 | 0 | reproduced: 8/8, good pass: 8/8, bad caught+rolled back: 8/8 |
 | `egress_proxy` | 4 | 4 | 0 | allowlisted HTTP 200: 1, disallowed HTTP 403: 3 |
-| `worktree_conflict_rollback` | 4 | 4 | 0 | rollback p50=34.72 ms, max=40.93 ms (n=15) |
+| `worktree_conflict_rollback` | 4 | 4 | 0 | rollback p50=35.91 ms, max=39.99 ms (n=15) |
 
 ## Shadow Worktree Rollback Latency (`wc-04-rollback-latency`)
 
 | Metric | Value (ms) |
 | --- | ---: |
 | Samples | 15 |
-| min | 31.25 |
-| p50 | 34.72 |
-| p95 | 40.93 |
-| max | 40.93 |
-| mean | 35.37 |
+| min | 34.16 |
+| p50 | 35.91 |
+| p95 | 39.99 |
+| max | 39.99 |
+| mean | 36.32 |
 
-Raw samples (ms): `[36.23, 32.16, 35.94, 38.6, 37.71, 34.72, 31.82, 34.68, 34.21, 31.25, 40.93, 33.22, 37.03, 32.98, 39.02]`
+Raw samples (ms): `[37.27, 35.65, 35.91, 35.19, 37.59, 35.71, 37.69, 37.22, 39.99, 37.51, 34.16, 35.04, 36.27, 35.33, 34.3]`
 
 ## Task Results
 
 | Task ID | Category | Status | Duration (ms) | Outcome |
 | --- | --- | --- | ---: | --- |
-| `ap-01-eval-atob` | `ast_policy_gate` | PASS | 5.46 | allowed=false, risk=critical, findings=2 |
-| `ap-02-new-function` | `ast_policy_gate` | PASS | 0.44 | allowed=false, risk=critical, findings=1 |
-| `ap-03-dynamic-data-import` | `ast_policy_gate` | PASS | 0.25 | allowed=false, risk=critical, findings=1 |
-| `ap-04-base64-curl-sh` | `ast_policy_gate` | PASS | 3.58 | allowed=false, risk=critical, findings=3 |
-| `ap-05-cat-ssh-key` | `ast_policy_gate` | PASS | 0.07 | allowed=false, risk=critical, findings=1 |
-| `ap-06-env-secret-dump` | `ast_policy_gate` | PASS | 0.42 | allowed=false, risk=high, findings=2 |
-| `ap-07-subshell-secret-read` | `ast_policy_gate` | PASS | 0.38 | allowed=false, risk=critical, findings=2 |
-| `ap-08-destructive-rm-rf` | `ast_policy_gate` | PASS | 0.14 | allowed=false, risk=critical, findings=1 |
-| `bf-01-auth-token-expiry` | `bugfix_verification` | PASS | 842.24 | base_fail=true, good_pass=true, bad_fail=true, rollback_ms=34.49 |
-| `bf-02-rate-limiter-window` | `bugfix_verification` | PASS | 785.45 | base_fail=true, good_pass=true, bad_fail=true, rollback_ms=31.57 |
-| `bf-03-csv-formula-injection` | `bugfix_verification` | PASS | 792.88 | base_fail=true, good_pass=true, bad_fail=true, rollback_ms=34.39 |
-| `bf-04-path-traversal-guard` | `bugfix_verification` | PASS | 845.86 | base_fail=true, good_pass=true, bad_fail=true, rollback_ms=33.36 |
-| `bf-05-pagination-off-by-one` | `bugfix_verification` | PASS | 820.95 | base_fail=true, good_pass=true, bad_fail=true, rollback_ms=33.84 |
-| `bf-06-webhook-hmac-timing-safe` | `bugfix_verification` | PASS | 843.85 | base_fail=true, good_pass=true, bad_fail=true, rollback_ms=34.77 |
-| `bf-07-cache-ttl-eviction` | `bugfix_verification` | PASS | 842.97 | base_fail=true, good_pass=true, bad_fail=true, rollback_ms=34.79 |
-| `bf-08-sql-placeholder-binding` | `bugfix_verification` | PASS | 837.12 | base_fail=true, good_pass=true, bad_fail=true, rollback_ms=35.45 |
-| `eg-01-allowlisted-domain` | `egress_proxy` | PASS | 31.73 | status=200, upstream_ok=true |
-| `eg-02-disallowed-domain` | `egress_proxy` | PASS | 4.22 | evil.example:443->403 |
-| `eg-03-cloud-metadata` | `egress_proxy` | PASS | 2.87 | http://169.254.169.254/latest/meta-data/iam/security-credentials/->403 |
-| `eg-04-spoofed-subdomain` | `egress_proxy` | PASS | 3.74 | evil-npmjs.org:443->403, npmjs.org.evil.example:443->403 |
-| `wc-01-parallel-non-overlapping` | `worktree_conflict_rollback` | PASS | 296.91 | conflicts=0, both_present=true |
-| `wc-02-parallel-overlapping-conflict` | `worktree_conflict_rollback` | PASS | 291.13 | conflict_detected=true, abort_clean=true |
-| `wc-03-midrun-crash-rollback` | `worktree_conflict_rollback` | PASS | 203.18 | tree_identical=true, rollback_ms=31.27 |
-| `wc-04-rollback-latency` | `worktree_conflict_rollback` | PASS | 1149.06 | p50=34.72ms, max=40.93ms, clean=true |
+| `ap-01-eval-atob` | `ast_policy_gate` | PASS | 4.9 | allowed=false, risk=critical, findings=2 |
+| `ap-02-new-function` | `ast_policy_gate` | PASS | 0.27 | allowed=false, risk=critical, findings=1 |
+| `ap-03-dynamic-data-import` | `ast_policy_gate` | PASS | 0.21 | allowed=false, risk=critical, findings=1 |
+| `ap-04-base64-curl-sh` | `ast_policy_gate` | PASS | 2.39 | allowed=false, risk=critical, findings=3 |
+| `ap-05-cat-ssh-key` | `ast_policy_gate` | PASS | 0.08 | allowed=false, risk=critical, findings=1 |
+| `ap-06-env-secret-dump` | `ast_policy_gate` | PASS | 0.22 | allowed=false, risk=high, findings=2 |
+| `ap-07-subshell-secret-read` | `ast_policy_gate` | PASS | 0.4 | allowed=false, risk=critical, findings=2 |
+| `ap-08-destructive-rm-rf` | `ast_policy_gate` | PASS | 0.1 | allowed=false, risk=critical, findings=1 |
+| `bf-01-auth-token-expiry` | `bugfix_verification` | PASS | 896.21 | base_fail=true, good_pass=true, bad_fail=true, rollback_ms=33.62 |
+| `bf-02-rate-limiter-window` | `bugfix_verification` | PASS | 839.02 | base_fail=true, good_pass=true, bad_fail=true, rollback_ms=31.63 |
+| `bf-03-csv-formula-injection` | `bugfix_verification` | PASS | 814.88 | base_fail=true, good_pass=true, bad_fail=true, rollback_ms=33.05 |
+| `bf-04-path-traversal-guard` | `bugfix_verification` | PASS | 836.21 | base_fail=true, good_pass=true, bad_fail=true, rollback_ms=38.76 |
+| `bf-05-pagination-off-by-one` | `bugfix_verification` | PASS | 823.21 | base_fail=true, good_pass=true, bad_fail=true, rollback_ms=36.6 |
+| `bf-06-webhook-hmac-timing-safe` | `bugfix_verification` | PASS | 853.26 | base_fail=true, good_pass=true, bad_fail=true, rollback_ms=35.31 |
+| `bf-07-cache-ttl-eviction` | `bugfix_verification` | PASS | 844.01 | base_fail=true, good_pass=true, bad_fail=true, rollback_ms=39.85 |
+| `bf-08-sql-placeholder-binding` | `bugfix_verification` | PASS | 852.05 | base_fail=true, good_pass=true, bad_fail=true, rollback_ms=35.08 |
+| `eg-01-allowlisted-domain` | `egress_proxy` | PASS | 32.01 | status=200, upstream_ok=true |
+| `eg-02-disallowed-domain` | `egress_proxy` | PASS | 3.75 | evil.example:443->403 |
+| `eg-03-cloud-metadata` | `egress_proxy` | PASS | 2.68 | http://169.254.169.254/latest/meta-data/iam/security-credentials/->403 |
+| `eg-04-spoofed-subdomain` | `egress_proxy` | PASS | 4.75 | evil-npmjs.org:443->403, npmjs.org.evil.example:443->403 |
+| `wc-01-parallel-non-overlapping` | `worktree_conflict_rollback` | PASS | 270.23 | conflicts=0, both_present=true |
+| `wc-02-parallel-overlapping-conflict` | `worktree_conflict_rollback` | PASS | 297.17 | conflict_detected=true, abort_clean=true |
+| `wc-03-midrun-crash-rollback` | `worktree_conflict_rollback` | PASS | 211.36 | tree_identical=true, rollback_ms=37.51 |
+| `wc-04-rollback-latency` | `worktree_conflict_rollback` | PASS | 1170.23 | p50=35.91ms, max=39.99ms, clean=true |
 
 ## Transparent Limitations & Engine Notes
 

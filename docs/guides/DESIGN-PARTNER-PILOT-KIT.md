@@ -3,7 +3,7 @@
 **Version:** `3.5.0` (canonical source: [`VERSION`](../../VERSION))
 **Target Cohort:** 3–5 startup engineering teams or security-conscious development agencies
 **Status:** Operational Template — **Zero fabricated partner names, metrics, or testimonials**
-**Contact:** `security@ssanj.ai` *(placeholder — confirm before external outreach)*
+**Contact:** `ssanjcode@gmail.com`
 
 ---
 
@@ -170,7 +170,7 @@ SSANJ Code Version Tested: 3.5.0
 
 5. Revocation & Validity:
    Partner may revoke future usage permission upon 15 business days' written notice to
-   security@ssanj.ai (placeholder). SSANJ AI will remove revoked assets from live pages
+   ssanjcode@gmail.com. SSANJ AI will remove revoked assets from live pages
    within that window.
 
 Partner Authorized Signer: __________________________  Date: [YYYY-MM-DD]

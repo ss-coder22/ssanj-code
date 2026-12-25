@@ -17,5 +17,5 @@ SSANJ Code (unified CLI in `packages/ssanj-code` and `cli/`, headless daemon and
 SSANJ Code is an independent developer tool authored by Sanjai Suri. Custom domain DNS cutover is planned; current verified source and GitHub Pages host is `https://ss-coder22.github.io/ssanj-code`.
 
 ## Licensing, Privacy & Security Contacts
-- **Commercial Licensing / EULA / IP:** `legal@ssanj.ai` *(placeholder pending final domain mailbox provisioning)*
-- **Security & Privacy Inquiries:** `security@ssanj.ai` *(placeholder pending final domain mailbox provisioning)*
+- **Commercial Licensing / EULA / IP:** `ssanjcode@gmail.com`
+- **Security & Privacy Inquiries:** `ssanjcode@gmail.com`

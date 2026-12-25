@@ -7,24 +7,24 @@ class Ssanj < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/ss-coder22/ssanj-code/releases/download/v#{version}/ssanj-#{version}-darwin-arm64.tar.gz"
+      url "https://github.com/ss-coder22/ssanj-code/releases/download/v#{version}/ssanj-code-v#{version}-darwin-arm64.tar.gz"
       sha256 "REPLACE_WITH_TAGGED_RELEASE_SHA256_DARWIN_ARM64"
     end
 
     on_intel do
-      url "https://github.com/ss-coder22/ssanj-code/releases/download/v#{version}/ssanj-#{version}-darwin-x64.tar.gz"
+      url "https://github.com/ss-coder22/ssanj-code/releases/download/v#{version}/ssanj-code-v#{version}-darwin-x64.tar.gz"
       sha256 "REPLACE_WITH_TAGGED_RELEASE_SHA256_DARWIN_X64"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/ss-coder22/ssanj-code/releases/download/v#{version}/ssanj-#{version}-linux-arm64.tar.gz"
+      url "https://github.com/ss-coder22/ssanj-code/releases/download/v#{version}/ssanj-code-v#{version}-linux-arm64.tar.gz"
       sha256 "REPLACE_WITH_TAGGED_RELEASE_SHA256_LINUX_ARM64"
     end
 
     on_intel do
-      url "https://github.com/ss-coder22/ssanj-code/releases/download/v#{version}/ssanj-#{version}-linux-x64.tar.gz"
+      url "https://github.com/ss-coder22/ssanj-code/releases/download/v#{version}/ssanj-code-v#{version}-linux-x64.tar.gz"
       sha256 "REPLACE_WITH_TAGGED_RELEASE_SHA256_LINUX_X64"
     end
   end

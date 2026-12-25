@@ -7,7 +7,7 @@
 **Effective Date:** December 25, 2026
 **Licensor:** Sanjai Suri / SSANJ AI (`[LEGAL ENTITY NAME — TO BE INSERTED BY LEGAL COUNSEL]`)
 **Current Hosting:** `https://ss-coder22.github.io/ssanj-code` *(custom domain cutover pending)*
-**Contact:** `legal@ssanj.ai` *(placeholder pending final domain mailbox provisioning)*
+**Contact:** `ssanjcode@gmail.com`
 
 ---
 
@@ -108,4 +108,4 @@ This Agreement shall be governed by and construed in accordance with the laws of
 
 ## 12. Contact
 
-For commercial licensing, enterprise Order Forms, custom redistribution permissions, or legal inquiries, contact `legal@ssanj.ai` *(placeholder pending final domain mailbox provisioning)*.
+For commercial licensing, enterprise Order Forms, custom redistribution permissions, or legal inquiries, contact `ssanjcode@gmail.com`.
