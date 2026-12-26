@@ -183,14 +183,14 @@ function readEffectiveDiff({ repoRoot, diffText, diffFile, baseRef }) {
     return fs.readFileSync(resolvedDiffFile, 'utf8');
   }
   if (baseRef) {
-    return execFileSync('git', ['diff', `${baseRef}...HEAD`], {
+    return execFileSync('git', ['diff', '--binary', '--full-index', `${baseRef}...HEAD`], {
       cwd: repoRoot,
       encoding: 'utf8',
       maxBuffer: 50 * 1024 * 1024,
       stdio: ['pipe', 'pipe', 'pipe'],
     });
   }
-  return execFileSync('git', ['diff', 'HEAD'], {
+  return execFileSync('git', ['diff', '--binary', '--full-index', 'HEAD'], {
     cwd: repoRoot,
     encoding: 'utf8',
     maxBuffer: 50 * 1024 * 1024,
