@@ -102,7 +102,7 @@
               For individual engineers testing OS containment, wrapping existing CLI agents, OpenCode migration, and signed Proof Bundles on a workstation.
             </p>
             <ul class="tier-features">
-              <li>Linux <code class="inline-code">unshare</code> strict, WSL2 strict, macOS Seatbelt (host test pending), Win AppContainer degraded</li>
+              <li>Linux <code class="inline-code">unshare</code> strict, WSL2 strict, macOS Seatbelt (host test pending), Win <code>env -i</code> + egress-proxy degraded mode (with <code>taskkill /T /F</code>)</li>
               <li><code class="inline-code">ssanj wrap -- claude | opencode | codex</code> &amp; <code class="inline-code">ssanj kill</code></li>
               <li>ACID shadow Git worktrees &amp; WAL rollback</li>
               <li>Host Credential Broker (<code class="inline-code">env -i</code> + 15m proxy tokens)</li>

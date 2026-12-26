@@ -149,9 +149,9 @@
                 <td>Seatbelt profile generator is implemented, but requires physical macOS Apple Silicon / Intel host verification before relying on strict macOS enforcement in production.</td>
               </tr>
               <tr>
-                <td class="cell-label">Windows Native AppContainer Mode</td>
+                <td class="cell-label">Windows Native Degraded Mode</td>
                 <td><span class="status-tag status-tag--amber">DEGRADED FALLBACK</span></td>
-                <td>Use <strong>WSL2 strict</strong> mode (Linux namespaces) whenever strict isolation is required. Native Windows runs in <strong>AppContainer degraded</strong> mode and records <code class="inline-code">degraded</code> transparently.</td>
+                <td>Use <strong>WSL2 strict</strong> mode (Linux namespaces) whenever strict isolation is required. Native Windows runs in <strong><code class="inline-code">env -i</code> + egress-proxy degraded mode (with <code class="inline-code">taskkill /T /F</code>)</strong> and records <code class="inline-code">degraded</code> transparently.</td>
               </tr>
               <tr>
                 <td class="cell-label">Firecracker microVM Cloud Runners</td>
@@ -291,9 +291,9 @@
               </tr>
               <tr>
                 <td class="cell-label">Windows (WSL2 &amp; Native)</td>
-                <td>WSL2 Ubuntu runner (inherits Linux <code class="inline-code">unshare</code> strict namespaces) or native AppContainer fallback.</td>
-                <td>WSL2 enforces full Linux namespace isolation. Native Windows runs with AppContainer restrictions and loopback proxy env vars.</td>
-                <td><span class="status-tag status-tag--emerald">strict</span> on WSL2; <span class="status-tag status-tag--amber">degraded</span> on native Windows AppContainer mode.</td>
+                <td>WSL2 Ubuntu runner (inherits Linux <code class="inline-code">unshare</code> strict namespaces) or native <code class="inline-code">env -i</code> + egress-proxy degraded mode (with <code class="inline-code">taskkill /T /F</code>).</td>
+                <td>WSL2 enforces full Linux namespace isolation. Native Windows runs in <code class="inline-code">env -i</code> + egress-proxy degraded mode (with <code class="inline-code">taskkill /T /F</code>) and loopback proxy env vars.</td>
+                <td><span class="status-tag status-tag--emerald">strict</span> on WSL2; <span class="status-tag status-tag--amber">degraded</span> on native Windows <code class="inline-code">env -i</code> + egress-proxy degraded mode (with <code class="inline-code">taskkill /T /F</code>).</td>
               </tr>
               <tr>
                 <td class="cell-label">Multi-Tenant Cloud Runners</td>
@@ -334,7 +334,7 @@
           <div class="spec-block">
             <h3><span class="status-tag status-tag--amber">degraded</span> Defense-in-depth fallback</h3>
             <p>
-              Used when OS namespace primitives are blocked by the host kernel or on native Windows AppContainer mode without WSL2. Never misrepresented as strict kernel isolation.
+              Used when OS namespace primitives are blocked by the host kernel or on native Windows <code class="inline-code">env -i</code> + egress-proxy degraded mode (with <code class="inline-code">taskkill /T /F</code>) without WSL2. Never misrepresented as strict kernel isolation.
             </p>
             <ul>
               <li>Still enforces ACID shadow Git worktree isolation, <code class="inline-code">env -i</code> environment stripping, Host Credential Broker, Protected Paths, AST/mutation checks, and the <code class="inline-code">127.0.0.1</code> allowlist proxy.</li>
