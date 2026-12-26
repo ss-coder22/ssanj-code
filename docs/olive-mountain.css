@@ -1131,3 +1131,47 @@ body.om-paused .om-motion-dot {
     grid-template-columns: 1fr;
   }
 }
+
+/* W05 responsive header & tablist fixes */
+.installer-tabs {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  gap: 4px;
+}
+.installer-tab {
+  padding: 0.42rem 0.62rem !important;
+  font-size: 0.72rem !important;
+}
+@media (max-width: 960px) {
+  .nav-links,
+  .nav-actions .btn--secondary {
+    display: none !important;
+  }
+  .nav-toggle {
+    display: inline-flex !important;
+  }
+}
+@media (max-width: 480px) {
+  .site-header {
+    width: calc(100% - 16px) !important;
+  }
+  .site-header .container.nav-inner {
+    padding: 0 10px 0 12px !important;
+    gap: 8px;
+  }
+  .site-header .nav-actions .btn--primary {
+    display: none !important;
+  }
+  .site-header .brand-logo {
+    width: 30px !important;
+    height: auto !important;
+  }
+  .site-header .brand {
+    font-size: 0.92rem !important;
+    gap: 6px !important;
+  }
+  .site-header .version-pill,
+  .site-header .brand-version {
+    display: none !important;
+  }
+}
