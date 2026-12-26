@@ -8,24 +8,24 @@ class Ssanj < Formula
   on_macos do
     on_arm do
       url "https://github.com/ss-coder22/ssanj-code/releases/download/v#{version}/ssanj-code-v#{version}-darwin-arm64.tar.gz"
-      sha256 "REPLACE_WITH_TAGGED_RELEASE_SHA256_DARWIN_ARM64"
+      sha256 "16ad3095d2bf0637f306a56726c810a051359644896a310c7b521e9bcfe19212"
     end
 
     on_intel do
       url "https://github.com/ss-coder22/ssanj-code/releases/download/v#{version}/ssanj-code-v#{version}-darwin-x64.tar.gz"
-      sha256 "REPLACE_WITH_TAGGED_RELEASE_SHA256_DARWIN_X64"
+      sha256 "7a52ed1ee56c350e0583b0906add0f68a370b840f2782d1917f4b29653dbc38e"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/ss-coder22/ssanj-code/releases/download/v#{version}/ssanj-code-v#{version}-linux-arm64.tar.gz"
-      sha256 "REPLACE_WITH_TAGGED_RELEASE_SHA256_LINUX_ARM64"
+      sha256 "a3696c5b9a2181a1f2d5fb5434d11eb714ae6432b97e476519a22fe50202f395"
     end
 
     on_intel do
       url "https://github.com/ss-coder22/ssanj-code/releases/download/v#{version}/ssanj-code-v#{version}-linux-x64.tar.gz"
-      sha256 "REPLACE_WITH_TAGGED_RELEASE_SHA256_LINUX_X64"
+      sha256 "80ba5277739c88e683aa5441172bd5046dc1b27f335b281d748d0b33f46c7619"
     end
   end
 
