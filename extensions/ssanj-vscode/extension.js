@@ -206,6 +206,53 @@ class LocalAcpClient {
  * VS Code extension entrypoint.
  * @param {import('vscode').ExtensionContext} context
  */
+
+function requireTrustedWorkspace(vscodeApi, actionName) {
+  if (vscodeApi && vscodeApi.workspace && vscodeApi.workspace.isTrusted === false) {
+    const msg = `SSANJ Code blocked "${actionName}" in Restricted Mode. Trust this workspace to enable daemon, terminal, or write operations.`;
+    if (vscodeApi.window && typeof vscodeApi.window.showWarningMessage === "function") {
+      vscodeApi.window.showWarningMessage(msg);
+    }
+    throw new Error(msg);
+  }
+}
+
+async function resolveDaemonToken(vscodeApi, context, silent) {
+  let token = "";
+  let secretStoreAvailable = false;
+  if (context && context.secrets && typeof context.secrets.get === "function") {
+    try {
+      token = String((await context.secrets.get("ssanj.daemonToken")) || "").trim();
+      secretStoreAvailable = true;
+    } catch {
+      secretStoreAvailable = false;
+    }
+  }
+  if (!token) {
+    token = String(process.env.SSANJ_DAEMON_TOKEN || "").trim();
+  }
+  if (!token) {
+    if (silent) return "";
+    const entered = await vscodeApi.window.showInputBox({
+      prompt: secretStoreAvailable
+        ? "Enter SSANJ Code Daemon Token (stored in VS Code SecretStorage, never in workspace settings)"
+        : "Enter SSANJ Code Daemon Token (session-only; OS SecretStorage unavailable — will not be persisted)",
+      password: true,
+      ignoreFocusOut: true,
+    });
+    if (!entered) throw new Error("Daemon token is required to establish HMAC-SHA256 ACP session.");
+    token = entered.trim();
+    if (secretStoreAvailable && typeof context.secrets.store === "function") {
+      try {
+        await context.secrets.store("ssanj.daemonToken", token);
+      } catch {
+        // Keep session-only in memory if secret store write fails; never write plaintext settings.
+      }
+    }
+  }
+  return token;
+}
+
 function activate(context) {
   const vscode = require("vscode");
   const output = vscode.window.createOutputChannel("SSANJ Code Studio");
@@ -220,20 +267,12 @@ function activate(context) {
   let sidebarProvider = null;
 
   async function ensureConnected(silent = false) {
+    requireTrustedWorkspace(vscode, "connect to local ACP daemon");
     if (client && client.authenticated) return client;
     const cfg = vscode.workspace.getConfiguration("ssanj");
     const port = Number(cfg.get("daemonPort") || 4199);
-    let token = String(cfg.get("daemonToken") || process.env.SSANJ_DAEMON_TOKEN || "").trim();
-    if (!token) {
-      if (silent) return null;
-      const entered = await vscode.window.showInputBox({
-        prompt: "Enter SSANJ Code Daemon Token (starts with ssanj_ or your --token value)",
-        password: true,
-        ignoreFocusOut: true,
-      });
-      if (!entered) throw new Error("Daemon token is required to establish HMAC-SHA256 ACP session.");
-      token = entered.trim();
-    }
+    const token = await resolveDaemonToken(vscode, context, silent);
+    if (!token) return null;
     if (client) client.dispose();
     client = new LocalAcpClient(port, token, output);
     await client.connect();
@@ -265,6 +304,11 @@ function activate(context) {
     vscode.window.onDidChangeActiveTextEditor((ed) => diffManager.applyDecorationsToEditor(ed)),
 
     vscode.commands.registerCommand("ssanj.openTui", () => {
+      try {
+        requireTrustedWorkspace(vscode, "launch terminal studio");
+      } catch {
+        return;
+      }
       const term = vscode.window.createTerminal({ name: "SSANJ Code v3.0 Studio" });
       term.show(true);
       term.sendText("ssanj");
@@ -316,9 +360,9 @@ function activate(context) {
       }
     }),
 
-    vscode.commands.registerCommand("ssanj.acceptHunk", (txId, relPath, idx) => diffManager.acceptHunk(txId, relPath, idx)),
+    vscode.commands.registerCommand("ssanj.acceptHunk", (txId, relPath, idx) => { requireTrustedWorkspace(vscode, "accept hunk"); return diffManager.acceptHunk(txId, relPath, idx); }),
     vscode.commands.registerCommand("ssanj.rejectHunk", (txId, relPath, idx) => diffManager.rejectHunk(txId, relPath, idx)),
-    vscode.commands.registerCommand("ssanj.acceptAllHunks", (txId, relPath) => diffManager.acceptAllHunks(txId, relPath)),
+    vscode.commands.registerCommand("ssanj.acceptAllHunks", (txId, relPath) => { requireTrustedWorkspace(vscode, "accept all hunks"); return diffManager.acceptAllHunks(txId, relPath); }),
     vscode.commands.registerCommand("ssanj.rejectAllHunks", (txId, relPath) => diffManager.rejectAllHunks(txId, relPath)),
 
     vscode.commands.registerCommand("ssanj.runSwarm", async () => {
@@ -489,6 +533,8 @@ module.exports = {
   parseUnifiedDiff,
   applySingleHunk,
   rejectSingleHunk,
+  requireTrustedWorkspace,
+  resolveDaemonToken,
   activate,
   deactivate,
 };
