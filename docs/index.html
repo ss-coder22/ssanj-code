@@ -40,6 +40,7 @@
           <li><a href="./docs.html">Docs</a></li>
           <li><a href="./security.html">Security</a></li>
           <li><a href="./pricing.html">Pricing</a></li>
+          <li><a href="https://github.com/ss-coder22/ssanj-code" target="_blank" rel="noopener noreferrer">GitHub</a></li>
         </ul>
       </nav>
 
@@ -62,6 +63,7 @@
         <li><a href="./docs.html">Docs</a></li>
         <li><a href="./security.html">Security</a></li>
         <li><a href="./pricing.html">Pricing</a></li>
+          <li><a href="https://github.com/ss-coder22/ssanj-code" target="_blank" rel="noopener noreferrer">GitHub</a></li>
       </ul>
       <a class="btn btn--primary" style="width: 100%;" href="./pricing.html#pilot">Request Team / Security Pilot</a>
     </div>
@@ -124,7 +126,7 @@
 <span class="cmd-prompt">$ </span>ssanj wrap -- codex
 <span class="cmd-comment"># Out-of-band kill switch (&lt;1s)</span>
 <span class="cmd-prompt">$ </span>ssanj kill &lt;run-id&gt;</code></pre>
-                <button class="copy-btn" id="copy-wrap" type="button" data-copy-text="ssanj wrap -- opencode">Copy</button>
+                <button class="copy-btn" id="copy-wrap" type="button" data-copy-text="ssanj wrap -- claude">Copy</button>
               </div>
               <p class="cmd-note">
                 Runs your chosen CLI agent inside an isolated shadow worktree with <code class="nowrap">env -i</code>, ephemeral 15-minute broker-injected credentials, <code>127.0.0.1</code> allowlist egress proxy, and Ed25519 audit signing.
@@ -173,7 +175,7 @@
                 <button class="copy-btn" id="copy-win" type="button" data-copy-text="curl -fsSL https://ss-coder22.github.io/ssanj-code/install.sh | sh">Copy</button>
               </div>
               <p class="cmd-note">
-                WSL2 is required when <code>strict</code> kernel containment is mandatory. Native Windows uses AppContainer degraded mode and logs containment mode transparently.
+                WSL2 is required when <code>strict</code> kernel containment is mandatory. Native Windows uses <code>env -i</code> + egress-proxy degraded mode (with <code>taskkill /T /F</code>) and logs containment mode transparently.
               </p>
             </div>
           </div>
