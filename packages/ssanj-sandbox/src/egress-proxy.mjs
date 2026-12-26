@@ -518,7 +518,14 @@ export async function startEgressProxy({
 
   server.on('connection', (socket) => {
     activeSockets.add(socket);
+    socket.on('error', () => {
+      try { socket.destroy(); } catch {}
+    });
     socket.on('close', () => activeSockets.delete(socket));
+  });
+
+  server.on('clientError', (_err, socket) => {
+    try { socket.destroy(); } catch {}
   });
 
   await new Promise((resolve, reject) => {
