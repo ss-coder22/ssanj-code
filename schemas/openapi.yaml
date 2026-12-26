@@ -1,0 +1,704 @@
+openapi: "3.1.0"
+info:
+  title: SSANJ Code Headless Daemon API
+  version: "3.5.0"
+  summary: Localhost-first autonomous coding runtime, shadow Git worktree swarm engine, and CI Proof Bundle verifier.
+  description: >
+    REST, Server-Sent Events (SSE), and RFC 6455 WebSocket API exposed by `ssanj serve`.
+    By default the daemon binds strictly to `127.0.0.1` and enforces a 2 MB JSON request body limit.
+  contact:
+    name: SSANJ Code
+    url: https://ssanj.ai
+  license:
+    name: Proprietary (SSANJ Code EULA)
+    url: https://ssanj.ai/eula
+servers:
+  - url: http://127.0.0.1:4319
+    description: Local SSANJ Code headless daemon
+tags:
+  - name: System
+    description: Health and sandbox capability checks
+  - name: Sessions
+    description: Session lifecycle and live event streaming
+  - name: Swarm
+    description: Parallel shadow Git worktree lanes and hunk review
+  - name: CI
+    description: Automated PR diff verification and cryptographic Proof Bundles
+paths:
+  /v1/health:
+    get:
+      tags: [System]
+      operationId: getHealth
+      summary: Health status and sandbox capability probe
+      responses:
+        "200":
+          description: Daemon is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /v1/sessions:
+    post:
+      tags: [Sessions]
+      operationId: createSession
+      summary: Create a new daemon session
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSessionRequest"
+      responses:
+        "201":
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+  /v1/sessions/{id}:
+    get:
+      tags: [Sessions]
+      operationId: getSession
+      summary: Retrieve session state, hunks, and WAL paths
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Session details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/swarm:
+    post:
+      tags: [Swarm]
+      operationId: dispatchSwarm
+      summary: Dispatch parallel conflict-checked lanes in shadow Git worktrees
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SwarmDispatchRequest"
+      responses:
+        "200":
+          description: Swarm execution summary with pending review hunks and conflict report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SwarmDispatchResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+  /v1/sessions/{id}/events:
+    get:
+      tags: [Sessions]
+      operationId: getSessionEvents
+      summary: Stream or snapshot session events (JSON, SSE, or RFC 6455 WebSocket upgrade)
+      description: >
+        Returns a JSON snapshot when `?format=json` is supplied, a live `text/event-stream` (SSE)
+        stream by default, or upgrades to RFC 6455 WebSocket when requested with
+        `Upgrade: websocket` and `Sec-WebSocket-Key`.
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+        - name: format
+          in: query
+          required: false
+          description: Set to `json` for a point-in-time snapshot instead of SSE streaming.
+          schema:
+            type: string
+            enum: [json, sse]
+        - name: since
+          in: query
+          required: false
+          description: Return only events with `seq` strictly greater than this value.
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        "101":
+          description: Switching Protocols to RFC 6455 WebSocket stream
+        "200":
+          description: Event snapshot JSON or SSE event stream
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionEventsResponse"
+            text/event-stream:
+              schema:
+                type: string
+                description: Server-Sent Events frames containing JSON-serialized SessionEvent objects
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/hunks/{id}/approve:
+    post:
+      tags: [Swarm]
+      operationId: approveHunk
+      summary: Approve or reject a pending review hunk
+      parameters:
+        - $ref: "#/components/parameters/HunkId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApproveHunkRequest"
+      responses:
+        "200":
+          description: Updated hunk after approval or rollback
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hunk"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+  /v1/ci/verify:
+    post:
+      tags: [CI]
+      operationId: ciVerify
+      summary: Verify a PR diff in a shadow worktree and emit a signed Proof Bundle
+      description: >
+        Applies the diff inside an ephemeral shadow Git worktree, runs AST policy inspection,
+        optionally executes `testCommand` inside the egress-controlled sandbox, always rolls back
+        the worktree, and returns deterministic exitCode `0` (`pass`), `1` (`policy_violation`),
+        or `2` (`runtime_error`).
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CiVerifyRequest"
+      responses:
+        "200":
+          description: Verification outcome, report, and signed Proof Bundle payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CiVerifyResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+components:
+  parameters:
+    SessionId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    HunkId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Invalid JSON or malformed request parameters
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Conflict:
+      description: Resource is not in a pending state that permits this transition
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    PayloadTooLarge:
+      description: Request body exceeded the 2 MB limit
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+    SandboxCapabilities:
+      type: object
+      required: [mode]
+      properties:
+        platform:
+          type: string
+        mode:
+          type: string
+          enum: [strict, degraded, unavailable, unknown]
+        unshareAvailable:
+          type: boolean
+        userNamespacesAllowed:
+          type: boolean
+        bwrapAvailable:
+          type: boolean
+        seatbeltAvailable:
+          type: boolean
+        notes:
+          type: array
+          items:
+            type: string
+    HealthResponse:
+      type: object
+      required: [status, version, sessions, sandbox]
+      properties:
+        status:
+          type: string
+          const: ok
+        version:
+          type: string
+        sessions:
+          type: integer
+          minimum: 0
+        sandbox:
+          $ref: "#/components/schemas/SandboxCapabilities"
+    CreateSessionRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        repoRoot:
+          type: string
+        allowHosts:
+          type: array
+          items:
+            type: string
+        metadata:
+          type: object
+          additionalProperties: true
+    AstFinding:
+      type: object
+      required: [ruleId, severity, message]
+      properties:
+        ruleId:
+          type: string
+        severity:
+          type: string
+        message:
+          type: string
+        snippet:
+          type: string
+    AstVerdict:
+      type: object
+      required: [allowed, engine, findings]
+      properties:
+        allowed:
+          type: boolean
+        engine:
+          type: string
+        riskLevel:
+          type: string
+          enum: [low, medium, high, critical]
+        findings:
+          type: array
+          items:
+            $ref: "#/components/schemas/AstFinding"
+    EgressLogEntry:
+      type: object
+      required: [host, allowed, status]
+      properties:
+        host:
+          type: string
+        port:
+          type: integer
+        allowed:
+          type: boolean
+        status:
+          type: integer
+        reason:
+          type: string
+    RollbackResult:
+      type: object
+      required: [rolledBack, durationMs]
+      properties:
+        rolledBack:
+          type: boolean
+        durationMs:
+          type: integer
+          minimum: 0
+    Hunk:
+      type: object
+      required:
+        [id, sessionId, laneId, files, diffText, astVerdict, status, conflictFiles, applied, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        sessionId:
+          type: string
+        laneId:
+          type: string
+        branch:
+          type: [string, "null"]
+        walPath:
+          type: [string, "null"]
+        files:
+          type: array
+          items:
+            type: string
+        diffText:
+          type: string
+        astVerdict:
+          $ref: "#/components/schemas/AstVerdict"
+        status:
+          type: string
+          enum: [pending, approved, rejected, conflict, blocked, failed, rolled_back]
+        conflictFiles:
+          type: array
+          items:
+            type: string
+        applied:
+          type: boolean
+        error:
+          type: [string, "null"]
+        rollback:
+          oneOf:
+            - $ref: "#/components/schemas/RollbackResult"
+            - type: "null"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type: [string, "null"]
+          format: date-time
+    Session:
+      type: object
+      required:
+        [id, name, repoRoot, allowHosts, metadata, status, laneIds, hunkIds, hunks, walPaths, eventsCount, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        repoRoot:
+          type: string
+        allowHosts:
+          type: array
+          items:
+            type: string
+        metadata:
+          type: object
+          additionalProperties: true
+        status:
+          type: string
+        laneIds:
+          type: array
+          items:
+            type: string
+        hunkIds:
+          type: array
+          items:
+            type: string
+        hunks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Hunk"
+        walPaths:
+          type: array
+          items:
+            type: string
+        eventsCount:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    LaneEdit:
+      type: object
+      required: [path]
+      properties:
+        path:
+          type: string
+        content:
+          type: string
+        action:
+          type: string
+          enum: [write, delete]
+    SwarmLaneInput:
+      type: object
+      properties:
+        laneId:
+          type: string
+        baseRef:
+          type: string
+        diffText:
+          type: string
+        edits:
+          type: array
+          items:
+            $ref: "#/components/schemas/LaneEdit"
+        command:
+          type: string
+        commands:
+          type: array
+          items:
+            type: string
+    SwarmDispatchRequest:
+      type: object
+      required: [sessionId, lanes]
+      properties:
+        sessionId:
+          type: string
+        lanes:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/SwarmLaneInput"
+    LaneConflict:
+      type: object
+      required: [file, lanes]
+      properties:
+        file:
+          type: string
+        lanes:
+          type: array
+          items:
+            type: string
+    ConflictReport:
+      type: object
+      required: [hasConflicts, conflicts]
+      properties:
+        hasConflicts:
+          type: boolean
+        conflicts:
+          type: array
+          items:
+            $ref: "#/components/schemas/LaneConflict"
+    LaneSummary:
+      type: object
+      required: [laneId, hunkId, files, status, astAllowed, conflictFiles]
+      properties:
+        laneId:
+          type: string
+        hunkId:
+          type: string
+        branch:
+          type: [string, "null"]
+        files:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected, conflict, blocked, failed, rolled_back]
+        astAllowed:
+          type: boolean
+        conflictFiles:
+          type: array
+          items:
+            type: string
+        rollback:
+          oneOf:
+            - $ref: "#/components/schemas/RollbackResult"
+            - type: "null"
+        error:
+          type: [string, "null"]
+    SwarmDispatchResponse:
+      type: object
+      required: [sessionId, conflicts, lanes, hunks]
+      properties:
+        sessionId:
+          type: string
+        conflicts:
+          $ref: "#/components/schemas/ConflictReport"
+        lanes:
+          type: array
+          items:
+            $ref: "#/components/schemas/LaneSummary"
+        hunks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Hunk"
+    SessionEvent:
+      type: object
+      required: [id, seq, sessionId, type, timestamp, payload]
+      properties:
+        id:
+          type: string
+        seq:
+          type: integer
+          minimum: 1
+        sessionId:
+          type: string
+        type:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        payload:
+          type: object
+          additionalProperties: true
+    SessionEventsResponse:
+      type: object
+      required: [sessionId, events]
+      properties:
+        sessionId:
+          type: string
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/SessionEvent"
+    ApproveHunkRequest:
+      type: object
+      required: [approved]
+      properties:
+        approved:
+          type: boolean
+        apply:
+          type: boolean
+          default: true
+    CiVerifyRequest:
+      type: object
+      properties:
+        repoRoot:
+          type: string
+        diffText:
+          type: string
+        diffFile:
+          type: string
+        allowHosts:
+          type: array
+          items:
+            type: string
+        testCommand:
+          type: string
+        outputDir:
+          type: string
+        privateKeyPem:
+          type: string
+        publicKeyPem:
+          type: string
+        timeoutMs:
+          type: integer
+          minimum: 1
+        requireStrict:
+          type: boolean
+    CiTestSummary:
+      type: object
+      required: [exitCode, stdout, stderr, mode, backend, envStripped, durationMs, timedOut]
+      properties:
+        exitCode:
+          type: integer
+        stdout:
+          type: string
+        stderr:
+          type: string
+        mode:
+          type: string
+          enum: [strict, degraded]
+        backend:
+          type: string
+        envStripped:
+          type: boolean
+        durationMs:
+          type: integer
+          minimum: 0
+        timedOut:
+          type: boolean
+    CiVerifyReport:
+      type: object
+      required:
+        [version, status, exitCode, touchedFiles, allowHosts, ast, egressLog, proof, timestamp]
+      properties:
+        version:
+          type: string
+        status:
+          type: string
+          enum: [pass, policy_violation, runtime_error]
+        exitCode:
+          type: integer
+          enum: [0, 1, 2]
+        reason:
+          type: [string, "null"]
+        error:
+          type: [string, "null"]
+        repoRoot:
+          type: [string, "null"]
+        diffSha256:
+          type: [string, "null"]
+        touchedFiles:
+          type: array
+          items:
+            type: string
+        allowHosts:
+          type: array
+          items:
+            type: string
+        testCommand:
+          type: [string, "null"]
+        ast:
+          $ref: "#/components/schemas/AstVerdict"
+        egressLog:
+          type: array
+          items:
+            $ref: "#/components/schemas/EgressLogEntry"
+        test:
+          oneOf:
+            - $ref: "#/components/schemas/CiTestSummary"
+            - type: "null"
+        rollback:
+          oneOf:
+            - $ref: "#/components/schemas/RollbackResult"
+            - type: "null"
+        proof:
+          type: object
+          required: [eventCount, headHash, keyId]
+          properties:
+            eventCount:
+              type: integer
+              minimum: 0
+            headHash:
+              type: [string, "null"]
+            keyId:
+              type: [string, "null"]
+        timestamp:
+          type: string
+          format: date-time
+    CiVerifyResponse:
+      type: object
+      required: [exitCode, status, report, auditJsonl, publicKeyPem, diffText]
+      properties:
+        exitCode:
+          type: integer
+          enum: [0, 1, 2]
+        status:
+          type: string
+          enum: [pass, policy_violation, runtime_error]
+        report:
+          $ref: "#/components/schemas/CiVerifyReport"
+        auditJsonl:
+          type: string
+        publicKeyPem:
+          type: string
+        diffText:
+          type: string

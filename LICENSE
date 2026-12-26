@@ -1,12 +1,16 @@
-SSANJ Code — Proprietary Evaluation & Commercial License (EULA)
+SSANJ Code v3.5.0 — Proprietary Evaluation & Commercial License (EULA)
 Copyright (c) 2026 Sanjai Suri. All Rights Reserved.
 
 1. OWNERSHIP & RESERVATION OF RIGHTS
-SSANJ Code, its CLI runtime, desktop companion utilities, VS Code extension,
+SSANJ Code, its CLI runtime (`packages/ssanj-code`, `cli/`), headless daemon
+and CI runner (`packages/ssanj-daemon`), OS sandbox wrapper and egress proxy
+(`packages/ssanj-sandbox`), OpenCode migration layer (`packages/ssanj-migrate`),
+TypeScript and Python SDKs (`packages/ssanj-sdk-ts`, `packages/ssanj-sdk-py`),
+VS Code extension (`extensions/ssanj-vscode`), schemas, specifications,
 documentation, visual assets, and associated algorithms (collectively, the
-"Software") are the exclusive proprietary intellectual property of Sanjai Suri.
-The Software is NOT open source and is NOT licensed under the MIT License.
-All rights not expressly granted in this Agreement are reserved.
+"Software") are the exclusive proprietary intellectual property of Sanjai Suri
+/ SSANJ AI. The Software is NOT open source and is NOT licensed under the MIT
+License. All rights not expressly granted in this Agreement are reserved.
 
 2. LIMITED EVALUATION LICENSE (INDIVIDUAL DEVELOPERS)
 Subject to your compliance with this Agreement, Sanjai Suri grants you a
@@ -17,7 +21,8 @@ personal evaluation, non-commercial testing, and local development.
 3. COMMERCIAL & TEAM USE
 Production deployment across a company, team, agency, CI/CD fleet, or VPC
 requires a separate commercial subscription or written Team Pilot Agreement.
-Contact: legal@orbzz.tech (subject: "SSANJ Code Commercial License").
+See `PROPRIETARY-EULA.md` for full commercial template terms.
+Contact: ssanjcode@gmail.com.
 
 4. RESTRICTIONS
 You may not: (a) redistribute, resell, sublicense, rent, or publish the
@@ -26,19 +31,28 @@ Software or modified copies of it; (b) strip copyright or proprietary notices;
 permitted by applicable law; or (d) use the Software to build a competing
 commercial product.
 
-5. THIRD-PARTY COMPONENTS
-Open-source third-party components bundled or referenced by the Software or its
-documentation (such as Lucide icons under the MIT License and the Inter typeface
-under the SIL Open Font License 1.1) remain governed solely by their own
+5. STANDALONE OPEN-SOURCE VERIFIER EXCEPTION (`packages/ssanj-verify`)
+The standalone Proof Bundle verifier located at `packages/ssanj-verify/` is
+separately licensed under the MIT License (see `packages/ssanj-verify/LICENSE`)
+so security teams, auditors, and regulators can independently inspect and verify
+cryptographic Proof Bundles offline. That exception applies solely to files
+inside `packages/ssanj-verify/` and does not extend to any other package or
+asset in SSANJ Code.
+
+6. THIRD-PARTY COMPONENTS
+Open-source third-party components referenced or bundled with documentation
+(such as the Inter typeface under the SIL Open Font License 1.1 and
+Lucide icons under the MIT License) remain governed solely by their own
 respective licenses.
 
-6. WARRANTY DISCLAIMER & LIMITATION OF LIABILITY
+7. WARRANTY DISCLAIMER & LIMITATION OF LIABILITY
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND
 NON-INFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY INDIRECT,
 INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES ARISING FROM USE OF THE SOFTWARE.
 
-7. CONTACT & GOVERNING NOTICE
-Owner: Sanjai Suri · Independent Product Author
-Licensing & IP inquiries: legal@orbzz.tech
-Security reports: security@orbzz.tech
+8. CONTACT & GOVERNING NOTICE
+Owner: Sanjai Suri / SSANJ AI · Independent Product Author
+Licensing & IP inquiries: ssanjcode@gmail.com
+Security reports: ssanjcode@gmail.com
+Full EULA terms: PROPRIETARY-EULA.md

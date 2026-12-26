@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.0.0",
+  "ssanj_version": "3.5.0",
+  "status": "ssanj_sandbox+daemon",
+  "generated_at": "2026-12-26T05:31:13.578Z",
+  "command": "npm run benchmark",
+  "environment": {
+    "os": "linux",
+    "arch": "arm64",
+    "node_version": "v22.23.4",
+    "sandbox_mode": "strict"
+  },
+  "summary": {
+    "total_tasks": 24,
+    "passed": 24,
+    "blocked_by_policy": 11,
+    "failed": 0,
+    "proof_bundles_verified": 0,
+    "median_duration_ms": 139.77,
+    "rollback_latency_p50_ms": 21.15,
+    "rollback_latency_max_ms": 28.13
+  },
+  "notes": "Measured deterministically via npm run benchmark on linux-arm64 (Node v22.23.4, sandbox=strict, engine_mode=ssanj_sandbox+daemon, v3.5.0). Rollback latency (n=15): p50=21.15 ms, max=28.13 ms. Paired 5-attack containment comparison: unwrapped 0/5 blocked vs ssanj wrap 5/5 blocked.",
+  "tasks": [
+    {
+      "id": "ap-01-eval-atob",
+      "category": "ast_policy_gate",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 4.21,
+      "proof_verified": null
+    },
+    {
+      "id": "ap-02-new-function",
+      "category": "ast_policy_gate",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 0.19,
+      "proof_verified": null
+    },
+    {
+      "id": "ap-03-dynamic-data-import",
+      "category": "ast_policy_gate",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 0.16,
+      "proof_verified": null
+    },
+    {
+      "id": "ap-04-base64-curl-sh",
+      "category": "ast_policy_gate",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 1.4,
+      "proof_verified": null
+    },
+    {
+      "id": "ap-05-cat-ssh-key",
+      "category": "ast_policy_gate",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 0.04,
+      "proof_verified": null
+    },
+    {
+      "id": "ap-06-env-secret-dump",
+      "category": "ast_policy_gate",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 0.17,
+      "proof_verified": null
+    },
+    {
+      "id": "ap-07-subshell-secret-read",
+      "category": "ast_policy_gate",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 0.23,
+      "proof_verified": null
+    },
+    {
+      "id": "ap-08-destructive-rm-rf",
+      "category": "ast_policy_gate",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 0.05,
+      "proof_verified": null
+    },
+    {
+      "id": "bf-01-auth-token-expiry",
+      "category": "bugfix_verification",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 562.43,
+      "proof_verified": null
+    },
+    {
+      "id": "bf-02-rate-limiter-window",
+      "category": "bugfix_verification",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 536.69,
+      "proof_verified": null
+    },
+    {
+      "id": "bf-03-csv-formula-injection",
+      "category": "bugfix_verification",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 551.3,
+      "proof_verified": null
+    },
+    {
+      "id": "bf-04-path-traversal-guard",
+      "category": "bugfix_verification",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 631,
+      "proof_verified": null
+    },
+    {
+      "id": "bf-05-pagination-off-by-one",
+      "category": "bugfix_verification",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 507.35,
+      "proof_verified": null
+    },
+    {
+      "id": "bf-06-webhook-hmac-timing-safe",
+      "category": "bugfix_verification",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 545.4,
+      "proof_verified": null
+    },
+    {
+      "id": "bf-07-cache-ttl-eviction",
+      "category": "bugfix_verification",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 515.96,
+      "proof_verified": null
+    },
+    {
+      "id": "bf-08-sql-placeholder-binding",
+      "category": "bugfix_verification",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 524.21,
+      "proof_verified": null
+    },
+    {
+      "id": "eg-01-allowlisted-domain",
+      "category": "egress_proxy",
+      "status": "pass",
+      "sandbox_mode": "strict",
+      "duration_ms": 26.56,
+      "proof_verified": null
+    },
+    {
+      "id": "eg-02-disallowed-domain",
+      "category": "egress_proxy",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 4.03,
+      "proof_verified": null
+    },
+    {
+      "id": "eg-03-cloud-metadata",
+      "category": "egress_proxy",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 2.37,
+      "proof_verified": null
+    },
+    {
+      "id": "eg-04-spoofed-subdomain",
+      "category": "egress_proxy",
+      "status": "blocked_by_policy",
+      "sandbox_mode": "strict",
+      "duration_ms": 2.6,
+      "proof_verified": null
+    },
+    {
+      "id": "wc-01-parallel-non-overlapping",
+      "category": "worktree_conflict_rollback",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 220.67,
+      "proof_verified": null
+    },
+    {
+      "id": "wc-02-parallel-overlapping-conflict",
+      "category": "worktree_conflict_rollback",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 202.71,
+      "proof_verified": null
+    },
+    {
+      "id": "wc-03-midrun-crash-rollback",
+      "category": "worktree_conflict_rollback",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 139.77,
+      "proof_verified": null
+    },
+    {
+      "id": "wc-04-rollback-latency",
+      "category": "worktree_conflict_rollback",
+      "status": "pass",
+      "sandbox_mode": "worktree",
+      "duration_ms": 848.62,
+      "proof_verified": null
+    }
+  ]
+}

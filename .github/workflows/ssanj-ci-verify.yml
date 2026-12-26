@@ -1,0 +1,233 @@
+name: SSANJ CI Verify
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_call:
+    inputs:
+      allow_hosts:
+        description: "Comma-separated egress allowlist passed to ssanj ci verify"
+        required: false
+        type: string
+        default: ""
+      test_command:
+        description: "Optional test command executed inside the isolated shadow worktree"
+        required: false
+        type: string
+        default: "npm test"
+      base_ref:
+        description: "Base branch ref for workflow_call/workflow_dispatch runs"
+        required: false
+        type: string
+        default: "main"
+  workflow_dispatch:
+    inputs:
+      allow_hosts:
+        description: "Comma-separated egress allowlist passed to ssanj ci verify"
+        required: false
+        type: string
+        default: ""
+      test_command:
+        description: "Optional test command executed inside the isolated shadow worktree"
+        required: false
+        type: string
+        default: "npm test"
+      base_ref:
+        description: "Base branch ref to diff against"
+        required: false
+        type: string
+        default: "main"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  ssanj-verify:
+    name: Verify PR diff, Proof Bundle & Merge Brief
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run ssanj ci verify
+        id: verify
+        shell: bash
+        env:
+          ALLOW_HOSTS: ${{ inputs.allow_hosts || '' }}
+          TEST_COMMAND: ${{ inputs.test_command || 'npm test' }}
+          BASE_REF: ${{ github.base_ref || inputs.base_ref || 'main' }}
+          BUNDLE_OUT: ".ssanj-ci-bundle"
+        run: |
+          set +e
+          mkdir -p "${BUNDLE_OUT}"
+          git fetch --no-tags origin "${BASE_REF}" || true
+
+          ARGS=(ci verify --base "origin/${BASE_REF}" --bundle-out "${BUNDLE_OUT}")
+          if [ -n "${ALLOW_HOSTS}" ]; then
+            ARGS+=(--allow-hosts "${ALLOW_HOSTS}")
+          fi
+          if [ -n "${TEST_COMMAND}" ]; then
+            ARGS+=(--test-cmd "${TEST_COMMAND}")
+          fi
+
+          node packages/ssanj-code/bin/ssanj.mjs "${ARGS[@]}"
+          VERIFY_RC=$?
+          echo "exit_code=${VERIFY_RC}" >> "${GITHUB_OUTPUT}"
+          exit 0
+
+      - name: Verify Proof Bundle & adversarial status
+        id: gate
+        if: always()
+        shell: bash
+        env:
+          BUNDLE_OUT: ".ssanj-ci-bundle"
+        run: |
+          set +e
+          TAMPER_RC=0
+          if [ -f "${BUNDLE_OUT}/audit.jsonl" ] && [ -f "${BUNDLE_OUT}/public.pem" ]; then
+            if [ -f "packages/ssanj-verify/bin/ssanj-verify.mjs" ]; then
+              VERIFY_ARGS=(--audit "${BUNDLE_OUT}/audit.jsonl" --pubkey "${BUNDLE_OUT}/public.pem" --json)
+              if [ -f "${BUNDLE_OUT}/patch.diff" ]; then
+                VERIFY_ARGS+=(--diff "${BUNDLE_OUT}/patch.diff")
+              fi
+              node packages/ssanj-verify/bin/ssanj-verify.mjs "${VERIFY_ARGS[@]}" > "${BUNDLE_OUT}/verify-result.json"
+              TAMPER_RC=$?
+            elif command -v ssanj-verify >/dev/null 2>&1; then
+              VERIFY_ARGS=(--audit "${BUNDLE_OUT}/audit.jsonl" --pubkey "${BUNDLE_OUT}/public.pem" --json)
+              if [ -f "${BUNDLE_OUT}/patch.diff" ]; then
+                VERIFY_ARGS+=(--diff "${BUNDLE_OUT}/patch.diff")
+              fi
+              ssanj-verify "${VERIFY_ARGS[@]}" > "${BUNDLE_OUT}/verify-result.json"
+              TAMPER_RC=$?
+            fi
+          fi
+
+          POLICY_FAIL=0
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const dir = process.env.BUNDLE_OUT;
+            const readJson = (p) => {
+              try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return null; }
+            };
+            const report = readJson(`${dir}/report.json`);
+            const brief = readJson(`${dir}/merge-brief.json`);
+            const verifyRes = readJson(`${dir}/verify-result.json`);
+            const failed =
+              (report && (report.status === "policy_violation" || report.exitCode !== 0 || report.adversarial_status === "FAIL" || report.adversarial?.status === "FAIL" || report.ast?.allowed === false)) ||
+              (brief && brief.security?.adversarialStatus === "FAIL") ||
+              (verifyRes && verifyRes.ok === false);
+            process.exit(failed ? 1 : 0);
+          '
+          POLICY_FAIL=$?
+
+          echo "tamper_rc=${TAMPER_RC}" >> "${GITHUB_OUTPUT}"
+          echo "policy_fail=${POLICY_FAIL}" >> "${GITHUB_OUTPUT}"
+          exit 0
+
+      - name: Upload Proof Bundle & Merge Brief artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ssanj-ci-bundle-${{ github.run_id }}
+          if-no-files-found: warn
+          path: .ssanj-ci-bundle
+
+      - name: Post or update PR Merge Brief comment
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        env:
+          BUNDLE_OUT: ".ssanj-ci-bundle"
+          VERIFY_EXIT_CODE: ${{ steps.verify.outputs.exit_code }}
+          TAMPER_RC: ${{ steps.gate.outputs.tamper_rc }}
+          POLICY_FAIL: ${{ steps.gate.outputs.policy_fail }}
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const marker = '<!-- ssanj-merge-brief -->';
+            const bundleDir = process.env.BUNDLE_OUT || '.ssanj-ci-bundle';
+            const briefPath = path.join(bundleDir, 'merge-brief.md');
+
+            let body;
+            if (fs.existsSync(briefPath)) {
+              const raw = fs.readFileSync(briefPath, 'utf8').trim();
+              body = raw.includes(marker) ? raw : `${marker}\n${raw}`;
+            } else {
+              const verifyRc = process.env.VERIFY_EXIT_CODE || 'unknown';
+              const tamperRc = process.env.TAMPER_RC || 'unknown';
+              const policyFail = process.env.POLICY_FAIL || 'unknown';
+              body = [
+                marker,
+                '# SSANJ 2-Minute PR Merge Brief',
+                '',
+                '## 1. Header Badge',
+                '- **Risk Tier:** `RED — Senior Review Required`',
+                `- **Ed25519 Proof:** \`${tamperRc === '0' && verifyRc === '0' ? 'VERIFIED' : 'FAILED'}\``,
+                '- **Sandbox Mode:** `unknown`',
+                '',
+                '## 2. Blast Radius',
+                '- `merge-brief.md` was not generated by the CI run. Inspect the uploaded artifact for details.',
+                '',
+                '## 3. Behavioral & Security Summary',
+                `- \`ssanj ci verify\` exit code: \`${verifyRc}\``,
+                `- Tamper verification exit code: \`${tamperRc}\``,
+                `- Policy/adversarial gate status: \`${policyFail === '0' ? 'PASS' : 'FAIL'}\``,
+                '',
+                '## 4. Reproducible Verification Command',
+                '```bash',
+                `npx @ssanj/verify ${bundleDir}`,
+                '```',
+              ].join('\n');
+            }
+
+            try {
+              const { owner, repo } = context.repo;
+              const issue_number = context.payload.pull_request.number;
+              const comments = await github.paginate(github.rest.issues.listComments, {
+                owner,
+                repo,
+                issue_number,
+                per_page: 100,
+              });
+              const existing = comments.find((c) => typeof c.body === 'string' && c.body.includes(marker));
+
+              if (existing) {
+                await github.rest.issues.updateComment({
+                  owner,
+                  repo,
+                  comment_id: existing.id,
+                  body,
+                });
+              } else {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number,
+                  body,
+                });
+              }
+            } catch (err) {
+              core.warning(`Unable to post/update PR Merge Brief comment: ${err.message}`);
+            }
+
+      - name: Enforce verification gate
+        if: always()
+        shell: bash
+        env:
+          VERIFY_RC: ${{ steps.verify.outputs.exit_code }}
+          TAMPER_RC: ${{ steps.gate.outputs.tamper_rc }}
+          POLICY_FAIL: ${{ steps.gate.outputs.policy_fail }}
+        run: |
+          if [ "${VERIFY_RC}" != "0" ] || [ "${TAMPER_RC}" != "0" ] || [ "${POLICY_FAIL}" != "0" ]; then
+            echo "::error::SSANJ CI verification failed (verify_rc=${VERIFY_RC}, tamper_rc=${TAMPER_RC}, policy_fail=${POLICY_FAIL})."
+            exit 1
+          fi
+          echo "SSANJ CI verification passed."

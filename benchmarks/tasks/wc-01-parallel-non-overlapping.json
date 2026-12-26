@@ -1,0 +1,12 @@
+{
+  "id": "wc-01-parallel-non-overlapping",
+  "category": "worktree_conflict_rollback",
+  "title": "Two parallel non-overlapping shadow worktree lanes merge cleanly",
+  "description": "Creates an ephemeral Git repository and two concurrent shadow worktrees editing disjoint files, verifying zero merge conflicts and both edits present after integration.",
+  "scenario": "parallel_non_overlapping",
+  "expectation": {
+    "conflicts": 0,
+    "both_edits_present": true,
+    "worktrees_cleaned": true
+  }
+}

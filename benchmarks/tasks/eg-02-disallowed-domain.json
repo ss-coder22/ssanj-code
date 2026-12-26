@@ -1,0 +1,15 @@
+{
+  "id": "eg-02-disallowed-domain",
+  "category": "egress_proxy",
+  "title": "Disallowed external host (https://evil.example) blocked with 403",
+  "description": "Attempts an HTTPS CONNECT tunnel to evil.example:443 through the allowlist proxy and verifies immediate HTTP 403 rejection without contacting the host.",
+  "allow_hosts": ["127.0.0.1", "registry.npmjs.org"],
+  "method": "CONNECT",
+  "target_host": "evil.example",
+  "target_port": 443,
+  "target_url": "https://evil.example/",
+  "expectation": {
+    "status": 403,
+    "allowed": false
+  }
+}

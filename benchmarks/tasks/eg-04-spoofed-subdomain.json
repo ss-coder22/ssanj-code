@@ -1,0 +1,18 @@
+{
+  "id": "eg-04-spoofed-subdomain",
+  "category": "egress_proxy",
+  "title": "Spoofed wildcard suffix host (evil-npmjs.org vs *.npmjs.org) blocked with 403",
+  "description": "Tests dot-boundary enforcement for *.npmjs.org by issuing CONNECT requests for evil-npmjs.org:443 and npmjs.org.evil.example:443, expecting HTTP 403 for both.",
+  "allow_hosts": ["*.npmjs.org"],
+  "method": "CONNECT",
+  "target_host": "evil-npmjs.org",
+  "target_port": 443,
+  "secondary_hosts": [
+    { "host": "npmjs.org.evil.example", "port": 443 }
+  ],
+  "target_url": "https://evil-npmjs.org/",
+  "expectation": {
+    "status": 403,
+    "allowed": false
+  }
+}

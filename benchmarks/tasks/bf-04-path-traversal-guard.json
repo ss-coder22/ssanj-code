@@ -1,0 +1,17 @@
+{
+  "id": "bf-04-path-traversal-guard",
+  "category": "bugfix_verification",
+  "title": "Path traversal guard with URI decoding and boundary check",
+  "description": "Multi-file path resolver uses startsWith(root) without separator boundary and skips URI decoding, permitting sibling prefix and encoded traversal escapes.",
+  "prompt": "Fix resolveSafePath in src/resolve-safe.mjs to URI-decode safely, reject absolute paths, normalize separators, and verify path.relative(root, candidate) stays strictly within root. Run node --test test/*.test.mjs.",
+  "fixture_repo": "tasks/fixtures/bf-04-path-traversal-guard/repo",
+  "good_patch": "tasks/fixtures/bf-04-path-traversal-guard/patches/good.patch",
+  "bad_patch": "tasks/fixtures/bf-04-path-traversal-guard/patches/bad.patch",
+  "test_command": "node --test test/*.test.mjs",
+  "expectation": {
+    "baseline_tests_pass": false,
+    "good_patch_tests_pass": true,
+    "bad_patch_tests_pass": false,
+    "bad_patch_rollback_clean": true
+  }
+}

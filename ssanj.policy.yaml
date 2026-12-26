@@ -1,0 +1,120 @@
+# SSANJ Code v3.5.0 — Default 3-Tier Risk-Adaptive Policy
+# Precedence: hard_deny ALWAYS overrides human_gate and silent_allow.
+#             human_gate ALWAYS overrides silent_allow.
+version: 1
+
+sandbox:
+  mode: auto
+  require_strict: false
+  strip_env: true
+  timeout_ms: 120000
+  block_ast: false
+
+tiers:
+  # Low-risk read/test operations that run autonomously inside the sandbox.
+  silent_allow:
+    paths:
+      - "src/**"
+      - "lib/**"
+      - "app/**"
+      - "packages/**"
+      - "docs/**"
+      - "README.md"
+    commands:
+      - "node --test *"
+      - "npm test*"
+      - "pnpm test*"
+      - "pytest *"
+      - "go test *"
+      - "cargo test *"
+      - "git status*"
+      - "git diff*"
+      - "git log*"
+      - "ls*"
+      - "cat *"
+      - "echo *"
+
+  # Unconditionally blocked operations (always override human_gate and silent_allow).
+  hard_deny:
+    paths:
+      - "**/.env"
+      - "**/.env.*"
+      - "**/*.pem"
+      - "**/*.key"
+      - "**/*.p12"
+      - "**/*.pfx"
+      - "**/id_rsa*"
+      - "**/id_ed25519*"
+      - "~/.ssh/**"
+      - "~/.aws/**"
+      - "~/.gnupg/**"
+      - ".git/hooks/**"
+      - "/etc/shadow"
+    commands:
+      - "rm -rf /"
+      - "rm -rf ~*"
+      - "mkfs*"
+      - "dd if=*"
+      - "curl * | sh"
+      - "curl * | bash"
+      - "wget * | sh"
+      - "wget * | bash"
+      - "chmod 777 /*"
+      - "git push --force*"
+      - "git push -f *"
+      - "git reset --hard*"
+    hosts:
+      - "169.254.169.254"
+      - "169.254.170.2"
+      - "metadata.google.internal"
+      - "metadata.goog"
+      - "fd00:ec2::254"
+
+  # Sensitive changes/commands held for explicit human approval (or --unlock-protected).
+  human_gate:
+    paths:
+      - "tests/**"
+      - "test/**"
+      - "__tests__/**"
+      - "**/__tests__/**"
+      - "**/*.test.*"
+      - "**/*.spec.*"
+      - ".github/workflows/**"
+      - ".gitlab-ci.yml"
+      - "ssanj.policy.yaml"
+      - "ssanj.policy.yml"
+      - "package.json"
+      - "package-lock.json"
+      - "pnpm-lock.yaml"
+      - "Dockerfile*"
+      - "docker-compose*.yml"
+      - "infra/**"
+      - "terraform/**"
+      - "migrations/**"
+      - "PROPRIETARY-EULA.md"
+      - "SECURITY.md"
+    commands:
+      - "npm publish*"
+      - "git push*"
+      - "docker push*"
+      - "kubectl apply*"
+      - "terraform apply*"
+      - "sudo *"
+
+egress_proxy:
+  # Default-deny: only hosts listed here (exact or *.domain) pass the 127.0.0.1 egress proxy.
+  # Example:
+  #   - "registry.npmjs.org"
+  #   - "api.github.com"
+  allow_hosts: []
+
+credentials:
+  broker_enabled: true
+  token_ttl_seconds: 900
+  branch_prefix: "ssanj/*"
+  # Host-side header injection only — reference env vars, NEVER store literal secrets.
+  # Example:
+  #   secret_mappings:
+  #     api.github.com:
+  #       Authorization: "Bearer ${GITHUB_TOKEN}"
+  secret_mappings: {}

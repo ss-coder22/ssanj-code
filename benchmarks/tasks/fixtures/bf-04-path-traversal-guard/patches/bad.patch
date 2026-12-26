@@ -1,0 +1,17 @@
+diff --git a/src/resolve-safe.mjs b/src/resolve-safe.mjs
+index 3c6ef10..4c59fc7 100644
+--- a/src/resolve-safe.mjs
++++ b/src/resolve-safe.mjs
+@@ -3,9 +3,9 @@ import { normalizeRequestPath } from './normalize.mjs';
+ 
+ export function resolveSafePath(rootDir, userPath) {
+   const root = path.resolve(rootDir);
+-  const normalized = normalizeRequestPath(userPath);
+-  const candidate = path.resolve(root, normalized);
+-  // BUG: startsWith(root) allows sibling prefix bypass (/tmp/root-secret) and misses URL-encoded traversal.
++  // REGRESSION: strips a single ../ without decoding URI components or checking separator boundary.
++  const sanitized = normalizeRequestPath(userPath).replace('../', '');
++  const candidate = path.resolve(root, sanitized);
+   if (!candidate.startsWith(root)) {
+     throw new Error('Path escapes root directory');
+   }

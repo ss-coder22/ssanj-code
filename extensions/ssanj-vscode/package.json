@@ -2,11 +2,11 @@
   "name": "ssanj-code-acp",
   "displayName": "SSANJ Code Studio (ACP · Swarm · MCP · Inline Diffs)",
   "description": "Autonomous 5-Plane coding agent in VS Code: inline per-hunk accept/reject diffs, shadow Git worktrees with checkpoint rewind, parallel subagent swarms, universal MCP marketplace, embedded LSP, and SHA-256 hash-chained audit logs.",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "icon": "icon.png",
   "publisher": "ssanj-code",
   "license": "SEE LICENSE IN LICENSE",
-  "homepage": "https://ss-coder22.github.io/ssanj-code/",
+  "homepage": "https://ss-coder22.github.io/ssanj-code",
   "repository": {
     "type": "git",
     "url": "https://github.com/ss-coder22/ssanj-code.git"
@@ -29,7 +29,6 @@
   ],
   "keywords": [
     "ssanj",
-    "orbzz",
     "ai-coding",
     "autonomous-agent",
     "inline-diff",

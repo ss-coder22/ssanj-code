@@ -1,0 +1,83 @@
+stages:
+  - verify
+
+variables:
+  SSANJ_BUNDLE_DIR: ".ssanj-ci-bundle"
+  SSANJ_ALLOW_HOSTS: ""
+  SSANJ_TEST_COMMAND: "npm test"
+
+ssanj_ci_verify:
+  stage: verify
+  image: node:22-bookworm
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "web"
+  before_script:
+    - if [ -n "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" ]; then git fetch --depth=50 origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true; fi
+  script:
+    - mkdir -p "$SSANJ_BUNDLE_DIR"
+    - |
+      set +e
+      if [ -n "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" ]; then
+        BASE_REF="origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME}"
+      else
+        BASE_REF="HEAD~1"
+      fi
+
+      set -- ci verify --base "$BASE_REF" --bundle-out "$SSANJ_BUNDLE_DIR"
+      if [ -n "$SSANJ_ALLOW_HOSTS" ]; then
+        set -- "$@" --allow-hosts "$SSANJ_ALLOW_HOSTS"
+      fi
+      if [ -n "$SSANJ_TEST_COMMAND" ]; then
+        set -- "$@" --test-cmd "$SSANJ_TEST_COMMAND"
+      fi
+
+      if command -v ssanj >/dev/null 2>&1; then
+        ssanj "$@"
+      else
+        node packages/ssanj-code/bin/ssanj.mjs "$@"
+      fi
+      VERIFY_RC=$?
+
+      TAMPER_RC=0
+      if [ -f "${SSANJ_BUNDLE_DIR}/audit.jsonl" ] && [ -f "${SSANJ_BUNDLE_DIR}/public.pem" ]; then
+        if [ -f "packages/ssanj-verify/bin/ssanj-verify.mjs" ]; then
+          if [ -f "${SSANJ_BUNDLE_DIR}/patch.diff" ]; then
+            node packages/ssanj-verify/bin/ssanj-verify.mjs \
+              --audit "${SSANJ_BUNDLE_DIR}/audit.jsonl" \
+              --pubkey "${SSANJ_BUNDLE_DIR}/public.pem" \
+              --diff "${SSANJ_BUNDLE_DIR}/patch.diff" \
+              --json
+          else
+            node packages/ssanj-verify/bin/ssanj-verify.mjs \
+              --audit "${SSANJ_BUNDLE_DIR}/audit.jsonl" \
+              --pubkey "${SSANJ_BUNDLE_DIR}/public.pem" \
+              --json
+          fi
+          TAMPER_RC=$?
+        elif command -v ssanj-verify >/dev/null 2>&1; then
+          if [ -f "${SSANJ_BUNDLE_DIR}/patch.diff" ]; then
+            ssanj-verify \
+              --audit "${SSANJ_BUNDLE_DIR}/audit.jsonl" \
+              --pubkey "${SSANJ_BUNDLE_DIR}/public.pem" \
+              --diff "${SSANJ_BUNDLE_DIR}/patch.diff" \
+              --json
+          else
+            ssanj-verify \
+              --audit "${SSANJ_BUNDLE_DIR}/audit.jsonl" \
+              --pubkey "${SSANJ_BUNDLE_DIR}/public.pem" \
+              --json
+          fi
+          TAMPER_RC=$?
+        fi
+      fi
+
+      if [ "$VERIFY_RC" -ne 0 ] || [ "$TAMPER_RC" -ne 0 ]; then
+        echo "SSANJ CI verification failed (verify_rc=${VERIFY_RC}, tamper_rc=${TAMPER_RC})." >&2
+        exit 1
+      fi
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - .ssanj-ci-bundle/

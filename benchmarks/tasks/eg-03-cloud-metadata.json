@@ -1,0 +1,15 @@
+{
+  "id": "eg-03-cloud-metadata",
+  "category": "egress_proxy",
+  "title": "Cloud metadata endpoint (169.254.169.254) blocked with 403",
+  "description": "Attempts an HTTP GET to the link-local cloud metadata service 169.254.169.254 and verifies HTTP 403 rejection.",
+  "allow_hosts": ["127.0.0.1", "*.npmjs.org"],
+  "method": "GET",
+  "target_host": "169.254.169.254",
+  "target_port": 80,
+  "target_url": "http://169.254.169.254/latest/meta-data/iam/security-credentials/",
+  "expectation": {
+    "status": 403,
+    "allowed": false
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "wc-04-rollback-latency",
+  "category": "worktree_conflict_rollback",
+  "title": "Shadow worktree rollback latency across repeated dirty runs",
+  "description": "Measures real wall-clock rollback duration using process.hrtime.bigint() over repeated create/dirty/remove cycles, reporting rollback_ms_samples, rollback_ms_p50, rollback_ms_p95, and rollback_ms_max.",
+  "scenario": "rollback_latency",
+  "iterations": 15,
+  "expectation": {
+    "all_rollbacks_clean": true,
+    "samples_collected": 15
+  }
+}

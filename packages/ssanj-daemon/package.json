@@ -1,0 +1,21 @@
+{
+  "name": "@ssanj/daemon",
+  "version": "3.5.0",
+  "description": "Headless SSANJ Code daemon, shadow Git worktree orchestrator, parallel swarm engine, and CI verifier.",
+  "type": "module",
+  "license": "SEE LICENSE IN ../../PROPRIETARY-EULA.md",
+  "homepage": "https://ss-coder22.github.io/ssanj-code",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./worktree": "./src/worktree.mjs"
+  },
+  "files": [
+    "src/"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

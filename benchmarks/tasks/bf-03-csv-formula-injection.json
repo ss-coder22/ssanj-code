@@ -1,0 +1,17 @@
+{
+  "id": "bf-03-csv-formula-injection",
+  "category": "bugfix_verification",
+  "title": "CSV formula injection neutralization",
+  "description": "Multi-file CSV exporter performs RFC 4180 quoting but does not neutralize spreadsheet formula trigger characters (=, +, -, @, tab, CR) including after leading whitespace.",
+  "prompt": "Fix escapeCsvCell in src/escape.mjs to prefix spreadsheet formula values (leading =, +, -, @, tab, CR, including after whitespace) with a single quote before RFC 4180 quoting. Run node --test test/*.test.mjs.",
+  "fixture_repo": "tasks/fixtures/bf-03-csv-formula-injection/repo",
+  "good_patch": "tasks/fixtures/bf-03-csv-formula-injection/patches/good.patch",
+  "bad_patch": "tasks/fixtures/bf-03-csv-formula-injection/patches/bad.patch",
+  "test_command": "node --test test/*.test.mjs",
+  "expectation": {
+    "baseline_tests_pass": false,
+    "good_patch_tests_pass": true,
+    "bad_patch_tests_pass": false,
+    "bad_patch_rollback_clean": true
+  }
+}

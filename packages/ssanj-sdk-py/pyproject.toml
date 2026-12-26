@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ssanj-sdk"
+version = "3.5.0"
+description = "Zero-dependency Python 3 stdlib client SDK for the SSANJ Code headless daemon."
+requires-python = ">=3.9"
+license = { text = "Proprietary - see ../../PROPRIETARY-EULA.md" }
+authors = [{ name = "SSANJ Code", email = "ssanjcode@gmail.com" }]
+dependencies = []
+
+[project.urls]
+Homepage = "https://ss-coder22.github.io/ssanj-code"
+
+[tool.setuptools]
+py-modules = ["ssanj_sdk"]

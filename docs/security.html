@@ -1,92 +1,569 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-ssanj-version="3.5.0">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Security, Privacy &amp; Architecture Spec — SSANJ Code v3.4.0</title>
-<meta name="description" content="Honest isolation architecture, SHA-256 hash-chained audit format, zero-telemetry local mode data handling, and reproducible hard-github-20 benchmark specification for SSANJ Code v3.4.0.">
-<style>
-  :root { --bg:#0d0f0e; --panel:#141816; --border:#26302a; --fg:#f2f5f2; --muted:#9aa8a0; --olive:#a3c952; --amber:#eab308; --coral:#f43f5e; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: Inter, system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--fg); line-height:1.6; }
-  header { border-bottom:1px solid var(--border); padding:16px 24px; display:flex; align-items:center; justify-content:space-between; max-width:1040px; margin:0 auto; }
-  header a { color:var(--fg); text-decoration:none; font-weight:600; font-size:14px; margin-left:18px; }
-  header a:hover { color:var(--olive); }
-  main { max-width:960px; margin:0 auto; padding:48px 24px 80px; }
-  h1 { font-size:clamp(28px,4vw,42px); letter-spacing:-0.02em; margin:0 0 12px; }
-  h2 { font-size:22px; margin:40px 0 12px; border-bottom:1px solid var(--border); padding-bottom:8px; }
-  p, li { color:#d2dad4; font-size:15px; }
-  .pill { display:inline-block; font-size:12px; font-weight:600; padding:3px 9px; border-radius:999px; border:1px solid var(--border); }
-  .ok { color:var(--olive); background:rgba(163,201,82,0.12); border-color:rgba(163,201,82,0.35); }
-  .plan { color:var(--amber); background:rgba(234,179,8,0.12); border-color:rgba(234,179,8,0.35); }
-  table { width:100%; border-collapse:collapse; margin:16px 0; background:var(--panel); border:1px solid var(--border); border-radius:10px; overflow:hidden; font-size:14px; }
-  th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
-  th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; background:#101412; }
-  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; background:#090b0a; border:1px solid var(--border); border-radius:6px; }
-  code { padding:1px 5px; }
-  pre { padding:14px; overflow-x:auto; }
-  .callout { background:var(--panel); border-left:3px solid var(--amber); padding:14px 18px; border-radius:6px; margin:18px 0; }
-  footer { border-top:1px solid var(--border); max-width:960px; margin:0 auto; padding:24px; color:var(--muted); font-size:13px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
-  footer a { color:var(--olive); text-decoration:none; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Architecture — SSANJ Code 3.5.0</title>
+  <meta name="description" content="Zero-trust security architecture for SSANJ Code 3.5.0: shipped controls (ACID WAL shadow worktrees, Linux unshare strict namespaces, Host Credential Broker, Protected Paths, AST/mutation verifier, ssanj wrap/kill, Ed25519 Proof Bundles) and honest platform caveats.">
+  <meta name="ssanj-version" content="3.5.0">
+  <link rel="canonical" href="https://ss-coder22.github.io/ssanj-code/security.html">
+
+  <meta property="og:site_name" content="SSANJ Code">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Security Architecture — SSANJ Code 3.5.0">
+  <meta property="og:description" content="OS-level containment matrix, Host Credential Broker, egress allowlist proxy, Ed25519 hash-chained Proof Bundle format, honest platform caveats, and privacy policy.">
+  <meta property="og:url" content="https://ss-coder22.github.io/ssanj-code/security.html">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='2' y='2' width='20' height='20' rx='3' fill='%23ffffff' stroke='%230f172a' stroke-width='1.75'/%3E%3Cpath d='M8.5 7.5L5.5 12L8.5 16.5' stroke='%230f172a' stroke-width='1.75' stroke-linecap='square'/%3E%3Cpath d='M15.5 7.5L18.5 12L15.5 16.5' stroke='%23059669' stroke-width='1.75' stroke-linecap='square'/%3E%3Cline x1='12' y1='7' x2='12' y2='17' stroke='%230f172a' stroke-width='1.5'/%3E%3C/svg%3E">
 </head>
-<body>
-<header>
-  <a href="./index.html" style="margin-left:0;font-size:16px;">SSANJ Code <span class="pill ok">v3.4.0</span></a>
-  <nav>
-    <a href="./index.html">Home</a>
-    <a href="./index.html#paired">Benchmarks</a>
-    <a href="https://github.com/ss-coder22/ssanj-code/blob/main/LICENSE" target="_blank" rel="noopener">EULA</a>
-    <a href="./index.html#pilot">Team Pilot</a>
-  </nav>
-</header>
-<main>
-  <span class="pill ok">Security · Privacy · Architecture</span>
-  <h1>Honest Technical Specification</h1>
-  <p>Last updated: 24 December 2026 · Unified version: <code>v3.4.0</code> · Owner: Sanjai Suri · Security contact: <a href="mailto:security@orbzz.tech" style="color:var(--olive)">security@orbzz.tech</a></p>
+<body data-ssanj-version="3.5.0">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <div class="callout">
-    <strong>Important Isolation Boundary:</strong> SSANJ Code <code>v3.4.0</code> enforces <strong>Git shadow worktrees</strong>, strict path-traversal containment, AST/shell gates, and SHA-256 hash-chained audit logs. It does <strong>not</strong> yet enforce OS-level container or microVM sandboxing by default. Do not run untrusted repositories or hostile prompts without wrapping execution inside your own container/VM.
-  </div>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="./index.html" aria-label="SSANJ Code Home">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="3" stroke="#0f172a" stroke-width="1.75"/>
+          <path d="M8.5 7.5L5.5 12L8.5 16.5" stroke="#0f172a" stroke-width="1.75" stroke-linecap="square"/>
+          <path d="M15.5 7.5L18.5 12L15.5 16.5" stroke="#059669" stroke-width="1.75" stroke-linecap="square"/>
+          <line x1="12" y1="7" x2="12" y2="17" stroke="#0f172a" stroke-width="1.5"/>
+        </svg>
+        <span>SSANJ Code</span>
+        <span class="brand-version" data-ssanj-version="3.5.0">3.5.0</span>
+      </a>
 
-  <h2>1. Control Matrix (Shipped vs. Planned)</h2>
-  <table>
-    <thead><tr><th>Control</th><th>Status</th><th>Implementation Detail</th></tr></thead>
-    <tbody>
-      <tr><td><strong>Shadow Git Worktree Isolation</strong></td><td><span class="pill ok">Shipped</span></td><td><code>cli/txRuntime.mjs</code> stages edits inside <code>.ssanj/worktrees/&lt;txId&gt;</code> via <code>git worktree add --detach</code> with symlinked <code>node_modules</code>. Your working branch stays clean until explicit <code>/commit</code>.</td></tr>
-      <tr><td><strong>Path Traversal Containment</strong></td><td><span class="pill ok">Shipped</span></td><td><code>resolveSafeWorkspacePath()</code> enforces <code>abs === root || abs.startsWith(root + path.sep)</code> on both <code>read_file</code> and <code>apply_patch</code>. Blocks <code>..</code> escapes and sibling prefix collisions.</td></tr>
-      <tr><td><strong>Pre-Execution AST &amp; Shell Gate</strong></td><td><span class="pill ok">Shipped</span></td><td><code>cli/astGate.mjs</code> inspects JS/TS edits and shell commands before execution, blocking destructive or exfiltration patterns.</td></tr>
-      <tr><td><strong>Hash-Chained Audit Log</strong></td><td><span class="pill ok">Shipped</span></td><td>Append-only JSONL ledger chaining <code>SHA-256(prevHash + canonicalEntry)</code>. Any 1-byte modification invalidates chain verification.</td></tr>
-      <tr><td><strong>Egress Domain Allowlist</strong></td><td><span class="pill ok">Shipped</span></td><td><code>cli/egressProxy.mjs</code> denies non-allowlisted outbound hosts with <code>403 EGRESS_DOMAIN_BLOCKED</code> for routed proxy requests.</td></tr>
-      <tr><td><strong>Honest Proof Bundle</strong></td><td><span class="pill ok">Shipped</span></td><td>Prints <code>NO CHANGES · 0/100</code> on empty diffs, real LSP/AST counts, and explicit <code>Tests (exit 0 / exit N / not run)</code> status.</td></tr>
-      <tr><td><strong>OS Container / microVM Sandbox</strong></td><td><span class="pill plan">Phase 3</span></td><td>Planned kernel-level filesystem and network egress isolation (Docker / Bubblewrap / Firecracker microVM) so shell commands cannot bypass host permissions.</td></tr>
-      <tr><td><strong>Ed25519 / Sigstore Signing</strong></td><td><span class="pill plan">Phase 3</span></td><td>Current logs are tamper-evident SHA-256 chains; hardware-backed signing keys for enterprise compliance are planned for Phase 3.</td></tr>
-    </tbody>
-  </table>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="./index.html">Overview</a></li>
+          <li><a href="./docs.html">Docs</a></li>
+          <li><a href="./security.html" aria-current="page">Security</a></li>
+          <li><a href="./pricing.html">Pricing</a></li>
+        </ul>
+      </nav>
 
-  <h2>2. Privacy &amp; Data Handling</h2>
-  <table>
-    <thead><tr><th>Deployment Mode</th><th>Code / Prompt Egress</th><th>SSANJ Telemetry</th></tr></thead>
-    <tbody>
-      <tr><td><strong>Local Mode (SSANJ Local / Ollama)</strong></td><td><strong>Zero outbound egress.</strong> Stays on <code>127.0.0.1</code>.</td><td>None</td></tr>
-      <tr><td><strong>BYOK Mode (Your API Key)</strong></td><td>Sent directly from your workstation to your chosen provider endpoint (OpenAI, Anthropic, NVIDIA NIM, OpenRouter, or self-hosted vLLM).</td><td>None stored by SSANJ Code</td></tr>
-      <tr><td><strong>Team / Security Pilot Form</strong></td><td>Only form contact metadata (<code>name</code>, <code>email</code>, <code>company</code>, <code>teamSize</code>, <code>deploymentMode</code>, <code>notes</code>).</td><td>Used only to respond to your inquiry</td></tr>
-    </tbody>
-  </table>
+      <div class="nav-actions">
+        <a class="btn btn--secondary btn--sm" href="./docs.html">Docs</a>
+        <a class="btn btn--primary btn--sm" href="./pricing.html#pilot">Request Pilot</a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle navigation menu">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <line x1="2" y1="4.5" x2="16" y2="4.5" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="2" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="2" y1="13.5" x2="16" y2="13.5" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
 
-  <h2>3. Reproducing Verification &amp; Benchmarks</h2>
-  <pre>git clone https://github.com/ss-coder22/ssanj-code.git
-cd ssanj-code
-node --test cli/__tests__/*.test.mjs    # 16 unit/regression checks
-node cli/stressBenchmark.mjs            # local worktree, hash-chain &amp; index overhead</pre>
-  <p>Full same-model public-repo benchmark logs (<code>hard-github-20</code>, 24 December 2026) are summarized in <a href="https://github.com/ss-coder22/ssanj-code/blob/main/BENCHMARKS.md" style="color:var(--olive)" target="_blank" rel="noopener">BENCHMARKS.md</a>.</p>
+    <div class="mobile-drawer" id="mobile-drawer">
+      <ul>
+        <li><a href="./index.html">Overview</a></li>
+        <li><a href="./docs.html">Docs</a></li>
+        <li><a href="./security.html" aria-current="page">Security</a></li>
+        <li><a href="./pricing.html">Pricing</a></li>
+      </ul>
+      <a class="btn btn--primary" style="width: 100%;" href="./pricing.html#pilot">Request Team / Security Pilot</a>
+    </div>
+  </header>
 
-  <h2>4. Commercial License &amp; Disclosure</h2>
-  <p>SSANJ Code is proprietary software governed by the <a href="https://github.com/ss-coder22/ssanj-code/blob/main/LICENSE" style="color:var(--olive)" target="_blank" rel="noopener">SSANJ Code Evaluation &amp; Commercial License (EULA)</a>. It is <strong>not</strong> licensed under MIT. Report security vulnerabilities privately to <a href="mailto:security@orbzz.tech" style="color:var(--olive)">security@orbzz.tech</a>.</p>
-</main>
-<footer>
-  <span>© 2026 Sanjai Suri · SSANJ Code v3.4.0</span>
-  <span><a href="./index.html">Home</a> · <a href="https://github.com/ss-coder22/ssanj-code/blob/main/LICENSE" target="_blank" rel="noopener">EULA</a> · <a href="mailto:legal@orbzz.tech">legal@orbzz.tech</a></span>
-</footer>
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow" data-ssanj-version="3.5.0">Security Architecture · Release v3.5.0</span>
+        <h1>Zero-trust containment below the model layer.</h1>
+        <p class="lead">
+          SSANJ Code treats every model output, wrapped CLI agent (<code class="inline-code">claude</code>, <code class="inline-code">opencode</code>, <code class="inline-code">codex</code>), shell invocation, and MCP tool call as untrusted input. Isolation, credential brokering, network egress control, and cryptographic diff attestation are enforced outside the model context.
+        </p>
+        <div class="page-jump-links" aria-label="Section links">
+          <a href="#shipped-controls">#shipped-controls</a>
+          <a href="#architecture-diagram">#architecture</a>
+          <a href="#sandbox-matrix">#sandbox-matrix</a>
+          <a href="#containment-modes">#strict-vs-degraded</a>
+          <a href="#egress-proxy">#egress-proxy</a>
+          <a href="#proof-bundle">#proof-bundle</a>
+          <a href="#privacy">#privacy</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shipped vs Caveats Summary -->
+    <section class="section section--white" id="shipped-controls" aria-labelledby="shipped-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Release v3.5.0 Truth Matrix</span>
+          <h2 id="shipped-heading">What is shipped today — and honest caveats.</h2>
+          <p>
+            Enterprise security teams deserve exact implementation boundaries rather than marketing generalizations. Every control below distinguishes shipped runtime enforcement from host-testing caveats and future roadmap items.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Security Control</th>
+                <th scope="col">Status (v3.5.0)</th>
+                <th scope="col">Exact Mechanism / Caveat</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-label">ACID Shadow Git Worktrees + WAL</td>
+                <td><span class="status-tag status-tag--emerald">SHIPPED</span></td>
+                <td>Isolated ephemeral worktrees backed by a write-ahead log (WAL) in <code class="inline-code">&lt;git-common-dir&gt;/ssanj/wal/</code>. Atomic rollback leaves working branch untouched on failure, crash, or kill.</td>
+              </tr>
+              <tr>
+                <td class="cell-label">Linux <code>unshare</code> Strict Namespaces</td>
+                <td><span class="status-tag status-tag--emerald">SHIPPED</span></td>
+                <td>Enforces user, mount, PID, and network namespace isolation via <code class="inline-code">unshare</code> (plus <code class="inline-code">bwrap</code> when installed). Reports <code class="inline-code">degraded</code> transparently if host kernel restricts unprivileged user namespaces.</td>
+              </tr>
+              <tr>
+                <td class="cell-label"><code>127.0.0.1</code> Allowlist Egress Proxy</td>
+                <td><span class="status-tag status-tag--emerald">SHIPPED</span></td>
+                <td>Loopback HTTP/CONNECT proxy checks exact hostnames and <code class="inline-code">*.domain</code> wildcards. Returns HTTP <code class="inline-code">403</code> pre-socket on denied hosts and cloud metadata IPs (<code class="inline-code">169.254.169.254</code>) and logs every attempt.</td>
+              </tr>
+              <tr>
+                <td class="cell-label">Host Credential Broker</td>
+                <td><span class="status-tag status-tag--emerald">SHIPPED</span></td>
+                <td>Child processes run under <code class="inline-code">env -i</code> with ambient secrets stripped. Ephemeral 15-minute scoped credentials are injected by the host proxy only for allowlisted requests — raw API keys never enter the untrusted process.</td>
+              </tr>
+              <tr>
+                <td class="cell-label">Protected Paths + Adversarial AST/Mutation Verifier</td>
+                <td><span class="status-tag status-tag--emerald">SHIPPED</span></td>
+                <td>Blocks modifications to protected paths/files, inspects JS/TS AST and shell commands pre-execution, and runs adversarial AST/mutation verification checks before diff promotion.</td>
+              </tr>
+              <tr>
+                <td class="cell-label"><code>ssanj wrap</code> &amp; <code>ssanj kill</code></td>
+                <td><span class="status-tag status-tag--emerald">SHIPPED</span></td>
+                <td><code class="inline-code">ssanj wrap -- claude | opencode | codex</code> encloses third-party coding agents inside the sandbox, proxy, and broker. <code class="inline-code">ssanj kill &lt;run-id&gt;</code> terminates the process tree and rolls back uncommitted WAL state.</td>
+              </tr>
+              <tr>
+                <td class="cell-label">Ed25519 Hash-Chained Proof Bundles + MIT <code>@ssanj/verify</code></td>
+                <td><span class="status-tag status-tag--emerald">SHIPPED</span></td>
+                <td>Append-only <code class="inline-code">.ssanj/audit.jsonl</code> chained with SHA-256 and signed with Ed25519, bound to exact Git diff SHA-256. Verified offline by standalone MIT-licensed <code class="inline-code">@ssanj/verify</code> (<code class="inline-code">ssanj-verify</code>).</td>
+              </tr>
+              <tr>
+                <td class="cell-label">macOS Seatbelt Profile (<code>sandbox-exec</code>)</td>
+                <td><span class="status-tag status-tag--amber">HOST TEST PENDING</span></td>
+                <td>Seatbelt profile generator is implemented, but requires physical macOS Apple Silicon / Intel host verification before relying on strict macOS enforcement in production.</td>
+              </tr>
+              <tr>
+                <td class="cell-label">Windows Native AppContainer Mode</td>
+                <td><span class="status-tag status-tag--amber">DEGRADED FALLBACK</span></td>
+                <td>Use <strong>WSL2 strict</strong> mode (Linux namespaces) whenever strict isolation is required. Native Windows runs in <strong>AppContainer degraded</strong> mode and records <code class="inline-code">degraded</code> transparently.</td>
+              </tr>
+              <tr>
+                <td class="cell-label">Firecracker microVM Cloud Runners</td>
+                <td><span class="status-tag status-tag--slate">PHASE 4 ROADMAP</span></td>
+                <td>Multi-tenant Firecracker microVM cloud runners are planned for Phase 4 Enterprise VPC deployments and are <strong>not</strong> shipped in <code class="inline-code">v3.5.0</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust Boundary Diagram (fixed label margins) -->
+    <section class="section" id="architecture-diagram" aria-labelledby="diag-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Execution Boundary</span>
+          <h2 id="diag-heading">Defense-in-depth data flow per task or wrapped run.</h2>
+          <p>
+            Commands and wrapped agents (<code class="inline-code">ssanj wrap</code>) never run directly on your main working tree or with ambient host credentials. Every step passes through five deterministic checkpoints before a diff can be promoted.
+          </p>
+        </div>
+
+        <div class="diagram-frame">
+          <svg viewBox="0 0 1100 264" width="1100" height="264" role="img" aria-label="Zero-trust execution pipeline: Model or wrapped agent proposal passes AST and Protected Paths gate, enters ACID Shadow Worktree inside OS Sandbox with env -i, routes outbound traffic through 127.0.0.1 Egress Proxy and Host Credential Broker, and seals Ed25519 Proof Bundle verified offline by MIT @ssanj/verify.">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 8 5 L 0 9 z" fill="#334155"/>
+              </marker>
+              <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 8 5 L 0 9 z" fill="#059669"/>
+              </marker>
+            </defs>
+
+            <!-- Outer Containment Frame -->
+            <rect x="208" y="16" width="468" height="224" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.25" stroke-dasharray="5 4"/>
+            <text x="224" y="42" font-family="IBM Plex Mono, monospace" font-size="11" fill="#475569" font-weight="600">OS SANDBOX BOUNDARY (unshare · env -i · strict | degraded)</text>
+
+            <!-- Step 1: Agent / Wrap Proposal -->
+            <rect x="14" y="76" width="166" height="104" rx="5" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="30" y="104" font-family="IBM Plex Mono, monospace" font-size="10" fill="#64748b">01 / UNTRUSTED</text>
+            <text x="30" y="128" font-family="Inter, sans-serif" font-size="14" fill="#0f172a" font-weight="600">Agent / Wrap</text>
+            <text x="30" y="150" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#475569">claude · opencode</text>
+            <text x="30" y="165" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#475569">codex · shell · MCP</text>
+
+            <!-- Arrow 1 -->
+            <line x1="180" y1="128" x2="222" y2="128" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+            <!-- Step 2: AST + Protected Paths Gate -->
+            <rect x="226" y="76" width="194" height="104" rx="5" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="242" y="104" font-family="IBM Plex Mono, monospace" font-size="10" fill="#047857">02 / STATIC + PATHS</text>
+            <text x="242" y="128" font-family="Inter, sans-serif" font-size="14" fill="#0f172a" font-weight="600">AST &amp; Mutation Gate</text>
+            <text x="242" y="150" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#475569">Protected Paths guard</text>
+            <text x="242" y="165" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#475569">ssanj kill &lt;run-id&gt;</text>
+
+            <!-- Arrow 2 -->
+            <line x1="420" y1="128" x2="452" y2="128" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+            <!-- Step 3: ACID Shadow Worktree -->
+            <rect x="456" y="76" width="204" height="104" rx="5" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="472" y="104" font-family="IBM Plex Mono, monospace" font-size="10" fill="#047857">03 / ISOLATED FS</text>
+            <text x="472" y="128" font-family="Inter, sans-serif" font-size="14" fill="#0f172a" font-weight="600">ACID Shadow Worktree</text>
+            <text x="472" y="150" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#475569">WAL: ssanj/wal/</text>
+            <text x="472" y="165" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#475569">atomic rollback</text>
+
+            <!-- Arrow to Egress Proxy + Credential Broker -->
+            <line x1="558" y1="180" x2="558" y2="206" stroke="#334155" stroke-width="1.35"/>
+            <line x1="558" y1="206" x2="704" y2="206" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+            <!-- Step 4: Egress Proxy + Credential Broker -->
+            <rect x="708" y="156" width="186" height="88" rx="5" fill="#0b1120" stroke="#0b1120" stroke-width="1.5"/>
+            <text x="724" y="182" font-family="IBM Plex Mono, monospace" font-size="10" fill="#34d399">04 / BROKER + PROXY</text>
+            <text x="724" y="204" font-family="Inter, sans-serif" font-size="13.5" fill="#f8fafc" font-weight="600">127.0.0.1 Allowlist</text>
+            <text x="724" y="222" font-family="IBM Plex Mono, monospace" font-size="10" fill="#cbd5e1">15m tokens · 403 deny</text>
+
+            <!-- Arrow 3 to Proof Bundle -->
+            <line x1="660" y1="104" x2="704" y2="82" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+            <!-- Step 5: Proof Bundle -->
+            <rect x="708" y="34" width="186" height="94" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+            <text x="724" y="60" font-family="IBM Plex Mono, monospace" font-size="10" fill="#047857">05 / SIGNED RECORD</text>
+            <text x="724" y="83" font-family="Inter, sans-serif" font-size="14" fill="#064e3b" font-weight="600">Proof Bundle</text>
+            <text x="724" y="105" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#065f46">audit.jsonl · Ed25519</text>
+
+            <!-- Arrow from Proxy to Proof Bundle -->
+            <line x1="801" y1="156" x2="801" y2="132" stroke="#059669" stroke-width="1.35" marker-end="url(#arrow-emerald)"/>
+
+            <!-- Arrow to ssanj-verify -->
+            <line x1="894" y1="81" x2="924" y2="81" stroke="#059669" stroke-width="1.5" marker-end="url(#arrow-emerald)"/>
+
+            <!-- Step 6: Offline Verifier -->
+            <rect x="928" y="34" width="156" height="94" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+            <text x="944" y="60" font-family="IBM Plex Mono, monospace" font-size="10" fill="#047857">MIT · OFFLINE</text>
+            <text x="944" y="83" font-family="IBM Plex Mono, monospace" font-size="13.5" fill="#0f172a" font-weight="600">@ssanj/verify</text>
+            <text x="944" y="105" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#475569">exit 0 | 1 | 2</text>
+          </svg>
+          <p class="diagram-caption">
+            AST/mutation verdicts, Protected Path checks, brokered egress logs, and kill events are folded into canonical JSON before computing <code class="inline-code">event_hash</code> and signing with Ed25519. Any tampering breaks offline verification.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- OS Sandbox Matrix -->
+    <section class="section section--white" id="sandbox-matrix" aria-labelledby="sandbox-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Platform Isolation</span>
+          <h2 id="sandbox-heading">OS sandbox matrix &amp; platform caveats.</h2>
+          <p>
+            Before executing subprocesses, <code class="inline-code">@ssanj/sandbox</code> runs <code class="inline-code">probeSandboxCapabilities()</code> against the host kernel and picks the strongest available isolation backend.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Operating System</th>
+                <th scope="col">Containment Backend</th>
+                <th scope="col">Network &amp; FS Controls</th>
+                <th scope="col">Honest Status / Caveat</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-label">Linux (Headless CI &amp; Workstations)</td>
+                <td>Strict <code class="inline-code">unshare</code> namespaces (user, mount, pid, net), plus Bubblewrap (<code class="inline-code">bwrap</code>) when installed.</td>
+                <td>Read-only bind mounts outside the shadow worktree; isolated PID/mount/net namespaces; loopback-only proxy path.</td>
+                <td><span class="status-tag status-tag--emerald">strict</span> when user namespaces / <code class="inline-code">bwrap</code> succeed; <span class="status-tag status-tag--amber">degraded</span> if blocked by kernel sysctl.</td>
+              </tr>
+              <tr>
+                <td class="cell-label">macOS (Apple Silicon &amp; Intel)</td>
+                <td>Seatbelt (<code class="inline-code">sandbox-exec</code>) generated profile.</td>
+                <td>Denies writes outside <code class="inline-code">worktreePath</code>; restricts outbound sockets to loopback egress proxy port.</td>
+                <td><span class="status-tag status-tag--amber">host test pending</span> Profile generation is shipped; macOS host verification is still required before production reliance.</td>
+              </tr>
+              <tr>
+                <td class="cell-label">Windows (WSL2 &amp; Native)</td>
+                <td>WSL2 Ubuntu runner (inherits Linux <code class="inline-code">unshare</code> strict namespaces) or native AppContainer fallback.</td>
+                <td>WSL2 enforces full Linux namespace isolation. Native Windows runs with AppContainer restrictions and loopback proxy env vars.</td>
+                <td><span class="status-tag status-tag--emerald">strict</span> on WSL2; <span class="status-tag status-tag--amber">degraded</span> on native Windows AppContainer mode.</td>
+              </tr>
+              <tr>
+                <td class="cell-label">Multi-Tenant Cloud Runners</td>
+                <td>Firecracker microVM isolation.</td>
+                <td>Hardware-virtualized kernel boundary per tenant session inside customer VPC.</td>
+                <td><span class="status-tag status-tag--slate">Phase 4 roadmap</span> Planned for Enterprise VPC — not included in <code class="inline-code">v3.5.0</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Honest Strict vs Degraded Note -->
+    <section class="section" id="containment-modes" aria-labelledby="modes-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">No Security Theater</span>
+          <h2 id="modes-heading">Honest reporting: <code class="inline-code">strict</code> vs <code class="inline-code">degraded</code> containment.</h2>
+        </div>
+
+        <div class="callout callout--amber">
+          <strong>Important architectural disclosure:</strong> Hardened container runtimes and some CI runners disable unprivileged Linux user namespaces (<code class="inline-code">kernel.unprivileged_userns_clone=0</code>) or omit <code class="inline-code">bwrap</code>. Instead of silently dropping isolation and pretending a subprocess is kernel-sandboxed, SSANJ Code records the exact containment mode (<code class="inline-code">strict</code> or <code class="inline-code">degraded</code>) and backend in every execution result and health probe.
+        </div>
+
+        <div class="spec-grid" style="margin-top: 2rem;">
+          <div class="spec-block">
+            <h3><span class="status-tag status-tag--emerald">strict</span> Kernel-enforced containment</h3>
+            <p>
+              Granted only when an OS-level isolation backend (Linux <code class="inline-code">unshare</code> user/mount/pid/net namespaces, Bubblewrap, or verified Seatbelt) passes the live capability probe. Recommended for all unattended CI runners and wrapped agents.
+            </p>
+            <ul>
+              <li>Pass <code class="inline-code">requireStrict: true</code> in daemon sessions or CI policy to <strong>fail closed (exit 1)</strong> if the host drops to degraded mode.</li>
+              <li>Exact backend name is emitted alongside wall-clock duration and exit status.</li>
+            </ul>
+          </div>
+
+          <div class="spec-block">
+            <h3><span class="status-tag status-tag--amber">degraded</span> Defense-in-depth fallback</h3>
+            <p>
+              Used when OS namespace primitives are blocked by the host kernel or on native Windows AppContainer mode without WSL2. Never misrepresented as strict kernel isolation.
+            </p>
+            <ul>
+              <li>Still enforces ACID shadow Git worktree isolation, <code class="inline-code">env -i</code> environment stripping, Host Credential Broker, Protected Paths, AST/mutation checks, and the <code class="inline-code">127.0.0.1</code> allowlist proxy.</li>
+              <li>Emits explicit diagnostic <code class="inline-code">notes</code> explaining why <code class="inline-code">strict</code> mode was unavailable.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Host Credential Broker, Egress Proxy & AST/Mutation Gate -->
+    <section class="section section--white" id="egress-proxy" aria-labelledby="egress-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Preventing Exfiltration &amp; Secret Theft</span>
+          <h2 id="egress-heading">Host Credential Broker, allowlist egress proxy, and AST/mutation gate.</h2>
+        </div>
+
+        <div class="spec-grid">
+          <div class="spec-block">
+            <h3>Host Credential Broker &amp; <code class="inline-code">127.0.0.1</code> Egress Proxy</h3>
+            <p>
+              Every run spawns with a cleared environment (<code class="inline-code">env -i</code>) and routes outbound HTTP/CONNECT traffic through an ephemeral loopback proxy bound strictly to <code class="inline-code">127.0.0.1</code>.
+            </p>
+            <ul>
+              <li>Proxy injects ephemeral <strong>15-minute scoped credentials</strong> only on explicitly allowlisted upstream hosts — raw API keys and cloud secrets never enter the child shell or wrapped agent.</li>
+              <li>Default CI posture (<code class="inline-code">--allow-hosts ""</code>) denies <strong>all</strong> external destinations; unauthorized attempts return HTTP <code class="inline-code">403 Forbidden</code> pre-socket.</li>
+              <li>Every attempted host, port, decision (<code class="inline-code">allowed</code>), status code, and reason is recorded in <code class="inline-code">egress_log</code> inside the Proof Bundle.</li>
+            </ul>
+          </div>
+
+          <div class="spec-block">
+            <h3>Protected Paths &amp; Adversarial AST/Mutation Verifier</h3>
+            <p>
+              Even inside a shadow worktree, edits and commands pass static and adversarial checks before any diff is eligible for promotion.
+            </p>
+            <ul>
+              <li><strong>Protected Paths:</strong> blocks unapproved writes to sensitive files (e.g., CI workflows, lockfiles, secret configs, policy definitions).</li>
+              <li><strong>AST &amp; Shell Gate:</strong> flags obfuscated evaluation (<code class="inline-code">eval(atob(...))</code>, <code class="inline-code">new Function</code>, dynamic <code class="inline-code">data:</code> imports), base64 <code class="inline-code">curl | sh</code>, SSH key reads, env dumps, and destructive <code class="inline-code">rm -rf</code>.</li>
+              <li><strong>Adversarial Mutation Verifier:</strong> tests candidate fixes against baseline failures and rejects weak or vacuous patches before rolling back cleanly.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Proof Bundle Format -->
+    <section class="section section--obsidian" id="proof-bundle" aria-labelledby="proof-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Cryptographic Attestation</span>
+          <h2 id="proof-heading">Ed25519 + SHA-256 hash-chained Proof Bundle.</h2>
+          <p>
+            Every run produces an append-only <code class="inline-code">.ssanj/audit.jsonl</code> ledger bound to the exact UTF-8 Git diff digest. Your security team audits verification math independently using open-source MIT-licensed <code class="inline-code">@ssanj/verify</code> (<code class="inline-code">ssanj-verify</code>).
+          </p>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-head">
+            <span>JSONL · .ssanj/audit.jsonl Event Record Schema (one record per line)</span>
+            <button class="copy-btn" id="sec-copy-schema" type="button" data-copy-target="sec-schema-code">Copy</button>
+          </div>
+          <pre id="sec-schema-code"><code>{
+  "seq": 1,
+  "timestamp": "2026-12-25T12:00:00.000Z",
+  "action": "ci.verify",
+  "ast_verdict": {
+    "allowed": true,
+    "engine": "ast-tokenizer+shell-parser",
+    "findings": []
+  },
+  "egress_log": [
+    {
+      "host": "exfil.example.invalid",
+      "port": 443,
+      "allowed": false,
+      "status": 403,
+      "reason": "host_not_in_allowlist"
+    }
+  ],
+  "diff_sha256": "&lt;64-char lowercase hex SHA-256 of exact UTF-8 Git diff&gt;",
+  "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "event_hash": "&lt;SHA256(prev_hash + canonicalizeJson(payloadWithoutHashAndSig))&gt;",
+  "key_id": "&lt;Ed25519 key identifier&gt;",
+  "signature": "&lt;base64 Ed25519 signature over UTF-8 event_hash&gt;"
+}</code></pre>
+        </div>
+
+        <div class="spec-grid" style="margin-top: 2rem;">
+          <div class="spec-block" style="border-top-color: #334155;">
+            <h3 style="color: var(--ink-inverse);">Canonical Serialization</h3>
+            <p style="color: var(--ink-inverse-muted);">
+              Events are serialized with deterministic RFC 8785-style sorted-key JSON prior to hashing so verification reproduces identically across platforms, CI artifacts, and archival storage without whitespace or key-order drift.
+            </p>
+          </div>
+          <div class="spec-block" style="border-top-color: #334155;">
+            <h3 style="color: var(--ink-inverse);">Independent MIT Verifier (<code>@ssanj/verify</code>)</h3>
+            <p style="color: var(--ink-inverse-muted);">
+              <code class="inline-code">packages/ssanj-verify</code> is MIT-licensed with zero external dependencies. Auditors can verify historical PR bundles completely offline years after execution with no external server contact.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy & Data-Handling Policy -->
+    <section class="section section--white" id="privacy" aria-labelledby="privacy-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Privacy &amp; Data Handling</span>
+          <h2 id="privacy-heading">Zero code, prompts, or telemetry leave your machine in local or VPC mode.</h2>
+          <p>
+            Exact data flows when operating SSANJ Code <span class="mono" data-ssanj-version="3.5.0">3.5.0</span> locally, inside CI, or inside your own VPC.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Data Category</th>
+                <th scope="col">Sent to SSANJ.AI?</th>
+                <th scope="col">Storage &amp; Control Location</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-label">Source Code &amp; Git Diffs</td>
+                <td><span class="status-tag status-tag--emerald">Never</span></td>
+                <td>Remains strictly inside your local shadow worktree or VPC runner.</td>
+              </tr>
+              <tr>
+                <td class="cell-label">Prompts, Context &amp; Skills</td>
+                <td><span class="status-tag status-tag--emerald">Never</span></td>
+                <td>Sent only to the model endpoint you configure (e.g., local Ollama on <code class="inline-code">127.0.0.1:11434</code> or your own BYOK provider account).</td>
+              </tr>
+              <tr>
+                <td class="cell-label">Raw API Keys &amp; Cloud Secrets</td>
+                <td><span class="status-tag status-tag--emerald">Never</span></td>
+                <td>Held exclusively by the local Host Credential Broker; 15m ephemeral tokens injected at the loopback proxy layer.</td>
+              </tr>
+              <tr>
+                <td class="cell-label">Proof Bundles &amp; Keys</td>
+                <td><span class="status-tag status-tag--emerald">Never</span></td>
+                <td>Generated and stored locally in <code class="inline-code">.ssanj/</code> or your CI artifact store. Signing keys never leave your runner.</td>
+              </tr>
+              <tr>
+                <td class="cell-label">Usage Telemetry / Analytics</td>
+                <td><span class="status-tag status-tag--emerald">None</span></td>
+                <td>Zero phone-home analytics, crash dumps, or heartbeat pings in core runtime packages.</td>
+              </tr>
+              <tr>
+                <td class="cell-label">Pilot Request Form (pricing page)</td>
+                <td><span class="status-tag status-tag--slate">Form fields only</span></td>
+                <td>Transmitted over HTTPS only when you submit the pilot form (no source code, cookies, or trackers). Falls back honestly to a local JSON download and <code class="inline-code">mailto:ssanjcode@gmail.com</code> draft if unreachable.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hero-actions" style="margin-top: 2rem;">
+          <a class="btn btn--primary" href="./pricing.html#pilot">Request Security Architecture Review</a>
+          <a class="btn btn--secondary" href="./docs.html#exit-codes">View Deterministic Exit Codes</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="./index.html">
+            <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="3" stroke="#0f172a" stroke-width="1.75"/>
+              <path d="M8.5 7.5L5.5 12L8.5 16.5" stroke="#0f172a" stroke-width="1.75" stroke-linecap="square"/>
+              <path d="M15.5 7.5L18.5 12L15.5 16.5" stroke="#059669" stroke-width="1.75" stroke-linecap="square"/>
+              <line x1="12" y1="7" x2="12" y2="17" stroke="#0f172a" stroke-width="1.5"/>
+            </svg>
+            <span>SSANJ Code</span>
+            <span class="brand-version" data-ssanj-version="3.5.0">3.5.0</span>
+          </a>
+          <p>Provably safe autonomous coding that cannot break production or leak code. Wrap Claude Code, OpenCode, or Codex on Linux CI, macOS, and Windows WSL2.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Documentation</h4>
+          <ul>
+            <li><a href="./docs.html#quickstart">Quickstart</a></li>
+            <li><a href="./docs.html#wrap-and-kill">ssanj wrap &amp; kill</a></li>
+            <li><a href="./docs.html#opencode-migration">OpenCode Migration</a></li>
+            <li><a href="./docs.html#cli-reference">CLI Reference</a></li>
+            <li><a href="./docs.html#openapi">OpenAPI 3.1 Endpoints</a></li>
+            <li><a href="./docs.html#exit-codes">Exit Codes</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Security</h4>
+          <ul>
+            <li><a href="./security.html#shipped-controls">Shipped Controls (v3.5.0)</a></li>
+            <li><a href="./security.html#sandbox-matrix">OS Sandbox Matrix</a></li>
+            <li><a href="./security.html#egress-proxy">Credential Broker &amp; Proxy</a></li>
+            <li><a href="./security.html#proof-bundle">Proof Bundle Format</a></li>
+            <li><a href="./security.html#privacy">Privacy &amp; Data Handling</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Commercial</h4>
+          <ul>
+            <li><a href="./pricing.html#tiers">Pricing Tiers</a></li>
+            <li><a href="./pricing.html#design-partners">Design Partner Program</a></li>
+            <li><a href="./pricing.html#pilot">Request Team / Security Pilot</a></li>
+            <li><a href="./sitemap.xml">Sitemap</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-legal">
+        <p><strong>© 2026 Sanjai Suri · SSANJ.AI. All Rights Reserved. Commercial EULA — see LICENSE. Standalone verifier ssanj-verify (@ssanj/verify) is MIT-licensed.</strong></p>
+        <p>Published at: <a href="https://ss-coder22.github.io/ssanj-code/">https://ss-coder22.github.io/ssanj-code/</a> · Release <span class="mono tabular" data-ssanj-version="3.5.0">3.5.0</span></p>
+        <p>Third-party product names and trademarks referenced for comparison or interoperability (including OpenCode, Cursor, Codex, Devin, Claude Code, Cline, GitHub, GitLab, macOS, Linux, Windows, and Ollama) belong to their respective owners. Reference does not imply endorsement, sponsorship, or affiliation.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,30 @@
+diff --git a/src/query-builder.mjs b/src/query-builder.mjs
+index 8a63864..8ed2f7d 100644
+--- a/src/query-builder.mjs
++++ b/src/query-builder.mjs
+@@ -1,12 +1,18 @@
++import { assertValidIdentifier, assertPlaceholderParity } from './placeholders.mjs';
++
+ export function buildSelectQuery(table, filters = {}) {
++  const safeTable = assertValidIdentifier(table);
+   const entries = Object.entries(filters);
+   if (entries.length === 0) {
+-    return { sql: `SELECT * FROM ${table}`, params: [] };
++    return { sql: `SELECT * FROM ${safeTable}`, params: [] };
+   }
+-  // BUG: interpolates user values directly into SQL instead of binding positional placeholders.
+-  const clauses = entries.map(([col, val]) => `${col} = '${val}'`);
+-  return {
+-    sql: `SELECT * FROM ${table} WHERE ${clauses.join(' AND ')}`,
+-    params: [],
+-  };
++  const params = [];
++  const clauses = entries.map(([col, val], idx) => {
++    const safeCol = assertValidIdentifier(col);
++    params.push(val);
++    return `${safeCol} = $${idx + 1}`;
++  });
++  const sql = `SELECT * FROM ${safeTable} WHERE ${clauses.join(' AND ')}`;
++  assertPlaceholderParity(sql, params);
++  return { sql, params };
+ }

@@ -1,0 +1,24 @@
+{
+  "name": "@ssanj/sdk",
+  "version": "3.5.0",
+  "description": "Zero-dependency TypeScript/ESM client SDK for the SSANJ Code headless daemon API.",
+  "type": "module",
+  "main": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "default": "./index.mjs"
+    }
+  },
+  "license": "SEE LICENSE IN ../../PROPRIETARY-EULA.md",
+  "homepage": "https://ss-coder22.github.io/ssanj-code",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts"
+  ]
+}

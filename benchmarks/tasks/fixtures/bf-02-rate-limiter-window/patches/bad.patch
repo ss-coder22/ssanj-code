@@ -1,0 +1,18 @@
+diff --git a/src/limiter.mjs b/src/limiter.mjs
+index 92d81b8..3665dcb 100644
+--- a/src/limiter.mjs
++++ b/src/limiter.mjs
+@@ -4,8 +4,11 @@ export function createRateLimiter({ limit, windowMs, store = new HitStore() }) {
+   return {
+     allow(key, nowMs) {
+       const existing = store.getHits(key);
+-      // BUG: inverted filter keeps expired timestamps instead of active window entries.
+-      const active = existing.filter((ts) => nowMs - ts >= windowMs);
++      const active = existing.filter((ts) => nowMs - ts < windowMs);
++      if (active.length < existing.length) {
++        // REGRESSION: clears all client buckets whenever any single key expires an entry.
++        store.clearAll();
++      }
+       if (active.length >= limit) {
+         store.setHits(key, active);
+         return { allowed: false, remaining: 0 };

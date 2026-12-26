@@ -45,6 +45,15 @@ import {
   normalizeToolDispatch,
   toOpenAiTools,
 } from "./toolCalling.mjs";
+import {
+  ensureShadowNodeModulesSymlink,
+  executeSandboxedCommand,
+  formatSandboxModeLabel,
+  getSandboxStatus,
+  guardProtectedWrite,
+} from "./sandboxBridge.mjs";
+import { inspectDiffAdversarial, runMutationSanityCheck } from "./adversarialVerifier.mjs";
+import { ProofWriter } from "./proofWriter.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -95,6 +104,10 @@ function parseCliArgs(argv) {
     gear: "guided",
     sessionId: null,
     printPrompt: null,
+    unlockProtected: false,
+    requireStrictSandbox: false,
+    mutationCheck: false,
+    bundleOut: null,
     dotsInbox: false,
     doctor: false,
     demoRun: false,
@@ -109,6 +122,10 @@ function parseCliArgs(argv) {
     else if (a === "--dots") opts.dotsInbox = true;
     else if (a === "--companion") opts.companionMenu = true;
     else if (a === "--demo-run") opts.demoRun = true;
+    else if (a === "--unlock-protected") opts.unlockProtected = true;
+    else if (a === "--require-strict-sandbox" || a === "--strict-sandbox") opts.requireStrictSandbox = true;
+    else if (a === "--mutation-check") opts.mutationCheck = true;
+    else if (a === "--bundle-out" && argv[i + 1]) opts.bundleOut = String(argv[++i]).trim();
     else if ((a === "-p" || a === "--print") && argv[i + 1]) opts.printPrompt = String(argv[++i]);
     else if (a === "--port" && argv[i + 1]) opts.port = Number(argv[++i]) || 4199;
     else if (a === "--token" && argv[i + 1]) opts.token = String(argv[++i]).trim();
@@ -200,13 +217,40 @@ export function fuzzyApplyPatchText(originalContent, oldText, newText) {
  */
 export function resolveSafeWorkspacePath(baseRoot, rawPath) {
   const rootAbs = path.resolve(baseRoot);
+  const rootReal = fs.existsSync(rootAbs) ? fs.realpathSync(rootAbs) : rootAbs;
   const raw = String(rawPath || "").replace(/\\/g, "/").trim();
   if (!raw) return { ok: false, error: "Empty path." };
   const candidate = path.isAbsolute(raw) ? path.resolve(raw) : path.resolve(rootAbs, raw);
   const inside = candidate === rootAbs || candidate.startsWith(rootAbs + path.sep);
   if (!inside) {
-    // Also tolerate POSIX-style absolute paths that erroneously mirror root when trimmed? Never escape root.
     return { ok: false, error: `Path escapes workspace root: ${raw}` };
+  }
+  // Check existing target or closest existing ancestor against symlink escape outside rootReal.
+  let probe = candidate;
+  while (probe.startsWith(rootAbs)) {
+    let isLink = false;
+    try {
+      isLink = fs.lstatSync(probe).isSymbolicLink();
+    } catch {
+      isLink = false;
+    }
+    if (isLink || fs.existsSync(probe)) {
+      let realProbe = null;
+      try {
+        realProbe = fs.existsSync(probe)
+          ? fs.realpathSync(probe)
+          : path.resolve(path.dirname(probe), fs.readlinkSync(probe));
+      } catch {
+        return { ok: false, error: `Unresolvable symlink escapes workspace safety: ${raw}` };
+      }
+      if (realProbe !== rootReal && !realProbe.startsWith(rootReal + path.sep)) {
+        return { ok: false, error: `Symlink target escapes workspace root: ${raw}` };
+      }
+      break;
+    }
+    const parent = path.dirname(probe);
+    if (parent === probe) break;
+    probe = parent;
   }
   const rel = path.relative(rootAbs, candidate).replace(/\\/g, "/") || ".";
   return { ok: true, abs: candidate, rel };
@@ -247,6 +291,55 @@ export function formatCommandOutput(stdout, stderr, maxChars = 4500) {
 export function isTransientStreamError(err) {
   const msg = String(err instanceof Error ? err.message : err || "").toLowerCase();
   return /(?:\b429\b|\b500\b|\b502\b|\b503\b|\b504\b|temporarily unavailable|overloaded|rate.?limit|idle timeout|timed out|econnreset|etimedout|socket hang up|fetch failed|network error|bad gateway|service unavailable)/i.test(msg);
+}
+
+export const READ_ONLY_NUDGE_TOOLS = Object.freeze(new Set(["read_file", "grep", "glob", "list_dir"]));
+export const PATCH_NUDGE_MESSAGE =
+  "You have inspected files for 6 consecutive steps without editing. Synthesize your minimal root-cause fix and call apply_patch now, or stop and report why no patch is safe.";
+
+/**
+ * Tracks consecutive read-only inspection steps and emits at most 2 patch-nudges
+ * when no edits have been staged and at least 4 steps remain.
+ */
+export function createPatchNudgeTracker({ threshold = 6, maxNudges = 2, minRemainingSteps = 4 } = {}) {
+  let consecutiveReadOnlySteps = 0;
+  let nudgeCount = 0;
+
+  return {
+    recordTool(toolName, args = {}) {
+      const name = String(toolName || "").trim();
+      if (name === "apply_patch") {
+        consecutiveReadOnlySteps = 0;
+        return;
+      }
+      if (name === "run_command") {
+        const cmd = String(args?.cmd || args?.command || "");
+        if (/\b(?:test|vitest|jest|mocha|pytest|typecheck|tsc|lint|build)\b/i.test(cmd)) {
+          consecutiveReadOnlySteps = 0;
+        }
+        return;
+      }
+      if (READ_ONLY_NUDGE_TOOLS.has(name)) {
+        consecutiveReadOnlySteps += 1;
+      }
+    },
+    evaluate({ stagedFilesCount = 0, remainingSteps = 0 } = {}) {
+      if (
+        consecutiveReadOnlySteps >= threshold &&
+        stagedFilesCount === 0 &&
+        remainingSteps >= minRemainingSteps &&
+        nudgeCount < maxNudges
+      ) {
+        nudgeCount += 1;
+        consecutiveReadOnlySteps = 0;
+        return PATCH_NUDGE_MESSAGE;
+      }
+      return null;
+    },
+    getState() {
+      return { consecutiveReadOnlySteps, nudgeCount };
+    },
+  };
 }
 
 function renderBox(title, bodyLines, accentColor = C.olive) {
@@ -363,6 +456,12 @@ class SsanjTuiApp {
       },
     });
     this.companionEngine = new CompanionEngine();
+    this.sandboxModeLabel = "degraded (worktree+proxy)";
+    this.proofWriter = new ProofWriter({
+      workspaceRoot: this.workspaceRoot,
+      runId: opts.sessionId || `tui-${Date.now().toString(36)}-${crypto.randomBytes(3).toString("hex")}`,
+      bundleOut: opts.bundleOut || null,
+    });
     this.swarmOrchestrator = new SwarmOrchestrator({
       workspaceRoot: this.workspaceRoot,
       txEngine: this.txEngine,
@@ -370,6 +469,10 @@ class SsanjTuiApp {
       mcpManager: this.mcpManager,
       semanticIndex: this.semanticIndex,
       hooksEngine: this.hooksEngine,
+      unlockProtected: Boolean(opts.unlockProtected),
+      proofWriter: this.proofWriter,
+      requireStrictSandbox: Boolean(opts.requireStrictSandbox),
+      allowHosts: this.repoProfile.egressAllowlist || [],
       completeModelFn: async ({ systemPrompt, messages, tools }) => this.completeHeadlessModel(systemPrompt, messages, tools),
       onEvent: (evt) => {
         if (evt.type === "lane_started") {
@@ -389,7 +492,7 @@ class SsanjTuiApp {
     this.gear = VALID_GEARS[opts.gear] ? opts.gear : "guided";
     this.model = MANAGED_MODELS[0];
     this.byok = loadByokConfig();
-    this.sessionId = opts.sessionId || `tui-${Date.now().toString(36)}-${crypto.randomBytes(3).toString("hex")}`;
+    this.sessionId = this.proofWriter.runId;
     this.activeTx = null;
     this.swarmTxs = [];
     this.spentUsd = 0;
@@ -445,15 +548,15 @@ class SsanjTuiApp {
     const repoLabel = `${this.repoProfile.repoName} (${this.repoProfile.gitBranch || "detached"})`;
     const txLabel = this.activeTx ? this.activeTx.txId : "idle";
     const gearLabel = VALID_GEARS[this.gear] || "Guided";
-    const line = `${C.oliveBg}${C.bold} SSANJ Code 3.4 ${C.reset} ${C.muted}·${C.reset} ${C.fg}Repo: ${C.olive}${repoLabel}${C.reset} ${C.muted}·${C.reset} Role: ${C.olive}${this.roleDisplay()}${C.reset} ${C.muted}·${C.reset} Gear: ${C.amber}${gearLabel}${C.reset} ${C.muted}·${C.reset} Tx: ${C.fg}${txLabel}${C.reset} ${C.muted}·${C.reset} ${this.formatCostMeter()} ${C.muted}·${C.reset} Ctx ${this.contextPct}%`;
+    const line = `${C.oliveBg}${C.bold} SSANJ Code 3.5 ${C.reset} ${C.muted}·${C.reset} ${C.fg}Repo: ${C.olive}${repoLabel}${C.reset} ${C.muted}·${C.reset} Role: ${C.olive}${this.roleDisplay()}${C.reset} ${C.muted}·${C.reset} Gear: ${C.amber}${gearLabel}${C.reset} ${C.muted}·${C.reset} Sandbox: ${C.muted}${this.sandboxModeLabel}${C.reset} ${C.muted}·${C.reset} Tx: ${C.fg}${txLabel}${C.reset} ${C.muted}·${C.reset} ${this.formatCostMeter()} ${C.muted}·${C.reset} Ctx ${this.contextPct}%`;
     const bar = `${C.border}${"─".repeat(width)}${C.reset}`;
     console.log(`\n${bar}\n${line}\n${bar}`);
   }
 
   renderBanner() {
-    console.log(`${C.olive}${C.bold}SSANJ Code v3.4.0${C.reset} ${C.muted}— Verifiable, Egress-Safe 5-Plane Engineering Agent (Shadow Tx · AST Gate · LSP · Swarm · MCP)${C.reset}`);
+    console.log(`${C.olive}${C.bold}SSANJ Code v3.5.0${C.reset} ${C.muted}— Verifiable, Egress-Safe 5-Plane Engineering Agent (Shadow Tx · AST Gate · LSP · Swarm · MCP)${C.reset}`);
     console.log(
-      `${C.muted}Zero-Config Stack:${C.reset} ${C.fg}${[...this.repoProfile.languages, ...this.repoProfile.frameworks].join(", ") || "Generic"}${C.reset} ${C.muted}· ${this.repoProfile.stats.profileMs}ms · Egress Allowlist: ${this.repoProfile.egressAllowlist?.length || 0} hosts${C.reset}`,
+      `${C.muted}Zero-Config Stack:${C.reset} ${C.fg}${[...this.repoProfile.languages, ...this.repoProfile.frameworks].join(", ") || "Generic"}${C.reset} ${C.muted}· ${this.repoProfile.stats.profileMs}ms · Sandbox: ${this.sandboxModeLabel} · Egress Allowlist: ${this.repoProfile.egressAllowlist?.length || 0} hosts${C.reset}`,
     );
     console.log(
       `${C.muted}Model:${C.reset} ${C.olive}${this.model.id}${C.reset} ${C.muted}· Session:${C.reset} ${C.fg}${this.sessionId}${C.reset} ${C.muted}· Type ${C.olive}/help${C.muted}, ${C.olive}/agent <task>${C.muted}, or ${C.olive}/demo${C.reset}`,
@@ -605,6 +708,20 @@ class SsanjTuiApp {
         return { ok: false, summary: `apply_patch (blocked: ${String(args.path || "").slice(0, 40)})`, output: resolved.ok ? "Cannot patch workspace directory root." : resolved.error };
       }
       const { abs, rel } = resolved;
+      const guard = guardProtectedWrite({
+        baseRoot,
+        relPath: rel,
+        unlockProtected: Boolean(this.opts.unlockProtected),
+        proofWriter: this.proofWriter,
+        workspaceRoot: this.workspaceRoot,
+      });
+      if (!guard.allowed) {
+        return {
+          ok: false,
+          summary: `apply_patch · ${rel} (BLOCKED: PROTECTED PATH)`,
+          output: guard.error,
+        };
+      }
       if (fs.existsSync(abs) && fs.statSync(abs).isDirectory()) {
         return { ok: false, summary: `apply_patch · ${rel} (is a directory)`, output: `'${rel}' is a directory, not a file.` };
       }
@@ -660,21 +777,32 @@ class SsanjTuiApp {
           output: astSh.violations.map((v) => v.message).join("; "),
         };
       }
-      const res = spawnSync(cmd, { cwd: baseRoot, shell: true, encoding: "utf8", timeout: 60000 });
-      const timedOutCmd = res.error?.code === "ETIMEDOUT";
-      const out = formatCommandOutput(res.stdout, res.stderr, 4500);
-      const exitCode = timedOutCmd ? 124 : (res.status ?? 1);
+      const sbx = await executeSandboxedCommand({
+        worktreePath: baseRoot,
+        command: cmd,
+        allowHosts: this.repoProfile.egressAllowlist || [],
+        timeoutMs: 60000,
+        requireStrict: Boolean(this.opts.requireStrictSandbox),
+        maxChars: 4500,
+      });
+      this.sandboxModeLabel = sbx.modeLabel || formatSandboxModeLabel(sbx);
+      if (this.proofWriter && Array.isArray(sbx.egressLog) && sbx.egressLog.length > 0) {
+        this.proofWriter.recordEgressEntries(sbx.egressLog);
+      }
+      const timedOutCmd = Boolean(sbx.timedOut);
+      const out = sbx.output || formatCommandOutput(sbx.stdout, sbx.stderr, 4500);
+      const exitCode = timedOutCmd ? 124 : (sbx.exitCode ?? 1);
       if (txId && /\b(?:test|vitest|jest|mocha|pytest|typecheck|tsc|lint|build)\b/i.test(cmd)) {
-        this.lastTxTestRun = { txId, cmd: cmd.slice(0, 80), ok: !timedOutCmd && res.status === 0, exitCode };
+        this.lastTxTestRun = { txId, cmd: cmd.slice(0, 80), ok: !timedOutCmd && exitCode === 0, exitCode };
       }
       return {
-        ok: !timedOutCmd && res.status === 0,
+        ok: !timedOutCmd && exitCode === 0,
         summary: timedOutCmd
-          ? `run_command · "${cmd.slice(0, 48)}" → TIMEOUT (60s)`
-          : `run_command · "${cmd.slice(0, 48)}" → exit ${exitCode} · ${Date.now() - started}ms`,
+          ? `run_command [${this.sandboxModeLabel}] · "${cmd.slice(0, 48)}" → TIMEOUT (60s)`
+          : `run_command [${this.sandboxModeLabel}] · "${cmd.slice(0, 48)}" → exit ${exitCode} · ${Date.now() - started}ms`,
         output: timedOutCmd
           ? `Command timed out after 60s. Run a more focused test file or command.\n${out}`.trim()
-          : (out || `(exit ${exitCode})`),
+          : (out || sbx.error || `(exit ${exitCode})`),
       };
     }
 
@@ -737,7 +865,16 @@ class SsanjTuiApp {
 
     const tx = this.txEngine.txBegin({ taskSlug: goal.slice(0, 26), role: this.role, mode: this.gear });
     this.activeTx = this.txEngine.getTx(tx.txId);
-    console.log(`\n${C.oliveDarkBg}${C.bold} ⚙ AUTONOMOUS AGENT STARTED · ${tx.txId} ${C.reset} ${C.muted}(isolated shadow worktree)${C.reset}`);
+    ensureShadowNodeModulesSymlink(this.workspaceRoot, tx.worktreePath);
+    const sbxStatus = await getSandboxStatus();
+    this.sandboxModeLabel = sbxStatus.modeLabel;
+    this.proofWriter = new ProofWriter({
+      workspaceRoot: this.workspaceRoot,
+      runId: tx.txId,
+      bundleOut: this.opts.bundleOut || null,
+    });
+    this.swarmOrchestrator.proofWriter = this.proofWriter;
+    console.log(`\n${C.oliveDarkBg}${C.bold} ⚙ AUTONOMOUS AGENT STARTED · ${tx.txId} ${C.reset} ${C.muted}(isolated shadow worktree · sandbox=${this.sandboxModeLabel})${C.reset}`);
 
     const canonicalTools = [...buildCoreToolSchemas({ readOnly: false }), ...buildMcpToolSchemas(this.mcpManager)];
     const mcpBlock = this.mcpManager.buildAgentToolPromptBlock();
@@ -757,6 +894,7 @@ class SsanjTuiApp {
         `\nWhen finished and verified, reply without a tool call summarizing the change.`;
 
     this.lastTxTestRun = null;
+    const nudgeTracker = createPatchNudgeTracker();
     let nextPrompt = `Goal: ${goal}`;
     let repeatErrors = 0;
     let lastErrSig = "";
@@ -781,6 +919,7 @@ class SsanjTuiApp {
       for (let idx = 0; idx < activeCalls.length; idx++) {
         const tc = activeCalls[idx];
         const toolRes = await this.executeLocalAgentTool(tc.name, tc.args, tx.txId);
+        nudgeTracker.recordTool(tc.name, tc.args);
         const icon = toolRes.ok ? `${C.olive}✓${C.reset}` : `${C.coral}✕${C.reset}`;
         const modeBadge = tc.source !== "xml_fallback" ? `${C.muted}[json]${C.reset} ` : "";
         console.log(`  ${C.border}├─${C.reset} ${icon} ${modeBadge}${C.fg}${toolRes.summary}${C.reset}`);
@@ -820,6 +959,23 @@ class SsanjTuiApp {
         }
       }
       if (doomTriggered) break;
+
+      let stagedFilesCount = 0;
+      try {
+        stagedFilesCount = this.txEngine.txDiff({ txId: tx.txId }).changedFiles.length;
+      } catch {}
+      const nudgeMsg = nudgeTracker.evaluate({
+        stagedFilesCount,
+        remainingSteps: MAX_AGENT_STEPS - step,
+      });
+      if (nudgeMsg) {
+        console.log(`${C.amber}⚡ Patch-Nudge (${nudgeTracker.getState().nudgeCount}/2):${C.reset} ${C.muted}6 consecutive read-only steps with 0 edits staged.${C.reset}`);
+        if (useNativeToolHistory) {
+          this.messages.push({ role: "user", content: nudgeMsg });
+        } else {
+          outputs.push(nudgeMsg);
+        }
+      }
       nextPrompt = useNativeToolHistory ? null : outputs.join("\n\n");
     }
 
@@ -842,7 +998,14 @@ class SsanjTuiApp {
 
     const tx = this.txEngine.txBegin({ taskSlug: "guard-format-bytes", role: "dev", mode: "guided" });
     this.activeTx = this.txEngine.getTx(tx.txId);
-    console.log(`${C.oliveDarkBg}${C.bold} ⚙ AUTONOMOUS SHADOW TRANSACTION · ${tx.txId} ${C.reset} ${C.muted}branch=${this.repoProfile.gitBranch} · WAL active${C.reset}`);
+    ensureShadowNodeModulesSymlink(this.workspaceRoot, tx.worktreePath);
+    this.sandboxModeLabel = (await getSandboxStatus()).modeLabel;
+    this.proofWriter = new ProofWriter({
+      workspaceRoot: this.workspaceRoot,
+      runId: tx.txId,
+      bundleOut: this.opts.bundleOut || null,
+    });
+    console.log(`${C.oliveDarkBg}${C.bold} ⚙ AUTONOMOUS SHADOW TRANSACTION · ${tx.txId} ${C.reset} ${C.muted}branch=${this.repoProfile.gitBranch} · sandbox=${this.sandboxModeLabel} · WAL active${C.reset}`);
 
     const t1 = await this.executeLocalAgentTool("read_file", { path: targetFile, startLine: 1, endLine: 25 }, tx.txId);
     console.log(`  ${C.border}├─${C.reset} ${t1.ok ? C.olive + "✓" : C.coral + "✕"}${C.reset} ${C.fg}${t1.summary}${C.reset}`);
@@ -974,7 +1137,7 @@ class SsanjTuiApp {
   async streamModelReply(userPrompt, systemExtras = "", options = {}) {
     await this.maybeAutoCompact(false);
     const sysPrompt =
-      `You are SSANJ Code v3.4.0 — 5-Plane Autonomous Engineering Agent (Role: ${this.roleDisplay()}, Gear: ${this.gear}, Repo: ${this.repoProfile.repoName}, Stack: ${[...this.repoProfile.languages, ...this.repoProfile.frameworks].join("/")}). ` +
+      `You are SSANJ Code v3.5.0 — 5-Plane Autonomous Engineering Agent (Role: ${this.roleDisplay()}, Gear: ${this.gear}, Repo: ${this.repoProfile.repoName}, Stack: ${[...this.repoProfile.languages, ...this.repoProfile.frameworks].join("/")}). ` +
       `Be concise, exact, and engineering-first. ${systemExtras}`;
 
     // Keep full multi-step agent history (up to 72 messages / token budget) while always pinning the active Goal user message
@@ -1248,20 +1411,87 @@ class SsanjTuiApp {
       workspaceRoot: this.workspaceRoot,
       txId: this.activeTx.txId,
       modelId: this.model.id,
-      toolVersions: { node: process.version, tui: "3.4.0" },
+      toolVersions: { node: process.version, tui: "3.5.0" },
     });
 
     const hasChanges = diffInfo.changedFiles.length > 0;
+    const tr = this.lastTxTestRun && this.lastTxTestRun.txId === this.activeTx.txId ? this.lastTxTestRun : null;
+    const advStatic = hasChanges
+      ? inspectDiffAdversarial({ diffText: diffInfo.diff })
+      : { status: "PASS", findings: [], mutation_score: null, mutations_attempted: 0, mutations_killed: 0 };
+    let adversarial = advStatic;
+    if (hasChanges && this.opts.mutationCheck && tr?.cmd) {
+      const mutRes = runMutationSanityCheck({
+        repoRoot: this.activeTx.worktreePath,
+        diffText: diffInfo.diff,
+        testCommand: tr.cmd,
+      });
+      const worst = [advStatic.status, mutRes.status].includes("FAIL")
+        ? "FAIL"
+        : [advStatic.status, mutRes.status].includes("WARN")
+          ? "WARN"
+          : "PASS";
+      adversarial = {
+        status: worst,
+        findings: [...advStatic.findings, ...mutRes.findings],
+        mutation_score: mutRes.mutation_score,
+        mutations_attempted: mutRes.mutations_attempted,
+        mutations_killed: mutRes.mutations_killed,
+      };
+    }
+
+    const effectiveReasons = hasChanges
+      ? [
+          ...gate.reasons,
+          ...(adversarial.status === "FAIL"
+            ? [`Adversarial verifier FAIL (${adversarial.findings.length} finding(s)).`]
+            : []),
+        ]
+      : ["No files staged in shadow worktree — nothing verified."];
+    const effectiveLocked = hasChanges ? (gate.locked || adversarial.status === "FAIL") : true;
     const effectiveGate = hasChanges
-      ? gate
-      : { ...gate, score: 0, locked: true, reasons: ["No files staged in shadow worktree — nothing verified."] };
-    this.pendingProofBundle = { ...diffInfo, gate: effectiveGate };
+      ? { ...gate, locked: effectiveLocked, reasons: effectiveReasons }
+      : { ...gate, score: 0, locked: true, reasons: effectiveReasons };
+
+    const statusPillText = !hasChanges
+      ? "NO CHANGES · 0/100"
+      : effectiveGate.locked
+        ? `HARD LOCK · ${effectiveGate.score}/100`
+        : `GREEN · ${effectiveGate.score}/100`;
+
+    let writtenBundle = null;
+    try {
+      const writer = this.proofWriter || new ProofWriter({
+        workspaceRoot: this.workspaceRoot,
+        runId: this.activeTx.txId,
+        bundleOut: this.opts.bundleOut || null,
+      });
+      this.proofWriter = writer;
+      writtenBundle = await writer.writeBundle({
+        diffText: diffInfo.diff,
+        changedFiles: diffInfo.changedFiles,
+        score: effectiveGate.score,
+        locked: effectiveGate.locked,
+        reasons: effectiveGate.reasons,
+        statusPill: statusPillText,
+        tests: tr ? { ran: true, ok: tr.ok, exitCode: tr.exitCode, cmd: tr.cmd } : { ran: false, ok: null, exitCode: null },
+        lspErrors: realLspErrors,
+        astViolations: realAstViolations,
+        adversarial,
+        sandboxMode: this.sandboxModeLabel,
+        version: "3.5.0",
+      });
+    } catch (err) {
+      console.log(`${C.amber}▲ Proof Bundle write warning:${C.reset} ${err instanceof Error ? err.message : String(err)}`);
+    }
+
+    this.pendingProofBundle = { ...diffInfo, gate: effectiveGate, adversarial, bundleDir: writtenBundle?.bundleDir || null };
     const ls = gate.breakdown.lensScores;
     const statusPill = !hasChanges
       ? `${C.amberBg}${C.bold} NO CHANGES · 0/100 ${C.reset}`
-      : gate.locked
-        ? `${C.coralBg} HARD LOCK · ${gate.score}/100 ${C.reset}`
-        : `${C.oliveBg}${C.bold} GREEN · ${gate.score}/100 ${C.reset}`;
+      : effectiveGate.locked
+        ? `${C.coralBg} HARD LOCK · ${effectiveGate.score}/100 ${C.reset}`
+        : `${C.oliveBg}${C.bold} GREEN · ${effectiveGate.score}/100 ${C.reset}`;
 
     const lspBadge = !hasChanges
       ? `${C.muted}— LSP (no files)${C.reset}`
@@ -1273,7 +1503,6 @@ class SsanjTuiApp {
       : realAstViolations === 0
         ? `${C.olive}✓ AST & SAST${C.reset}`
         : `${C.coral}✕ AST (${realAstViolations})${C.reset}`;
-    const tr = this.lastTxTestRun && this.lastTxTestRun.txId === this.activeTx.txId ? this.lastTxTestRun : null;
     const testsBadge = !hasChanges
       ? `${C.muted}— Tests${C.reset}`
       : tr
@@ -1286,17 +1515,30 @@ class SsanjTuiApp {
       : realLspErrors === 0 && realAstViolations === 0
         ? `${C.olive}✓ Isolated Verifier${C.reset}`
         : `${C.coral}✕ Isolated Verifier${C.reset}`;
+    const mutSuffix = adversarial.mutations_attempted > 0
+      ? ` mut=${adversarial.mutations_killed}/${adversarial.mutations_attempted}`
+      : "";
+    const advBadge = !hasChanges
+      ? `${C.muted}— Adversarial${C.reset}`
+      : adversarial.status === "PASS"
+        ? `${C.olive}✓ Adversarial${mutSuffix}${C.reset}`
+        : adversarial.status === "WARN"
+          ? `${C.amber}▲ Adversarial WARN (${adversarial.findings.length})${mutSuffix}${C.reset}`
+          : `${C.coral}✕ Adversarial FAIL (${adversarial.findings.length})${mutSuffix}${C.reset}`;
 
     const body = [
       `${hasChanges ? C.olive : C.amber}• What Changed:${C.reset} ${hasChanges ? `${diffInfo.changedFiles.length} file(s) staged in isolated shadow worktree (${this.activeTx.taskSlug})` : "No files staged in shadow worktree"}`,
-      `${C.olive}• Why This Design:${C.reset} 5-Plane ACID shadow execution; isolated read-only verifier & WAL+Saga ready.`,
+      `${C.olive}• Why This Design:${C.reset} 5-Plane ACID shadow execution; sandbox=${this.sandboxModeLabel}; WAL+Saga ready.`,
       `${C.olive}• Blast Radius & Rollback:${C.reset} Instant rollback via ${C.fg}/rollback${C.reset} or post-commit ${C.fg}tx_undo${C.reset}.`,
       "",
       hasChanges
         ? `${C.bold}4-Lens Decomposed Scores:${C.reset} Security ${C.olive}${ls.security_exploitability}${C.reset} │ Logic ${C.olive}${ls.logic_correctness}${C.reset} │ Edge-Cases ${C.olive}${ls.untested_edge_cases}${C.reset} │ Clarity ${C.olive}${ls.doc_clarity}${C.reset}`
         : `${C.bold}4-Lens Decomposed Scores:${C.reset} ${C.muted}Security — │ Logic — │ Edge-Cases — │ Clarity — (0 files staged)${C.reset}`,
-      `${C.bold}Proof Badges:${C.reset} ${lspBadge}  ${astBadge}  ${testsBadge}  ${verifierBadge}  ${C.olive}✓ WAL+Saga${C.reset}`,
+      `${C.bold}Proof Badges:${C.reset} ${lspBadge}  ${astBadge}  ${testsBadge}  ${verifierBadge}  ${advBadge}  ${C.olive}✓ WAL+Saga${C.reset}`,
       `${C.muted}Exports:${C.reset} OTel → ${C.fg}${path.relative(this.workspaceRoot, otel.path)}${C.reset} · AIBOM → ${C.fg}${path.relative(this.workspaceRoot, bom.path)}${C.reset}`,
+      ...(writtenBundle
+        ? [`${C.muted}Bundle:${C.reset} ${C.fg}${path.relative(this.workspaceRoot, writtenBundle.bundleDir) || writtenBundle.bundleDir}${C.reset} ${C.muted}(Ed25519 · ${writtenBundle.eventCount} event(s))${C.reset}`]
+        : []),
       ...(effectiveGate.locked ? [`${hasChanges ? C.coral : C.amber}▲ ${hasChanges ? "HARD LOCK" : "NO CHANGES"}:${C.reset} ${effectiveGate.reasons.join(" | ")}`] : []),
       ...(diffInfo.changedFiles.length > 0
         ? ["", `${C.bold}Impact Tree:${C.reset}`, ...diffInfo.changedFiles.map((f) => `  ${C.olive}${f.status}${C.reset}  ${C.fg}${f.path}${C.reset}`)]
@@ -1760,9 +2002,9 @@ class SsanjTuiApp {
       if (sub === "cloud") {
         const action = (tokens[1] || "status").toLowerCase();
         if (action === "login" && tokens[2]) {
-          const apiUrl = tokens[3] || "https://orbzz.tech";
+          const apiUrl = tokens[3] || process.env.SSANJ_API_URL || "https://ssanj.ai";
           const saved = this.dotEngine.saveCloudConfig({ cliToken: tokens[2], apiUrl, enabled: true });
-          console.log(`${C.olive}✓ Linked Cloud Dots account:${C.reset} ${saved.apiUrl} (token stored 0600 locally). Run ${C.olive}/dot cloud sync${C.reset} to sync to orbzz-db D1.`);
+          console.log(`${C.olive}✓ Linked Cloud Dots account:${C.reset} ${saved.apiUrl} (token stored 0600 locally). Run ${C.olive}/dot cloud sync${C.reset} to sync to cloud storage.`);
           return;
         }
         if (action === "logout") {
@@ -1773,7 +2015,7 @@ class SsanjTuiApp {
         if (action === "sync") {
           const synced = await this.dotEngine.syncWithCloud({ repoFingerprint: this.repoProfile?.repoFingerprint || null });
           if (synced.skipped) {
-            console.log(`${C.amber}Cloud Sync not linked.${C.reset} Pair with: ${C.olive}/dot cloud login <ssanj_cli_token> [https://orbzz.tech]${C.reset}`);
+            console.log(`${C.amber}Cloud Sync not linked.${C.reset} Pair with: ${C.olive}/dot cloud login <ssanj_cli_token> [api-url]${C.reset}`);
           } else {
             console.log(`${C.olive}✓ Synced with SSANJ Cloud Dots:${C.reset} ${synced.cloudDots} cloud dot(s) · ${synced.newCloudAlerts} new alert(s) · ${synced.remoteDecisionsApplied} remote approval(s) applied.`);
           }
@@ -1957,7 +2199,7 @@ class SsanjTuiApp {
         console.log(`${C.coral}Studio UI not found at ${studioPath}${C.reset}`);
         return;
       }
-      console.log(`${C.olive}Launching Full-Screen SSANJ Code v3.4.0...${C.reset}`);
+      console.log(`${C.olive}Launching Full-Screen SSANJ Code v3.5.0...${C.reset}`);
       this.rl?.close();
       const child = spawn(process.execPath, [studioPath], { stdio: "inherit", cwd: this.workspaceRoot });
       child.on("exit", (code) => process.exit(code ?? 0));
@@ -2080,13 +2322,14 @@ class SsanjTuiApp {
     if (this.daemonChild && !this.daemonChild.killed) {
       try { this.daemonChild.kill(); } catch {}
     }
-    console.log(`\n${C.olive}SSANJ Code v3.4.0 disconnected cleanly.${C.reset}`);
+    console.log(`\n${C.olive}SSANJ Code v3.5.0 disconnected cleanly.${C.reset}`);
     process.exit(0);
   }
 
   async run() {
     const daemonInfo = await ensureDaemonRunning(this.opts.port, this.opts.token);
     this.daemonChild = daemonInfo.child;
+    this.sandboxModeLabel = (await getSandboxStatus()).modeLabel;
 
     this.renderBanner();
     if (this.opts.dotsInbox) {
@@ -2118,25 +2361,27 @@ class SsanjTuiApp {
 async function main() {
   const opts = parseCliArgs(process.argv.slice(2));
   if (opts.help) {
-    console.log("SSANJ Code v3.4.0 — Verifiable 5-Plane Terminal Agent · Usage: ssanj-code [--role dev|qa|devops|security|pm|data] [--gear inline|guided|swarm] [-p <prompt>] [--demo-run] [--doctor]");
+    console.log("SSANJ Code v3.5.0 — Verifiable 5-Plane Terminal Agent · Usage: ssanj-code [--role dev|qa|devops|security|pm|data] [--gear inline|guided|swarm] [-p <prompt>] [--demo-run] [--doctor] [--require-strict-sandbox] [--unlock-protected] [--mutation-check] [--bundle-out <dir>]");
     process.exit(0);
   }
   if (opts.version) {
-    console.log("ssanj-code 3.4.0 (SSANJ.AI Verifiable 5-Plane Engineering Agent)");
+    console.log("ssanj-code 3.5.0 (SSANJ.AI Verifiable 5-Plane Engineering Agent)");
     process.exit(0);
   }
   if (opts.doctor) {
     const prof = profileRepo(process.cwd());
     const audit = readAndVerifyAuditLog(process.cwd(), 5);
+    const sbx = await getSandboxStatus();
     console.log(
       JSON.stringify(
         {
           ok: true,
-          cli: "ssanj-code-3.4.0",
+          cli: "ssanj-code-3.5.0",
           repo: prof.repoName,
           branch: prof.gitBranch,
           languages: prof.languages,
           frameworks: prof.frameworks,
+          sandboxMode: sbx.modeLabel,
           egressAllowlistCount: prof.egressAllowlist?.length || 0,
           zeroConfigReady: prof.invisibleHarnessPolicy.zeroConfigReady,
           auditChainValid: audit.valid,

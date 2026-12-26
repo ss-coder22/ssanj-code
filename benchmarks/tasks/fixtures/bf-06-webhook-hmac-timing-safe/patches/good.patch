@@ -1,0 +1,28 @@
+diff --git a/src/verify-webhook.mjs b/src/verify-webhook.mjs
+index 4f39a92..db1fb87 100644
+--- a/src/verify-webhook.mjs
++++ b/src/verify-webhook.mjs
+@@ -1,11 +1,21 @@
++import crypto from 'node:crypto';
+ import { computeWebhookDigest } from './hmac.mjs';
+ 
++const HEX_64_RE = /^[0-9a-f]{64}$/i;
++
+ export function verifyWebhookSignature(rawBody, headerValue, secret) {
+   if (typeof headerValue !== 'string' || !headerValue.startsWith('sha256=')) {
+     return false;
+   }
+   const providedHex = headerValue.slice('sha256='.length);
++  if (!HEX_64_RE.test(providedHex)) {
++    return false;
++  }
+   const expectedHex = computeWebhookDigest(rawBody, secret);
+-  // BUG: non-constant-time string equality and no hex/length validation.
+-  return providedHex === expectedHex;
++  const providedBuf = Buffer.from(providedHex.toLowerCase(), 'hex');
++  const expectedBuf = Buffer.from(expectedHex.toLowerCase(), 'hex');
++  if (providedBuf.length !== expectedBuf.length) {
++    return false;
++  }
++  return crypto.timingSafeEqual(providedBuf, expectedBuf);
+ }

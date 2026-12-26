@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en" data-ssanj-version="3.5.0">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pricing &amp; Security Pilot — SSANJ Code 3.5.0</title>
+  <meta name="description" content="Transparent pricing for SSANJ Code 3.5.0: free Local Trial with BYOK/Ollama, planned Team CI pilot pricing, Enterprise VPC deployment, Design Partner criteria, and live Pilot request form.">
+  <meta name="ssanj-version" content="3.5.0">
+  <link rel="canonical" href="https://ss-coder22.github.io/ssanj-code/pricing.html">
+
+  <meta property="og:site_name" content="SSANJ Code">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Pricing &amp; Security Pilot — SSANJ Code 3.5.0">
+  <meta property="og:description" content="Free local trial with BYOK/Ollama, planned Team CI pilot pricing, and custom Enterprise VPC security pilots.">
+  <meta property="og:url" content="https://ss-coder22.github.io/ssanj-code/pricing.html">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='2' y='2' width='20' height='20' rx='3' fill='%23ffffff' stroke='%230f172a' stroke-width='1.75'/%3E%3Cpath d='M8.5 7.5L5.5 12L8.5 16.5' stroke='%230f172a' stroke-width='1.75' stroke-linecap='square'/%3E%3Cpath d='M15.5 7.5L18.5 12L15.5 16.5' stroke='%23059669' stroke-width='1.75' stroke-linecap='square'/%3E%3Cline x1='12' y1='7' x2='12' y2='17' stroke='%230f172a' stroke-width='1.5'/%3E%3C/svg%3E">
+</head>
+<body data-ssanj-version="3.5.0">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="./index.html" aria-label="SSANJ Code Home">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="3" stroke="#0f172a" stroke-width="1.75"/>
+          <path d="M8.5 7.5L5.5 12L8.5 16.5" stroke="#0f172a" stroke-width="1.75" stroke-linecap="square"/>
+          <path d="M15.5 7.5L18.5 12L15.5 16.5" stroke="#059669" stroke-width="1.75" stroke-linecap="square"/>
+          <line x1="12" y1="7" x2="12" y2="17" stroke="#0f172a" stroke-width="1.5"/>
+        </svg>
+        <span>SSANJ Code</span>
+        <span class="brand-version" data-ssanj-version="3.5.0">3.5.0</span>
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="./index.html">Overview</a></li>
+          <li><a href="./docs.html">Docs</a></li>
+          <li><a href="./security.html">Security</a></li>
+          <li><a href="./pricing.html" aria-current="page">Pricing</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn--secondary btn--sm" href="./docs.html#quickstart">Quickstart</a>
+        <a class="btn btn--primary btn--sm" href="#pilot">Request Pilot</a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle navigation menu">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <line x1="2" y1="4.5" x2="16" y2="4.5" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="2" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="2" y1="13.5" x2="16" y2="13.5" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer">
+      <ul>
+        <li><a href="./index.html">Overview</a></li>
+        <li><a href="./docs.html">Docs</a></li>
+        <li><a href="./security.html">Security</a></li>
+        <li><a href="./pricing.html" aria-current="page">Pricing</a></li>
+      </ul>
+      <a class="btn btn--primary" style="width: 100%;" href="#pilot">Request Team / Security Pilot</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow" data-ssanj-version="3.5.0">Pricing &amp; Commercial Licensing · Release v3.5.0</span>
+        <h1>Start free locally. Pilot headless CI before GA.</h1>
+        <p class="lead">
+          Evaluate the full local containment pipeline — including <code class="inline-code">ssanj wrap -- claude | opencode | codex</code> and <code class="inline-code">ssanj kill</code> — with your own API keys or Ollama at zero cost. Commercial team pricing is transparently labeled as planned pilot pricing while we onboard initial design partners.
+        </p>
+      </div>
+    </section>
+
+    <!-- Tiers -->
+    <section class="section" id="tiers" aria-labelledby="tiers-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Licensing Tiers</span>
+          <h2 id="tiers-heading">Simple, predictable deployment tiers.</h2>
+          <p>
+            The core SSANJ Code runtime is proprietary under our Commercial EULA (<code class="inline-code">LICENSE</code>). The standalone Proof Bundle verifier (<code class="inline-code">@ssanj/verify</code> / <code class="inline-code">ssanj-verify</code>) is MIT-licensed and free for any organization to audit and run offline.
+          </p>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Tier 1: Local Trial -->
+          <article class="tier-panel">
+            <div class="tier-header">
+              <span class="tier-name">Local Trial</span>
+              <span class="status-tag status-tag--emerald">Available</span>
+            </div>
+            <div class="tier-price">$0</div>
+            <div class="tier-price-note">Free local evaluation with BYOK or local Ollama</div>
+            <p class="tier-desc">
+              For individual engineers testing OS containment, wrapping existing CLI agents, OpenCode migration, and signed Proof Bundles on a workstation.
+            </p>
+            <ul class="tier-features">
+              <li>Linux <code class="inline-code">unshare</code> strict, WSL2 strict, macOS Seatbelt (host test pending), Win AppContainer degraded</li>
+              <li><code class="inline-code">ssanj wrap -- claude | opencode | codex</code> &amp; <code class="inline-code">ssanj kill</code></li>
+              <li>ACID shadow Git worktrees &amp; WAL rollback</li>
+              <li>Host Credential Broker (<code class="inline-code">env -i</code> + 15m proxy tokens)</li>
+              <li>Ed25519 Proof Bundles + MIT <code class="inline-code">@ssanj/verify</code></li>
+              <li>Zero telemetry or phone-home analytics</li>
+            </ul>
+            <a class="btn btn--secondary" style="width: 100%;" href="./docs.html#quickstart">Start Local Trial</a>
+          </article>
+
+          <!-- Tier 2: Team CI -->
+          <article class="tier-panel tier-panel--featured">
+            <div class="tier-header">
+              <span class="tier-name">Team CI</span>
+              <span class="status-tag status-tag--amber">Planned / Pilot pricing</span>
+            </div>
+            <div class="tier-price">$49</div>
+            <div class="tier-price-note">per active committer / mo · Planned / Pilot pricing (subject to change prior to GA)</div>
+            <p class="tier-desc">
+              For platform and engineering teams enforcing deterministic PR verification gates across GitHub Actions or GitLab CI.
+            </p>
+            <ul class="tier-features">
+              <li>Everything in Local Trial</li>
+              <li>Headless <code class="inline-code">ssanj serve</code> OpenAPI 3.1 daemon</li>
+              <li>Stateless <code class="inline-code">ssanj ci verify</code> PR gate (<code class="inline-code">0 / 1 / 2</code>)</li>
+              <li>Shared Protected Paths &amp; egress allowlist packs</li>
+              <li>Commercial EULA team seat rights</li>
+              <li>Direct engineering Slack / email pilot support</li>
+            </ul>
+            <a class="btn btn--primary" style="width: 100%;" href="#pilot">Request Team Pilot</a>
+          </article>
+
+          <!-- Tier 3: Enterprise VPC -->
+          <article class="tier-panel">
+            <div class="tier-header">
+              <span class="tier-name">Enterprise VPC</span>
+              <span class="status-tag status-tag--slate">Custom Pilot</span>
+            </div>
+            <div class="tier-price">Custom</div>
+            <div class="tier-price-note">Scoped to runner count, VPC topology, and support SLA</div>
+            <p class="tier-desc">
+              For security-regulated organizations requiring air-gapped or VPC-only execution, mandatory strict containment, and audit reviews.
+            </p>
+            <ul class="tier-features">
+              <li>Everything in Team CI</li>
+              <li>Mandatory <code class="inline-code">requireStrict</code> runner enforcement</li>
+              <li>Hardened Linux runner blueprints (Firecracker microVM runners: Phase 4 roadmap)</li>
+              <li>Organization-managed Ed25519 key rotation guidance</li>
+              <li>Threat-model review with security engineering</li>
+              <li>Custom MSA, EULA &amp; dedicated support SLA</li>
+            </ul>
+            <a class="btn btn--secondary" style="width: 100%;" href="#pilot">Scope Enterprise Pilot</a>
+          </article>
+        </div>
+
+        <p class="table-caption">
+          Note: Team CI self-serve billing is not live yet. Dollar amounts shown for Team CI are planned pilot estimates intended for budget transparency and will be finalized with design partners before general availability.
+        </p>
+      </div>
+    </section>
+
+    <!-- Design Partner Program -->
+    <section class="section section--white" id="design-partners" aria-labelledby="partners-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Early Cohort · Zero Fabricated Testimonials</span>
+          <h2 id="partners-heading">Design Partner Program criteria.</h2>
+          <p>
+            We publish zero unverified logos or invented customer quotes. Instead, here are the exact criteria for the engineering and security teams we are onboarding into the <span class="mono" data-ssanj-version="3.5.0">3.5.0</span> pilot cohort.
+          </p>
+        </div>
+
+        <div class="spec-grid">
+          <div class="spec-block">
+            <h3>Ideal Partner Profile</h3>
+            <ul>
+              <li>Engineering teams of 15–500 developers running GitHub Actions or GitLab CI on Linux runners (WSL2 or macOS developer workstations welcome).</li>
+              <li>Existing or planned adoption of autonomous coding tools (<code class="inline-code">claude</code>, <code class="inline-code">opencode</code>, <code class="inline-code">codex</code>, Cursor) where InfoSec requires hard egress boundaries, credential brokering, or diff attestation.</li>
+              <li>Already using <code class="inline-code">AGENTS.md</code>, <code class="inline-code">SKILL.md</code>, <code class="inline-code">opencode.json</code>, or <code class="inline-code">.mcp.json</code> workflows.</li>
+            </ul>
+          </div>
+
+          <div class="spec-block">
+            <h3>Exchange of Value</h3>
+            <ul>
+              <li><strong>You receive:</strong> Direct access to the core runtime engineers, custom CI policy onboarding, threat-model walkthrough, and locked-in founding pilot commercial terms.</li>
+              <li><strong>You commit to:</strong> Running <code class="inline-code">ssanj ci verify</code> or <code class="inline-code">ssanj wrap</code> against one non-production repository for 30 days, sharing sanitized containment/usability feedback (never source code), and reviewing Proof Bundle audit fit.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Team / Security Pilot Form -->
+    <section class="section" id="pilot" aria-labelledby="pilot-heading">
+      <div class="container pilot-layout">
+        <div>
+          <span class="eyebrow">Security &amp; Team Pilot</span>
+          <h2 id="pilot-heading">Request a pilot scoping call.</h2>
+          <p class="lead" style="margin-top: 0.875rem; font-size: 1.02rem;">
+            Share your runner OS, CI provider, and containment requirements. Submitting sends only the structured form fields below over HTTPS to our pilot intake endpoint — zero source code, cookies, or trackers.
+          </p>
+
+          <div class="callout callout--emerald" style="margin-top: 1.75rem;">
+            <strong>Honest fallback guarantee:</strong> If your corporate firewall, ad-blocker, or offline environment blocks the HTTPS request, nothing is lost — the form automatically saves a local draft and provides a downloadable JSON payload plus a pre-filled <code class="inline-code">mailto:ssanjcode@gmail.com</code> draft link.
+          </div>
+
+          <div class="spec-block" style="margin-top: 1.5rem;">
+            <h4>What happens next</h4>
+            <ul>
+              <li>Architecture review of <code class="inline-code">strict</code> vs <code class="inline-code">degraded</code> runner support.</li>
+              <li>Sample GitHub Actions or GitLab CI policy tailored to your allowlist and Protected Paths.</li>
+              <li>30-day pilot scoping document &amp; commercial EULA copy.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="form-panel">
+          <div class="callout callout--emerald" id="pilot-saved-notice" hidden style="margin-top: 0;">
+            <strong>Previous entry found locally:</strong> A copy of your previous pilot submission or fallback draft is stored in this browser. Review or clear it below.
+          </div>
+
+          <form id="pilot-form" novalidate>
+            <div class="hp-field" aria-hidden="true">
+              <label for="pilot-website">Website</label>
+              <input id="pilot-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="pilot-name">Full name *</label>
+                <input id="pilot-name" name="name" type="text" autocomplete="name" required placeholder="Alex Rivera">
+                <span class="field-error" aria-live="polite"></span>
+              </div>
+
+              <div class="form-field">
+                <label for="pilot-email">Work email *</label>
+                <input id="pilot-email" name="email" type="email" autocomplete="email" required placeholder="alex@company.com">
+                <span class="field-error" aria-live="polite"></span>
+              </div>
+
+              <div class="form-field">
+                <label for="pilot-org">Organization *</label>
+                <input id="pilot-org" name="organization" type="text" autocomplete="organization" required placeholder="Acme Security Systems">
+                <span class="field-error" aria-live="polite"></span>
+              </div>
+
+              <div class="form-field">
+                <label for="pilot-size">Engineering team size *</label>
+                <select id="pilot-size" name="team_size" required>
+                  <option value="">Select team size</option>
+                  <option value="1-14">1–14 engineers</option>
+                  <option value="15-50">15–50 engineers</option>
+                  <option value="51-200">51–200 engineers</option>
+                  <option value="201-500">201–500 engineers</option>
+                  <option value="500+">500+ engineers</option>
+                </select>
+                <span class="field-error" aria-live="polite"></span>
+              </div>
+
+              <div class="form-field">
+                <label for="pilot-platform">Primary OS / CI environment *</label>
+                <select id="pilot-platform" name="platform_ci" required>
+                  <option value="">Select environment</option>
+                  <option value="Linux + GitHub Actions">Linux + GitHub Actions</option>
+                  <option value="Linux + GitLab CI">Linux + GitLab CI</option>
+                  <option value="macOS + GitHub Actions">macOS + GitHub Actions</option>
+                  <option value="macOS + GitLab CI">macOS + GitLab CI</option>
+                  <option value="Windows WSL2 + Mixed CI">Windows WSL2 + Mixed CI</option>
+                </select>
+                <span class="field-error" aria-live="polite"></span>
+              </div>
+
+              <div class="form-field">
+                <label for="pilot-deploy">Target deployment mode</label>
+                <select id="pilot-deploy" name="deployment_mode">
+                  <option value="team_ci">Team CI (Planned pilot)</option>
+                  <option value="enterprise_vpc">Enterprise VPC / Air-gapped</option>
+                  <option value="design_partner">Design Partner Program</option>
+                </select>
+                <span class="field-error" aria-live="polite"></span>
+              </div>
+
+              <div class="form-field form-field--full">
+                <label for="pilot-notes">Security, compliance, or workflow context (optional)</label>
+                <textarea id="pilot-notes" name="notes" placeholder="Example: Wrapping Claude Code and OpenCode in CI with zero external egress, Ed25519 Proof Bundle retention for SOC 2 evidence, and Protected Paths."></textarea>
+                <span class="field-error" aria-live="polite"></span>
+              </div>
+
+              <div class="form-field form-field--full">
+                <label class="checkbox-row">
+                  <input id="pilot-strict" name="strict_mode_required" type="checkbox">
+                  <span>Our environment requires <code class="inline-code">strict</code> kernel containment (fail closed if Linux namespaces / <code class="inline-code">bwrap</code> / Seatbelt are unavailable).</span>
+                </label>
+              </div>
+
+              <div class="form-field form-field--full">
+                <label class="checkbox-row">
+                  <input id="pilot-ack" name="pilot_ack" type="checkbox" required>
+                  <span>I consent to submitting only the form fields above for pilot scoping (no source code, cookies, or tracking scripts). *</span>
+                </label>
+                <span class="field-error" id="pilot-ack-error" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="form-submit-row">
+              <button class="btn btn--primary" id="pilot-submit-btn" type="submit">Request Team / Security Pilot</button>
+              <span class="form-disclaimer">No cookies, no trackers, no third-party form scripts. Falls back locally on network/CORS errors.</span>
+            </div>
+          </form>
+
+          <!-- Confirmation / Fallback State -->
+          <div class="pilot-confirmation" id="pilot-confirmation" hidden role="status" aria-live="polite">
+            <h4 id="pilot-confirm-title">Pilot request received.</h4>
+            <p id="pilot-confirm-desc">
+              A copy of your request payload is shown below for your records.
+            </p>
+            <pre class="pilot-payload" id="pilot-payload-preview"></pre>
+            <div class="pilot-confirm-actions">
+              <button class="btn btn--primary btn--sm" id="pilot-copy-json" type="button">Copy JSON</button>
+              <button class="btn btn--secondary btn--sm" id="pilot-download-json" type="button">Download JSON</button>
+              <a class="btn btn--emerald btn--sm" id="pilot-mailto-link" href="mailto:ssanjcode@gmail.com">Open mailto Draft</a>
+              <button class="btn btn--secondary btn--sm" id="pilot-clear-draft" type="button">Clear Saved Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="./index.html">
+            <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="3" stroke="#0f172a" stroke-width="1.75"/>
+              <path d="M8.5 7.5L5.5 12L8.5 16.5" stroke="#0f172a" stroke-width="1.75" stroke-linecap="square"/>
+              <path d="M15.5 7.5L18.5 12L15.5 16.5" stroke="#059669" stroke-width="1.75" stroke-linecap="square"/>
+              <line x1="12" y1="7" x2="12" y2="17" stroke="#0f172a" stroke-width="1.5"/>
+            </svg>
+            <span>SSANJ Code</span>
+            <span class="brand-version" data-ssanj-version="3.5.0">3.5.0</span>
+          </a>
+          <p>Provably safe autonomous coding that cannot break production or leak code. Wrap Claude Code, OpenCode, or Codex on Linux CI, macOS, and Windows WSL2.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Documentation</h4>
+          <ul>
+            <li><a href="./docs.html#quickstart">Quickstart</a></li>
+            <li><a href="./docs.html#wrap-and-kill">ssanj wrap &amp; kill</a></li>
+            <li><a href="./docs.html#opencode-migration">OpenCode Migration</a></li>
+            <li><a href="./docs.html#cli-reference">CLI Reference</a></li>
+            <li><a href="./docs.html#openapi">OpenAPI 3.1 Endpoints</a></li>
+            <li><a href="./docs.html#exit-codes">Exit Codes</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Security</h4>
+          <ul>
+            <li><a href="./security.html#shipped-controls">Shipped Controls (v3.5.0)</a></li>
+            <li><a href="./security.html#sandbox-matrix">OS Sandbox Matrix</a></li>
+            <li><a href="./security.html#egress-proxy">Credential Broker &amp; Proxy</a></li>
+            <li><a href="./security.html#proof-bundle">Proof Bundle Format</a></li>
+            <li><a href="./security.html#privacy">Privacy &amp; Data Handling</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Commercial</h4>
+          <ul>
+            <li><a href="./pricing.html#tiers">Pricing Tiers</a></li>
+            <li><a href="./pricing.html#design-partners">Design Partner Program</a></li>
+            <li><a href="./pricing.html#pilot">Request Team / Security Pilot</a></li>
+            <li><a href="./sitemap.xml">Sitemap</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-legal">
+        <p><strong>© 2026 Sanjai Suri · SSANJ.AI. All Rights Reserved. Commercial EULA — see LICENSE. Standalone verifier ssanj-verify (@ssanj/verify) is MIT-licensed.</strong></p>
+        <p>Published at: <a href="https://ss-coder22.github.io/ssanj-code/">https://ss-coder22.github.io/ssanj-code/</a> · Release <span class="mono tabular" data-ssanj-version="3.5.0">3.5.0</span></p>
+        <p>Third-party product names and trademarks referenced for comparison or interoperability (including OpenCode, Cursor, Codex, Devin, Claude Code, Cline, GitHub, GitLab, macOS, Linux, Windows, and Ollama) belong to their respective owners. Reference does not imply endorsement, sponsorship, or affiliation.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

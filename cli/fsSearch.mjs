@@ -8,7 +8,27 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 
 const SKIP_DIRS = new Set([".git", "node_modules", ".ssanj", "dist", "build", ".next", "coverage", ".turbo", ".cache"]);
-const SECRET_FILE_RE = /(?:^|\/)(?:\.env(?:\..*)?|.*\.pem|.*\.key)$/i;
+const SECRET_FILE_RE = /(?:^|\/)(?:\.env(?:\.[^/]+)?|.*\.pem|.*\.key|.*\.p12|.*\.pfx|id_rsa|id_ed25519)$/i;
+const RG_SECRET_EXCLUDES = [
+  "--glob", "!.env",
+  "--glob", "!.env.*",
+  "--glob", "!**/.env",
+  "--glob", "!**/.env.*",
+  "--glob", "!*.pem",
+  "--glob", "!**/*.pem",
+  "--glob", "!*.key",
+  "--glob", "!**/*.key",
+  "--glob", "!*.p12",
+  "--glob", "!**/*.p12",
+  "--glob", "!*.pfx",
+  "--glob", "!**/*.pfx",
+  "--glob", "!id_rsa",
+  "--glob", "!**/id_rsa",
+  "--glob", "!id_ed25519",
+  "--glob", "!**/id_ed25519",
+  "--glob", "!.git/**",
+  "--glob", "!node_modules/**",
+];
 
 let rgAvailableCache = null;
 
@@ -98,13 +118,18 @@ function walkFiles(baseRoot, maxFiles = 8000) {
 export function globFiles(baseRoot, pattern = "*", { limit = 80 } = {}) {
   const pat = String(pattern || "*").trim() || "*";
   if (hasRipgrep()) {
-    const res = spawnSync("rg", ["--files", "--glob", pat], {
+    const res = spawnSync("rg", ["--files", "--hidden", "--glob", pat, ...RG_SECRET_EXCLUDES], {
       cwd: baseRoot,
       encoding: "utf8",
       timeout: 5000,
     });
     if (!res.error && res.status !== null && (res.status === 0 || res.status === 1)) {
-      const lines = String(res.stdout || "").trim().split(/\r?\n/).filter(Boolean).slice(0, limit);
+      const lines = String(res.stdout || "")
+        .trim()
+        .split(/\r?\n/)
+        .map((l) => l.replace(/\\/g, "/"))
+        .filter((l) => l && !SECRET_FILE_RE.test(l) && !SKIP_DIRS.has(l.split("/")[0]))
+        .slice(0, limit);
       return { engine: "ripgrep", files: lines, output: lines.join("\n") || "(no matching files)" };
     }
   }
@@ -125,7 +150,7 @@ export function grepText(baseRoot, query, { maxPerFile = 25, maxTotal = 80, maxC
   const q = String(query || "").trim();
   if (!q) return { engine: "node-fs", output: "(empty query)" };
   if (hasRipgrep()) {
-    const args = ["-n", "--max-count", String(maxPerFile), "--glob", "!.env*", "--glob", "!*.pem", "--glob", "!*.key", "--", q, "."];
+    const args = ["-n", "--max-count", String(maxPerFile), ...RG_SECRET_EXCLUDES, "--", q, "."];
     let res = spawnSync("rg", args, { cwd: baseRoot, encoding: "utf8", timeout: 5000 });
     if (!res.error && res.status === 2) {
       res = spawnSync("rg", ["-F", ...args], { cwd: baseRoot, encoding: "utf8", timeout: 5000 });

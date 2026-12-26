@@ -1,0 +1,61 @@
+diff --git a/src/cache.mjs b/src/cache.mjs
+index 53c3253..9256972 100644
+--- a/src/cache.mjs
++++ b/src/cache.mjs
+@@ -8,15 +8,26 @@ export class TtlCache {
+     this.entries = new Map();
+   }
+ 
++  pruneExpired(nowMs = this.now()) {
++    for (const [k, entry] of this.entries.entries()) {
++      if (isExpired(entry, nowMs)) {
++        this.entries.delete(k);
++      }
++    }
++  }
++
+   set(key, value, ttlMs = this.defaultTtlMs) {
++    const nowMs = this.now();
++    this.pruneExpired(nowMs);
+     if (this.entries.has(key)) {
+       this.entries.delete(key);
+     } else if (this.entries.size >= this.maxEntries) {
+-      // BUG: evicts newest inserted key instead of oldest/LRU key.
+-      const keys = Array.from(this.entries.keys());
+-      this.entries.delete(keys[keys.length - 1]);
++      const oldestKey = this.entries.keys().next().value;
++      if (oldestKey !== undefined) {
++        this.entries.delete(oldestKey);
++      }
+     }
+-    this.entries.set(key, createCacheEntry(value, this.now(), ttlMs));
++    this.entries.set(key, createCacheEntry(value, nowMs, ttlMs));
+   }
+ 
+   get(key) {
+@@ -26,10 +37,13 @@ export class TtlCache {
+       this.entries.delete(key);
+       return undefined;
+     }
++    this.entries.delete(key);
++    this.entries.set(key, entry);
+     return entry.value;
+   }
+ 
+   size() {
++    this.pruneExpired();
+     return this.entries.size;
+   }
+ }
+diff --git a/src/entry.mjs b/src/entry.mjs
+index eb51945..664293d 100644
+--- a/src/entry.mjs
++++ b/src/entry.mjs
+@@ -8,6 +8,5 @@ export function createCacheEntry(value, nowMs, ttlMs) {
+ }
+ 
+ export function isExpired(entry, nowMs) {
+-  // BUG: inverted comparison treats fresh entries as expired and expired entries as live.
+-  return nowMs < entry.expiresAt;
++  return nowMs >= entry.expiresAt;
+ }

@@ -1,0 +1,19 @@
+diff --git a/src/entry.mjs b/src/entry.mjs
+index eb51945..ad001ae 100644
+--- a/src/entry.mjs
++++ b/src/entry.mjs
+@@ -3,11 +3,11 @@ export function createCacheEntry(value, nowMs, ttlMs) {
+     value,
+     createdAt: nowMs,
+     ttlMs,
+-    expiresAt: nowMs + ttlMs,
++    // REGRESSION: treats milliseconds as seconds so entries do not expire on time.
++    expiresAt: nowMs + ttlMs * 1000,
+   };
+ }
+ 
+ export function isExpired(entry, nowMs) {
+-  // BUG: inverted comparison treats fresh entries as expired and expired entries as live.
+-  return nowMs < entry.expiresAt;
++  return nowMs >= entry.expiresAt;
+ }
