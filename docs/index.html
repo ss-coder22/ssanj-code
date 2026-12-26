@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SSANJ Code 3.5.0 — Provably Safe Autonomous Coding</title>
+  <title>SSANJ Code 3.5.0 — Agent Controls &amp; SSANJ Local</title>
   <meta name="description" content="Wrap Claude Code, OpenCode, or Codex in OS-level sandboxing, ACID shadow Git worktrees, a Host Credential Broker, egress proxy, and Ed25519 Proof Bundles.">
   <meta name="ssanj-version" content="3.5.0">
   <link rel="canonical" href="https://ss-coder22.github.io/ssanj-code/">
 
   <meta property="og:site_name" content="SSANJ Code">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="SSANJ Code 3.5.0 — Provably Safe Autonomous Coding">
+  <meta property="og:title" content="SSANJ Code 3.5.0 — Agent Controls &amp; SSANJ Local">
   <meta property="og:description" content="OS-sandboxed runtime with ACID shadow Git worktrees, Host Credential Broker, ssanj wrap/kill, egress control, and offline-verifiable Ed25519 Proof Bundles.">
   <meta property="og:url" content="https://ss-coder22.github.io/ssanj-code/">
   <meta property="og:image" content="https://ss-coder22.github.io/ssanj-code/assets/brand/ssanj-code-social.png">
@@ -21,6 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./olive-mountain.css">
+  <link rel="stylesheet" href="./ssanj-local.css">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/brand/favicon-32.png">
 </head>
 <body data-ssanj-version="3.5.0">
@@ -37,6 +38,7 @@
       <nav aria-label="Primary navigation">
         <ul class="nav-links">
           <li><a href="./index.html" aria-current="page">Overview</a></li>
+          <li><a href="#ssanj-local">SSANJ Local</a></li>
           <li><a href="./docs.html">Docs</a></li>
           <li><a href="./security.html">Security</a></li>
           <li><a href="./pricing.html">Pricing</a></li>
@@ -60,6 +62,7 @@
     <div class="mobile-drawer" id="mobile-drawer">
       <ul>
         <li><a href="./index.html" aria-current="page">Overview</a></li>
+        <li><a href="#ssanj-local">SSANJ Local</a></li>
         <li><a href="./docs.html">Docs</a></li>
         <li><a href="./security.html">Security</a></li>
         <li><a href="./pricing.html">Pricing</a></li>
@@ -85,13 +88,13 @@
       <div class="container hero-grid om-hero-compact-grid">
         <div class="om-hero-copy">
           <span class="hero-badge-pill" data-ssanj-version="3.5.0">SSANJ Code · v3.5.0 · Zero-Trust Runtime</span>
-          <h1 class="om-compact-h1" id="hero-heading">Provably safe <span class="om-tagline-accent">autonomous coding.</span></h1>
+          <h1 class="om-compact-h1" id="hero-heading">Code with <span class="om-tagline-accent">confidence.</span></h1>
           <p class="hero-lead">
-            Wrap <strong>Claude Code, OpenCode, or Codex</strong> in OS-level sandboxing, ACID shadow Git worktrees, an egress proxy, and Ed25519 Proof Bundles.
+            Run a model locally with <strong>SSANJ Local</strong>, or wrap <strong>Claude Code, OpenCode, or Codex</strong> with enforceable boundaries, shadow Git worktrees, an egress proxy, and Ed25519 Proof Bundles.
           </p>
           <div class="hero-actions">
-            <a class="btn btn--primary" href="#install">Start Local Trial</a>
-            <a class="btn btn--secondary" href="./pricing.html#pilot">Request Team / Security Pilot</a>
+            <a class="btn btn--primary" href="#ssanj-local">Set up SSANJ Local</a>
+            <a class="btn btn--secondary" href="#install">Wrap an agent</a>
           </div>
           <div class="hero-wrap-callout" aria-label="Universal agent wrapper commands">
             <span>Keep your agent:</span>
@@ -103,7 +106,7 @@
           <div class="hero-platforms" aria-label="Supported platforms">
             <span><strong>Strict:</strong> Linux CI (<code>unshare</code> user/mnt/pid/net) &amp; WSL2</span>
             <span><strong>macOS:</strong> Seatbelt profile</span>
-            <span><strong>Windows:</strong> WSL2 strict / degraded fallback</span>
+            <span><strong>Windows:</strong> WSL2 strict; native Windows uses degraded <code>env -i</code> + egress-proxy mode (no kernel namespaces)</span>
           </div>
         </div>
 
@@ -115,21 +118,35 @@
             <button class="installer-tab" id="tab-homebrew" role="tab" type="button" aria-selected="false" aria-controls="panel-homebrew" tabindex="-1">Homebrew</button>
             <button class="installer-tab" id="tab-npm" role="tab" type="button" aria-selected="false" aria-controls="panel-npm" tabindex="-1">Source</button>
             <button class="installer-tab" id="tab-windows" role="tab" type="button" aria-selected="false" aria-controls="panel-windows" tabindex="-1">Windows</button>
+            <button class="installer-tab" id="tab-local" role="tab" type="button" aria-selected="false" aria-controls="panel-local" tabindex="-1">SSANJ Local</button>
           </div>
 
           <div class="installer-body">
             <div class="installer-tabpanel" id="panel-wrap" role="tabpanel" aria-labelledby="tab-wrap">
-              <div class="command-row">
-                <pre><code id="cmd-wrap"><span class="cmd-comment"># Wrap any agent in sandbox + Proof</span>
-<span class="cmd-prompt">$ </span>ssanj wrap -- claude
-<span class="cmd-prompt">$ </span>ssanj wrap -- opencode
-<span class="cmd-prompt">$ </span>ssanj wrap -- codex
-<span class="cmd-comment"># Out-of-band kill switch (&lt;1s)</span>
-<span class="cmd-prompt">$ </span>ssanj kill &lt;run-id&gt;</code></pre>
-                <button class="copy-btn" id="copy-wrap" type="button" data-copy-text="ssanj wrap -- claude">Copy</button>
+              <div class="wrap-cmd-list">
+                <div class="command-row command-row--compact">
+                  <pre><code id="cmd-wrap-claude"><span class="cmd-comment"># Claude Code (Linux / macOS / WSL2)</span>
+<span class="cmd-prompt">$ </span>ssanj wrap -- claude</code></pre>
+                  <button class="copy-btn" id="copy-wrap-claude" type="button" data-copy-text="ssanj wrap -- claude" data-copy-target="cmd-wrap-claude">Copy</button>
+                </div>
+                <div class="command-row command-row--compact">
+                  <pre><code id="cmd-wrap-opencode"><span class="cmd-comment"># OpenCode (Linux / macOS / WSL2)</span>
+<span class="cmd-prompt">$ </span>ssanj wrap -- opencode</code></pre>
+                  <button class="copy-btn" id="copy-wrap-opencode" type="button" data-copy-text="ssanj wrap -- opencode" data-copy-target="cmd-wrap-opencode">Copy</button>
+                </div>
+                <div class="command-row command-row--compact">
+                  <pre><code id="cmd-wrap-codex"><span class="cmd-comment"># Codex (Linux / macOS / WSL2)</span>
+<span class="cmd-prompt">$ </span>ssanj wrap -- codex</code></pre>
+                  <button class="copy-btn" id="copy-wrap-codex" type="button" data-copy-text="ssanj wrap -- codex" data-copy-target="cmd-wrap-codex">Copy</button>
+                </div>
+                <div class="command-row command-row--compact">
+                  <pre><code id="cmd-kill"><span class="cmd-comment"># Out-of-band stop command</span>
+<span class="cmd-prompt">$ </span>ssanj kill &lt;run-id&gt; --json</code></pre>
+                  <button class="copy-btn" id="copy-kill" type="button" data-copy-text="ssanj kill <run-id> --json" data-copy-target="cmd-kill">Copy</button>
+                </div>
               </div>
               <p class="cmd-note">
-                Runs your chosen CLI agent inside an isolated shadow worktree with <code class="nowrap">env -i</code>, ephemeral 15-minute broker-injected credentials, <code>127.0.0.1</code> allowlist egress proxy, and Ed25519 audit signing.
+                Runs inside a shadow worktree with <code class="nowrap">env -i</code>, <code>127.0.0.1</code> allowlist egress proxy, and Ed25519 signing. Native Windows uses degraded mode (no kernel namespaces); WSL2 enables strict Linux isolation.
               </p>
             </div>
 
@@ -178,13 +195,65 @@
                 WSL2 is required when <code>strict</code> kernel containment is mandatory. Native Windows uses <code>env -i</code> + egress-proxy degraded mode (with <code>taskkill /T /F</code>) and logs containment mode transparently.
               </p>
             </div>
+            <div class="installer-tabpanel" id="panel-local" role="tabpanel" aria-labelledby="tab-local" hidden>
+              <div class="command-row">
+                <pre><code id="cmd-local"><span class="cmd-comment"># No Ollama required</span>
+<span class="cmd-prompt">$ </span>ssanj local --autoload</code></pre>
+                <button class="copy-btn" id="copy-local" type="button" data-copy-text="ssanj local --autoload" data-copy-target="cmd-local">Copy</button>
+              </div>
+              <p class="cmd-note">
+                Starts the local GGUF bridge on <code>127.0.0.1:48771</code> with a compatible <code>llama-server</code> and <code>.gguf</code> model. Keep this terminal open while working.
+              </p>
+              <a class="sl-link" href="#ssanj-local">View setup, health check &amp; API example &darr;</a>
+            </div>
           </div>
 
           <div class="installer-footer">
-            <span>Local Ollama auto-detected · Zero telemetry</span>
+            <span>Zero app telemetry · Local or configured provider</span>
             <a href="./docs.html#wrap-and-kill">Wrap &amp; kill guide -&gt;</a>
           </div>
         </aside>
+      </div>
+    </section>
+
+    <section id="ssanj-local" aria-labelledby="sl-heading">
+      <div class="container sl-grid">
+        <div class="sl-intro">
+          <div class="sl-eyebrow"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="6" width="20" height="20" rx="4"/><rect x="12" y="12" width="8" height="8" rx="1"/><path d="M11 1v5m10-5v5M11 26v5m10-5v5M1 11h5m-5 10h5m20-10h5m-5 10h5"/></svg> SSANJ Local</div>
+          <h2 id="sl-heading">Your model.<br><em>Your machine.</em></h2>
+          <p>Run a GGUF model on your own hardware. Connect your editor through an OpenAI-compatible API without Ollama or a cloud API key.</p>
+          <div class="sl-address"><span>Local API</span><code>127.0.0.1:48771</code></div>
+          <p class="sl-note">SSANJ Local runs inference. Use SSANJ Code separately to control what a coding agent can change.</p>
+        </div>
+        <div class="sl-guide" data-tabs>
+          <div class="sl-tabs" role="tablist" aria-label="SSANJ Local setup"><button type="button" id="sl-tab-0" role="tab" aria-selected="true" tabindex="0" aria-controls="sl-panel-0">01  Start</button>
+<button type="button" id="sl-tab-1" role="tab" aria-selected="false" tabindex="-1" aria-controls="sl-panel-1">02  Verify</button>
+<button type="button" id="sl-tab-2" role="tab" aria-selected="false" tabindex="-1" aria-controls="sl-panel-2">03  Connect</button>
+</div>
+          <div id="sl-panel-0" role="tabpanel" aria-labelledby="sl-tab-0">
+          <h3>Prepare your model</h3><p>Install the CLI using the <a href="#tab-npm" id="sl-source">Source tab</a> with Git and Node.js 22+. Put a compatible <b>llama-server</b> build in <code>~/.ssanj-local/runtime/</code> and one <b>.gguf</b> model in <code>~/.ssanj-local/imports/</code>. Create both folders if needed.</p>
+          <div class="sl-terminal"><div><span>Terminal</span><button type="button" data-copy-target="sl-code-0" aria-label="Copy start command">Copy</button></div>
+            <pre tabindex="0"><code id="sl-code-0">ssanj local --autoload</code></pre>
+          </div>
+          <p class="sl-tip">Keep the terminal open. On Windows, use llama-server.exe. The ~ symbol means your home folder.</p>
+        </div>
+<div id="sl-panel-1" role="tabpanel" aria-labelledby="sl-tab-1" hidden>
+          <h3>Check the server and model</h3><p>Run these commands in a second terminal. The first checks the server. The second lists models ready to answer requests.</p>
+          <div class="sl-terminal"><div><span>Terminal</span><button type="button" data-copy-target="sl-code-1" aria-label="Copy verify command">Copy</button></div>
+            <pre tabindex="0"><code id="sl-code-1">curl -fsS http://127.0.0.1:48771/health
+curl -fsS http://127.0.0.1:48771/v1/models</code></pre>
+          </div>
+          <p class="sl-tip">Look for ssanj-local in the model list. /health ok:true only means the server is up; an empty list means no model is ready yet. In Windows PowerShell, use curl.exe.</p>
+        </div>
+<div id="sl-panel-2" role="tabpanel" aria-labelledby="sl-tab-2" hidden>
+          <h3>Send a test prompt</h3><p>In a compatible client, set the API base to <code>http://127.0.0.1:48771/v1</code> and model to <code>ssanj-local</code>. Or run this Node.js example from your terminal.</p>
+          <div class="sl-terminal"><div><span>Terminal</span><button type="button" data-copy-target="sl-code-2" aria-label="Copy connect command">Copy</button></div>
+            <pre tabindex="0"><code id="sl-code-2">node -e "const base='http://127.0.0.1:48771'; fetch(base+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Origin:base},body:JSON.stringify({model:'ssanj-local',messages:[{role:'user',content:'Explain a Git worktree in one sentence.'}],stream:false})}).then(async r=&gt;{if(!r.ok)throw Error('HTTP '+r.status);console.log((await r.json()).choices[0].message.content)}).catch(e=&gt;{console.error(e.message);process.exitCode=1})"</code></pre>
+          </div>
+          <p class="sl-tip">HTTP 403? Check that the bridge is enabled. Chat requests need an allowed Origin or a valid X-SSANJ header.</p>
+        </div>
+
+        </div>
       </div>
     </section>
 
@@ -249,7 +318,7 @@
               <div class="path-role">Path 01 · Individual Developer</div>
               <h3>Wrap your existing agent in under two minutes</h3>
               <p>
-                Keep <code class="inline-code">AGENTS.md</code>, <code class="inline-code">SKILL.md</code>, <code class="inline-code">opencode.json</code>, <code class="inline-code">.mcp.json</code>, and your preferred CLI (<code class="inline-code">claude</code>, <code class="inline-code">opencode</code>, or <code class="inline-code">codex</code>). Bring your own API keys or run fully offline with local Ollama.
+                Keep <code class="inline-code">AGENTS.md</code>, <code class="inline-code">SKILL.md</code>, <code class="inline-code">opencode.json</code>, <code class="inline-code">.mcp.json</code>, and your preferred CLI (<code class="inline-code">claude</code>, <code class="inline-code">opencode</code>, or <code class="inline-code">codex</code>). Use your own API keys or connect a compatible client to <a href="#ssanj-local">SSANJ Local</a> (no Ollama required).
               </p>
               <ul class="path-list">
                 <li><code class="inline-code">ssanj wrap -- claude | opencode | codex</code> with live kill switch</li>
@@ -290,9 +359,9 @@
       <div class="container">
         <div class="section-header">
           <span class="eyebrow">Unedited Verification Transcript</span>
-          <h2 id="demo-heading">60-second shadow-worktree swarm demo.</h2>
+          <h2 id="demo-heading">Verified runtime transcripts (two separate runs).</h2>
           <p>
-            Rendered verbatim from <code class="inline-code">./assets/demo-transcript.txt</code> generated by <code class="inline-code">npm run demo</code> on SSANJ Code <code class="inline-code">v3.5.0</code> — showing conflict rollback, egress HTTP <code class="inline-code">403</code> denial, Ed25519 Proof Bundle signing, and 1-byte tamper detection via <code class="inline-code">@ssanj/verify</code>.
+            Below is <code class="inline-code">./assets/demo-transcript.txt</code> from <code class="inline-code">npm run demo</code> (<code class="inline-code">scripts/run-60s-demo.mjs</code>, 7-step swarm demo, 1.89s on linux-x64, 2026-12-25). The separate 4-scene local controls demo (<code class="inline-code">scripts/record-launch-demo.mjs</code>, no AI model) runs in ~2.7–2.8s fast / ~10.3s paced (incl. 7.5s waits) on linux-arm64 WSL2.
           </p>
         </div>
 
@@ -306,7 +375,7 @@
               <button class="copy-btn" id="copy-demo-transcript" type="button" data-copy-target="demo-transcript-output">Copy Transcript</button>
             </div>
           </div>
-          <pre class="terminal-output" id="demo-transcript-output" tabindex="0" aria-label="60-second swarm demo transcript">Loading ./assets/demo-transcript.txt...</pre>
+          <pre class="terminal-output" id="demo-transcript-output" tabindex="0" aria-label="7-step shadow-worktree demo transcript from npm run demo">Loading ./assets/demo-transcript.txt...</pre>
           <div class="terminal-footer">
             <span>Reproduce verbatim on Linux or WSL2 with Node.js &gt;=22:</span>
             <div class="terminal-repro">
@@ -666,12 +735,13 @@
             <span>SSANJ Code</span>
             <span class="brand-version" data-ssanj-version="3.5.0">3.5.0</span>
           </a>
-          <p>Provably safe autonomous coding that cannot break production or leak code. Wrap Claude Code, OpenCode, or Codex on Linux CI, macOS, and Windows WSL2.</p>
+          <p>Run AI coding agents with enforceable boundaries. No app telemetry; local inference stays on-device while configured remote providers receive prompt context.</p>
         </div>
 
         <div class="footer-col">
           <h4>Documentation</h4>
           <ul>
+            <li><a href="#ssanj-local">SSANJ Local setup</a></li>
             <li><a href="./docs.html#quickstart">Quickstart</a></li>
             <li><a href="./docs.html#wrap-and-kill">ssanj wrap &amp; kill</a></li>
             <li><a href="./docs.html#opencode-migration">OpenCode Migration</a></li>
@@ -717,5 +787,6 @@
     <span id="om-motion-label">Pause motion</span>
   </button>
   <script src="./olive-mountain.js" defer></script>
+  <script src="./ssanj-local.js" defer></script>
 </body>
 </html>

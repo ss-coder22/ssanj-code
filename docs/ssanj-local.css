@@ -1,0 +1,86 @@
+#install .installer-tabs { flex-wrap:wrap; justify-content:center }
+#install .installer-tab { padding:8px 10px; color:#455333 }
+#install .installer-tab[aria-selected=true] { color:#172c1d }
+#install { scroll-margin-top:110px }
+.sl-link { color:#34522b; font-size:.9rem; font-weight:600 }
+#ssanj-local { position:relative; isolation:isolate; overflow:hidden; scroll-margin-top:85px; color:#faf9ed; background:linear-gradient(110deg,#122c20,#233c29); padding:clamp(52px,7vw,105px) 0 }
+#ssanj-local::before { content:""; position:absolute; z-index:-1; inset:0; background:url(./range.png) center bottom/cover; mix-blend-mode:luminosity; opacity:.18; mask-image:linear-gradient(transparent 12%,black) }
+.sl-grid { display:grid; grid-template-columns:minmax(0, .92fr) minmax(0, 1.08fr); align-items:center; gap:clamp(32px,6vw,86px) }
+.sl-eyebrow,.sl-address,.sl-terminal>div { display:flex; align-items:center; gap:12px; font:600 12px/1.5 var(--font-mono); letter-spacing:.1em; text-transform:uppercase }
+.sl-eyebrow { color:#e3ca86 }
+.sl-eyebrow svg { width:30px; height:30px }
+#sl-heading { font-size:clamp(42px,5vw,76px); letter-spacing:-.065em; line-height:1.04; margin:24px 0; color:#fffdf1 }
+#sl-heading em { font-style:normal; color:#d4e6a9 }
+.sl-intro p { font-size:1.08rem; color:#e5eade; line-height:1.65; max-width:44ch }
+.sl-address { margin:26px 0 16px; color:#e3ca86 }
+.sl-address code { font-size:.92rem; color:#fffdf1; letter-spacing:0 }
+.sl-intro .sl-note { font-size:.87rem; color:#d2ddcd }
+.sl-guide { min-width:0; background:#fbf9ef; color:#243423; padding:clamp(18px,2.4vw,34px); border-radius:26px; box-shadow:0 20px 55px #08190d45 }
+.sl-tabs { display:flex; gap:4px; padding:4px; border-radius:22px; background:#e9ecdb }
+.sl-tabs button { flex:1; font:600 clamp(12px,1vw,14px)/1.5 var(--font-sans, sans-serif); color:#39492e; background:transparent; border:0; border-radius:20px; padding:10px 0; cursor:pointer }
+.sl-tabs button[aria-selected=true] { color:#fff; background:#324c31 }
+.sl-guide h3 { color:#1b301f; margin:26px 0 10px; font-size:1.48rem; letter-spacing:-.04em }
+.sl-guide p { color:#46523e; line-height:1.65; font-size:.95rem; overflow-wrap:anywhere }
+.sl-guide a { color:#284e28; text-decoration:underline; text-underline-offset:3px; font-weight:600 }
+.sl-guide p code { font-size:.89em }
+.sl-terminal { background:#14261d; color:#edf7d8; margin:20px 0 15px; padding:14px 17px 18px; border-radius:15px }
+.sl-terminal>div { justify-content:space-between; color:#d5ddc3; font-size:11px }
+.sl-terminal button { background:#304935; border:1px solid #677c5d; font:500 12px/1.5 var(--font-mono); color:white; border-radius:8px; padding:5px 11px; cursor:pointer }
+.sl-terminal button:hover { background:#455d39 }
+.sl-terminal pre { margin:12px 0 0; font:400 .86rem/1.65 var(--font-mono); color:inherit; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; max-height:164px }
+.sl-guide .sl-tip { font-size:.84rem; margin:0; line-height:1.55 }
+@media(max-width:1080px) {
+  .site-header .nav-links,.site-header .nav-actions .btn--secondary { display:none }
+  .site-header .nav-toggle { display:inline-flex }
+}
+@media(max-width:840px) {
+  .sl-grid { grid-template-columns:minmax(0,1fr) }
+  .sl-intro p { max-width:60ch }
+}
+@media(max-width:510px) {
+  .site-header .nav-actions .btn,.site-header .brand-version { display:none }
+  .sl-tabs button { font-size:11px }
+  .sl-guide { padding:16px }
+  .sl-terminal { padding:12px }
+  .installer-footer { flex-wrap:wrap }
+}
+
+#ssanj-local :focus-visible { outline: 3px solid #e3ca86; outline-offset: 2px; }
+.sl-guide :focus-visible { outline: 3px solid #284e28; outline-offset: 2px; }
+
+/* Regression fixes from 6-viewport Chromium QA */
+#mobile-drawer {
+  background: #faf9ef !important;
+  backdrop-filter: blur(20px) !important;
+  box-shadow: 0 20px 50px rgba(18, 30, 16, 0.28) !important;
+  z-index: 90 !important;
+}
+#mobile-drawer a.btn--primary {
+  display: inline-flex !important;
+  color: #fefdf7 !important;
+  background: #172c1d !important;
+  border-bottom: 0 !important;
+  border-radius: 999px !important;
+  padding: 0.72rem 1rem !important;
+  font-weight: 600 !important;
+}
+#mobile-drawer a.btn--primary:hover {
+  background: #233c29 !important;
+}
+#install .command-row pre {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  overflow-x: hidden !important;
+}
+@media (max-width: 480px) {
+  #install .command-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #install .command-row .copy-btn {
+    align-self: flex-end;
+  }
+  .sl-terminal pre {
+    max-height: 280px;
+  }
+}

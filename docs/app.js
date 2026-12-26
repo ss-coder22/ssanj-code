@@ -156,7 +156,18 @@
       if (!text) return;
 
       const ok = await copyToClipboard(text.trim());
-      flashButton(btn, ok ? "Copied" : "Copy failed");
+      if (!ok) {
+        const targetId = btn.getAttribute("data-copy-target");
+        const targetEl = targetId ? document.getElementById(targetId) : null;
+        if (targetEl && window.getSelection) {
+          const range = document.createRange();
+          range.selectNodeContents(targetEl);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+      }
+      flashButton(btn, ok ? "Copied" : "Selected — press Ctrl+C");
     });
   }
 
