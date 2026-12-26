@@ -5,7 +5,6 @@ import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { writeRevocationSentinel, getRevocationSentinelPath } from './credentialBroker.mjs';
 
 const VERIFY_MODULE_URL = new URL('../../ssanj-verify/src/index.mjs', import.meta.url);
@@ -151,7 +150,7 @@ export async function withAuditLock(lockPath, fn, { timeoutMs = 2000, staleMs = 
 }
 
 async function loadVerifyModule() {
-  return import(pathToFileURL(VERIFY_MODULE_URL.pathname).href);
+  return import(VERIFY_MODULE_URL.href);
 }
 
 /**
@@ -393,7 +392,7 @@ async function recordKillAuditEvent({ runsDir, meta }) {
       diffText = fs.readFileSync(patchPath, 'utf8');
     } else if (meta.worktreePath && fs.existsSync(meta.worktreePath)) {
       try {
-        const wtMod = await import(pathToFileURL(WORKTREE_MODULE_URL.pathname).href);
+        const wtMod = await import(WORKTREE_MODULE_URL.href);
         diffText = wtMod.getWorktreeDiff(meta.worktreePath);
       } catch {
         diffText = '';
@@ -525,6 +524,7 @@ export async function killRun(runId, { repoRoot = process.cwd(), timeoutMs = 900
     sendSignalSafe(-pg, 'SIGKILL');
   }
   for (const pid of targetPids) {
+    if (process.platform === 'win32' && !isPidAlive(pid)) continue;
     sendSignalSafe(pid, 'SIGKILL');
   }
 
@@ -536,7 +536,9 @@ export async function killRun(runId, { repoRoot = process.cwd(), timeoutMs = 900
       (recordedChildPgid ? isPidAlive(recordedChildPgid) : false);
     if (!anyChildAlive) break;
     for (const pg of targetPgrps) sendSignalSafe(-pg, 'SIGKILL');
-    for (const pid of targetPids) sendSignalSafe(pid, 'SIGKILL');
+    for (const pid of targetPids) {
+      if (isPidAlive(pid)) sendSignalSafe(pid, 'SIGKILL');
+    }
     await sleepMs(10);
   }
 

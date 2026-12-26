@@ -5,6 +5,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { buildUnshareArgs } from '../src/linux.mjs';
 import {
   generateSeatbeltProfile,
   generateWindowsPolicy,
@@ -432,4 +433,18 @@ test('generateSeatbeltProfile and generateWindowsPolicy emit strict platform pol
   assert.match(win.powershellCommand, /Remove-Item/);
   assert.match(win.powershellCommand, /HTTP_PROXY/);
   assert.equal(win.wsl2.worktreeMount, '/mnt/c/Users/dev/project');
+});
+
+test('buildUnshareArgs uses --rbind for WSL2 kernel 6.18+ unprivileged mount compatibility', () => {
+  const args = buildUnshareArgs({
+    worktreePath: '/tmp/wt',
+    sandboxRoot: '/tmp/root',
+    homeDir: '/tmp/home',
+    tmpDir: '/tmp/tmp',
+    command: '/bin/sh',
+    args: ['-c', 'true'],
+  });
+  const script = args[args.indexOf('-c') + 1];
+  assert.match(script, /mount --rbind/);
+  assert.doesNotMatch(script, /mount --bind\b/);
 });

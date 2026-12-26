@@ -55,6 +55,7 @@ function computeDiffStats(diffText) {
 function inspectCombinedCommandAst(sandboxMod, command, args = [], policy) {
   const joined = [command, ...args].join(' ');
   const astFindings = [];
+  const seenFindingKeys = new Set();
   let allowed = true;
   let riskLevel = 'low';
   const rank = { low: 0, medium: 1, high: 2, critical: 3 };
@@ -66,7 +67,18 @@ function inspectCombinedCommandAst(sandboxMod, command, args = [], policy) {
       riskLevel = verdict.riskLevel;
     }
     if (Array.isArray(verdict.findings)) {
-      astFindings.push(...verdict.findings);
+      for (const finding of verdict.findings) {
+        const key = JSON.stringify([
+          finding?.id ?? finding?.ruleId ?? finding?.rule ?? '',
+          finding?.category ?? '',
+          finding?.severity ?? '',
+          finding?.reason ?? finding?.message ?? '',
+          finding?.pattern ?? finding?.match ?? '',
+        ]);
+        if (seenFindingKeys.has(key)) continue;
+        seenFindingKeys.add(key);
+        astFindings.push(finding);
+      }
     }
   };
 
@@ -247,9 +259,9 @@ export async function runWrap({
   }
 
   const [sandboxMod, verifyMod, wtMod] = await Promise.all([
-    import(pathToFileURL(SANDBOX_MODULE_URL.pathname).href),
-    import(pathToFileURL(VERIFY_MODULE_URL.pathname).href),
-    import(pathToFileURL(WORKTREE_MODULE_URL.pathname).href),
+    import(SANDBOX_MODULE_URL.href),
+    import(VERIFY_MODULE_URL.href),
+    import(WORKTREE_MODULE_URL.href),
   ]);
 
   const dirs = getSsanjDirs(repoRootInput || process.cwd());

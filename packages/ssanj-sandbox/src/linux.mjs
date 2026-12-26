@@ -68,9 +68,14 @@ export function buildSafeEnv({
   envAllow = {},
   extraPathDirs = [],
 } = {}) {
+  const isWin = process.platform === 'win32';
+  const sysRoot = isWin ? (process.env.SystemRoot || process.env.WINDIR || 'C:\\Windows') : '';
+  const defaultPathParts = isWin
+    ? [path.dirname(process.execPath), path.join(sysRoot, 'System32'), sysRoot]
+    : DEFAULT_SAFE_PATH.split(':');
   const pathParts = [];
   const seen = new Set();
-  for (const p of [...extraPathDirs, ...DEFAULT_SAFE_PATH.split(':')]) {
+  for (const p of [...extraPathDirs, ...defaultPathParts]) {
     if (p && !seen.has(p)) {
       seen.add(p);
       pathParts.push(p);
@@ -78,14 +83,21 @@ export function buildSafeEnv({
   }
 
   const env = {
-    PATH: pathParts.join(':'),
+    PATH: pathParts.join(path.delimiter),
     LANG: 'C.UTF-8',
     LC_ALL: 'C.UTF-8',
-    HOME: homeDir || '/tmp',
+    HOME: homeDir || (isWin ? tmpDir || process.cwd() : '/tmp'),
     TMPDIR: tmpDir || '/tmp',
     TEMP: tmpDir || '/tmp',
     TMP: tmpDir || '/tmp',
   };
+  if (isWin) {
+    env.SystemRoot = sysRoot;
+    env.WINDIR = sysRoot;
+    env.COMSPEC = process.env.COMSPEC || path.join(sysRoot, 'System32', 'cmd.exe');
+    env.PATHEXT = process.env.PATHEXT || '.COM;.EXE;.BAT;.CMD';
+    env.USERPROFILE = env.HOME;
+  }
 
   if (proxyUrl) {
     env.HTTP_PROXY = proxyUrl;
@@ -231,46 +243,46 @@ const UNSHARE_BOOTSTRAP_SCRIPT = [
   '    rmdir "$ROOT$d" 2>/dev/null || true',
   '    ln -s "$(readlink "$d")" "$ROOT$d"',
   '  elif [ -d "$d" ]; then',
-  '    mount --bind "$d" "$ROOT$d"',
-  '    mount -o remount,ro,bind "$ROOT$d" 2>/dev/null || true',
+  '    mount --rbind "$d" "$ROOT$d"',
+  '    mount -o remount,rbind,ro "$ROOT$d" 2>/dev/null || mount -o remount,ro,bind "$ROOT$d" 2>/dev/null || true',
   '  fi',
   'done',
   'if [ -n "$NODE_PREFIX" ] && [ -d "$NODE_PREFIX" ]; then',
   '  mkdir -p "$ROOT$NODE_PREFIX"',
-  '  mount --bind "$NODE_PREFIX" "$ROOT$NODE_PREFIX"',
-  '  mount -o remount,ro,bind "$ROOT$NODE_PREFIX" 2>/dev/null || true',
+  '  mount --rbind "$NODE_PREFIX" "$ROOT$NODE_PREFIX"',
+  '  mount -o remount,rbind,ro "$ROOT$NODE_PREFIX" 2>/dev/null || mount -o remount,ro,bind "$ROOT$NODE_PREFIX" 2>/dev/null || true',
   'fi',
   'for f in ld.so.cache ld.so.conf nsswitch.conf localtime; do',
   '  if [ -f "/etc/$f" ]; then',
   '    touch "$ROOT/etc/$f"',
-  '    mount --bind "/etc/$f" "$ROOT/etc/$f"',
-  '    mount -o remount,ro,bind "$ROOT/etc/$f" 2>/dev/null || true',
+  '    mount --rbind "/etc/$f" "$ROOT/etc/$f"',
+  '    mount -o remount,rbind,ro "$ROOT/etc/$f" 2>/dev/null || mount -o remount,ro,bind "$ROOT/etc/$f" 2>/dev/null || true',
   '  fi',
   'done',
   'for d in /etc/ssl/certs /etc/alternatives; do',
   '  if [ -d "$d" ]; then',
   '    mkdir -p "$ROOT$d"',
-  '    mount --bind "$d" "$ROOT$d"',
-  '    mount -o remount,ro,bind "$ROOT$d" 2>/dev/null || true',
+  '    mount --rbind "$d" "$ROOT$d"',
+  '    mount -o remount,rbind,ro "$ROOT$d" 2>/dev/null || mount -o remount,ro,bind "$ROOT$d" 2>/dev/null || true',
   '  fi',
   'done',
-  'mount -t proc proc "$ROOT/proc" 2>/dev/null || mount --bind /proc "$ROOT/proc"',
+  'mount -t proc proc "$ROOT/proc" 2>/dev/null || mount --rbind /proc "$ROOT/proc"',
   'for dev in null zero urandom random; do',
   '  if [ -e "/dev/$dev" ]; then',
   '    touch "$ROOT/dev/$dev"',
-  '    mount --bind "/dev/$dev" "$ROOT/dev/$dev"',
+  '    mount --rbind "/dev/$dev" "$ROOT/dev/$dev"',
   '  fi',
   'done',
   'ln -s /proc/self/fd "$ROOT/dev/fd"',
   'ln -s /proc/self/fd/0 "$ROOT/dev/stdin"',
   'ln -s /proc/self/fd/1 "$ROOT/dev/stdout"',
   'ln -s /proc/self/fd/2 "$ROOT/dev/stderr"',
-  'mount --bind "$WT" "$ROOT$WT"',
-  'mount --bind "$HOME_D" "$ROOT$HOME_D"',
-  'mount --bind "$TMP_D" "$ROOT$TMP_D"',
+  'mount --rbind "$WT" "$ROOT$WT"',
+  'mount --rbind "$HOME_D" "$ROOT$HOME_D"',
+  'mount --rbind "$TMP_D" "$ROOT$TMP_D"',
   'if [ -n "$SOCK_D" ] && [ -d "$SOCK_D" ]; then',
   '  mkdir -p "$ROOT$SOCK_D"',
-  '  mount --bind "$SOCK_D" "$ROOT$SOCK_D"',
+  '  mount --rbind "$SOCK_D" "$ROOT$SOCK_D"',
   'fi',
   'if [ -x /usr/sbin/ip ]; then /usr/sbin/ip link set lo up 2>/dev/null || true; fi',
   'ulimit -c "$ULIM_C" -n "$ULIM_N" -f "$ULIM_F" 2>/dev/null || true',

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
@@ -81,8 +82,32 @@ export function probeLinuxDetails() {
       userNamespacesAllowed = true;
       const fullProbe = runProbe(unsharePath, ['-U', '-r', '-m', '-p', '-f', '-n', '--mount-proc', 'true']);
       if (fullProbe.ok) {
-        fullNamespacesAllowed = true;
-        notes.push('Linux unprivileged user, mount, pid, and net namespaces succeeded via unshare.');
+        // Also verify unprivileged tmpfs + rbind mount succeeds (catches WSL2/AppArmor mount exit 32).
+        let mountProbeDir = '';
+        let mountProbe = { ok: false, status: null, stderr: '', error: '' };
+        try {
+          mountProbeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ssanj-probe-'));
+          mountProbe = runProbe(unsharePath, [
+            '-U', '-r', '-m', '-p', '-f', '-n', '--mount-proc',
+            '/bin/sh', '-c',
+            'set -eu; R="$1"; mount --make-rprivate / 2>/dev/null || true; mount -t tmpfs tmpfs "$R"; mkdir -p "$R/usr"; mount --rbind /usr "$R/usr"',
+            '--', mountProbeDir,
+          ]);
+        } catch (err) {
+          mountProbe = { ok: false, status: null, stderr: '', error: String(err && err.message ? err.message : err) };
+        } finally {
+          if (mountProbeDir) {
+            try { fs.rmSync(mountProbeDir, { recursive: true, force: true }); } catch {}
+          }
+        }
+        if (mountProbe.ok) {
+          fullNamespacesAllowed = true;
+          notes.push('Linux unprivileged user, mount, pid, and net namespaces (plus tmpfs/rbind) succeeded via unshare.');
+        } else {
+          notes.push(
+            `User/mount/pid/net namespaces succeeded, but tmpfs/rbind mount probe failed (${mountProbe.stderr || mountProbe.error || `exit ${mountProbe.status}`}).`
+          );
+        }
       } else {
         notes.push(
           `User namespaces succeeded, but full mount/pid/net namespace probe failed (${fullProbe.stderr || fullProbe.error || `exit ${fullProbe.status}`}).`
