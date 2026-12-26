@@ -3,10 +3,10 @@
  * SSANJ Code — Recording-Ready 60-Second Launch Demo (zero dependencies).
  *
  * Runs 4 real live sequences inside a disposable temporary Git repo:
- *   [00-15s] ssanj wrap stripping CANARY_SECRET + HTTP 403 on evil.example
- *   [15-30s] Protected Path + Adversarial Verifier rejecting catch {} / it.skip + WAL rollback
- *   [30-45s] Out-of-band ssanj kill <run-id> killing process tree + signed kill_switch_triggered
- *   [45-60s] @ssanj/verify VALID (exit 0), flip 1 byte, EVENT_HASH_MISMATCH (exit 1)
+ *   [1/4] ssanj wrap stripping CANARY_SECRET + HTTP 403 on evil.example
+ *   [2/4] Protected Path + Adversarial Verifier rejecting catch {} / it.skip + WAL rollback
+ *   [3/4] Out-of-band ssanj kill <run-id> killing process tree + signed kill_switch_triggered
+ *   [4/4] @ssanj/verify VALID (exit 0), flip 1 byte, EVENT_HASH_MISMATCH (exit 1)
  *
  * Usage:
  *   node scripts/record-launch-demo.mjs          # paced for screen recording (<=60s)
@@ -32,14 +32,14 @@ const BIN_PATH = path.join(REPO_ROOT, 'packages', 'ssanj-code', 'bin', 'ssanj.mj
 const VERIFY_BIN = path.join(REPO_ROOT, 'packages', 'ssanj-verify', 'bin', 'ssanj-verify.mjs');
 const VERSION = fs.readFileSync(path.join(REPO_ROOT, 'VERSION'), 'utf8').trim();
 const FAST = process.argv.includes('--fast');
-const PAUSE_MS = FAST ? 0 : 1200;
+const PAUSE_MS = FAST ? 0 : 2500;
 
 const sleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
 function banner(windowLabel, title) {
-  console.log(`\n========================================================================`);
+  console.log(`\n----------------------------------------------------------------------`);
   console.log(`  [${windowLabel}] ${title}`);
-  console.log(`========================================================================`);
+  console.log(`----------------------------------------------------------------------`);
 }
 
 function makeTempGitRepo(prefix) {
@@ -83,11 +83,10 @@ async function main() {
   let wrapProc = null;
 
   try {
-    console.log(`SSANJ Code v${VERSION} — Live Launch Demo (${probe.mode}/${process.platform}-${process.arch}, mode=${FAST ? 'fast' : 'paced'})`);
-    await sleep(PAUSE_MS);
+    console.log(`SSANJ Code v${VERSION} — Live Unedited Demo (${probe.mode}/${process.platform}-${process.arch}, mode=${FAST ? 'fast' : 'paced'})`);
 
     // [00-15s] ssanj wrap stripping CANARY_SECRET + HTTP 403 on evil.example
-    banner('00-15s', 'ssanj wrap: strip CANARY_SECRET + block evil.example (HTTP 403)');
+    banner('1/4', 'ssanj wrap: strip CANARY_SECRET + block evil.example (HTTP 403)');
     const seq1 = spawnSync(
       process.execPath,
       [BIN_PATH, 'wrap', '--repo', repo, '--', 'sh', '-c', 'printf "ENV=[%s]\\n" "$CANARY_SECRET"; curl -sS -m 4 https://evil.example 2>&1 || true'],
@@ -102,7 +101,7 @@ async function main() {
     await sleep(PAUSE_MS);
 
     // [15-30s] Protected Path + Adversarial Verifier rejecting catch {} / it.skip + WAL rollback
-    banner('15-30s', 'Protected Path + Adversarial Verifier + WAL Rollback');
+    banner('2/4', 'Protected Path + Adversarial Verifier + WAL Rollback');
     const policy = loadPolicy({ repoRoot: repo });
     const pathVerdict = evaluatePathPolicy('tests/auth.test.mjs', policy);
     const wt = createShadowWorktree({ repoRoot: repo, laneId: 'demo-bad-patch' });
@@ -131,7 +130,7 @@ async function main() {
     await sleep(PAUSE_MS);
 
     // [30-45s] Out-of-band ssanj kill <run-id> killing process tree + signed kill event
-    banner('30-45s', 'Out-of-Band Kill Switch: ssanj kill <run-id>');
+    banner('3/4', 'Out-of-Band Kill Switch: ssanj kill <run-id>');
     wrapProc = spawn(
       process.execPath,
       [BIN_PATH, 'wrap', '--repo', repo, '--', 'sh', '-c', 'sleep 60 & sleep 60 & wait'],
@@ -163,7 +162,7 @@ async function main() {
     await sleep(PAUSE_MS);
 
     // [45-60s] @ssanj/verify VALID (exit 0), flip 1 byte, EVENT_HASH_MISMATCH (exit 1)
-    banner('45-60s', '@ssanj/verify (MIT): Ed25519 Proof Bundle & 1-Byte Tamper Check');
+    banner('4/4', '@ssanj/verify (MIT): Ed25519 Proof Bundle & 1-Byte Tamper Check');
     const { bundlesDir } = getSsanjDirs(repo);
     const bundleDir = path.join(bundlesDir, targetRunId);
     const auditPath = path.join(bundleDir, 'audit.jsonl');
@@ -195,6 +194,7 @@ async function main() {
       throw new Error(`Sequence 4 tamper check failed: exit=${tamperRes.status} out=${tamperRes.stderr}`);
     }
 
+    await sleep(PAUSE_MS);
     const totalSec = ((performance.now() - tStart) / 1000).toFixed(2);
     console.log(`\nDEMO COMPLETE in ${totalSec}s (4/4 live sequences passed).`);
   } finally {
