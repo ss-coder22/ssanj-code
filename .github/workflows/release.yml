@@ -62,7 +62,7 @@ jobs:
       matrix:
         include:
           - target: darwin-arm64
-            os: macos-14
+            os: macos-15
             archive: tar.gz
             sea_ext: ""
           - target: darwin-x64
