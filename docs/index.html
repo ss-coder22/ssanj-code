@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SSANJ Code 3.5.0 — Provably Safe Autonomous Coding Runtime</title>
+  <title>SSANJ Code 3.5.0 — Code with confidence</title>
   <meta name="description" content="Wrap Claude Code, OpenCode, or Codex in OS-level sandboxing, ACID shadow Git worktrees, a Host Credential Broker, egress proxy, and Ed25519 Proof Bundles.">
   <meta name="ssanj-version" content="3.5.0">
   <link rel="canonical" href="https://ss-coder22.github.io/ssanj-code/">
@@ -13,12 +13,15 @@
   <meta property="og:title" content="SSANJ Code 3.5.0 — Provably Safe Autonomous Coding">
   <meta property="og:description" content="OS-sandboxed runtime with ACID shadow Git worktrees, Host Credential Broker, ssanj wrap/kill, egress control, and offline-verifiable Ed25519 Proof Bundles.">
   <meta property="og:url" content="https://ss-coder22.github.io/ssanj-code/">
+  <meta property="og:image" content="https://ss-coder22.github.io/ssanj-code/assets/brand/ssanj-code-social.png">
+  <link rel="manifest" href="./site.webmanifest">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='2' y='2' width='20' height='20' rx='3' fill='%23ffffff' stroke='%230f172a' stroke-width='1.75'/%3E%3Cpath d='M8.5 7.5L5.5 12L8.5 16.5' stroke='%230f172a' stroke-width='1.75' stroke-linecap='square'/%3E%3Cpath d='M15.5 7.5L18.5 12L15.5 16.5' stroke='%23059669' stroke-width='1.75' stroke-linecap='square'/%3E%3Cline x1='12' y1='7' x2='12' y2='17' stroke='%230f172a' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./olive-mountain.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/brand/favicon-32.png">
 </head>
 <body data-ssanj-version="3.5.0">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -26,12 +29,7 @@
   <header class="site-header">
     <div class="container nav-inner">
       <a class="brand" href="./index.html" aria-label="SSANJ Code Home">
-        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <rect x="2" y="2" width="20" height="20" rx="3" stroke="#0f172a" stroke-width="1.75"/>
-          <path d="M8.5 7.5L5.5 12L8.5 16.5" stroke="#0f172a" stroke-width="1.75" stroke-linecap="square"/>
-          <path d="M15.5 7.5L18.5 12L15.5 16.5" stroke="#059669" stroke-width="1.75" stroke-linecap="square"/>
-          <line x1="12" y1="7" x2="12" y2="17" stroke="#0f172a" stroke-width="1.5"/>
-        </svg>
+        <img class="brand-logo" src="./assets/brand/Crocodile-Native.png" alt="SSANJ Code Crocodile logo" width="44" height="28">
         <span>SSANJ Code</span>
         <span class="brand-version" data-ssanj-version="3.5.0">3.5.0</span>
       </a>
@@ -70,12 +68,44 @@
   </header>
 
   <main id="main-content">
-    <!-- Hero Section -->
-    <section class="hero" aria-labelledby="hero-heading">
-      <div class="container hero-grid">
+    <!-- Hero Section — Pure Olive Mountain Front Page -->
+    <section class="hero om-hero" aria-labelledby="hero-heading">
+      <div class="om-landscape" aria-hidden="true">
+        <div class="om-mountain-layer">
+          <img src="./range.png" alt="" decoding="async" fetchpriority="high">
+          <svg class="om-mountain-ridge" viewBox="0 0 1440 420" preserveAspectRatio="none">
+            <path class="om-ridge-flow" d="M-20,310 Q180,210 360,255 T760,190 T1120,235 T1460,165"/>
+            <path class="om-ridge-flow om-ridge-flow--secondary" d="M-20,350 Q240,260 460,295 T900,225 T1240,270 T1460,215"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="container om-hero-masthead om-hero-copy">
+        <div class="om-crest">
+          <img src="./assets/brand/Crocodile-Native.png" alt="SSANJ Code logo" width="46" height="30">
+          <span class="om-crest-label">SSANJ Code · v3.5.0 · Zero-Trust Runtime</span>
+        </div>
+        <h1 class="om-tagline" id="hero-heading">Code with <span class="om-tagline-accent">confidence</span></h1>
+        <p class="om-hero-subhead">Provably safe autonomous coding that cannot break production or leak code.</p>
+        <div class="om-hero-ctas">
+          <a class="btn btn--primary" href="#get-started">Start Local Trial</a>
+          <a class="btn btn--secondary" href="./pricing.html#pilot">Request Team / Security Pilot</a>
+        </div>
+      </div>
+
+      <a class="om-scroll-cue" href="#get-started" aria-label="Scroll to overview and installer">
+        <span>Scroll to explore</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </section>
+
+    <!-- Next Scroll — Quickstart, Agent Wrapper & Interactive Installer -->
+    <section class="section om-details-section" id="get-started" aria-label="Overview and installation">
+      <div class="container hero-grid om-hero-lower">
         <div>
           <span class="hero-meta-line" data-ssanj-version="3.5.0">SSANJ Code · Release v3.5.0 · Linux / macOS / WSL2 / CI</span>
-          <h1 id="hero-heading">Provably safe autonomous coding that cannot break production or leak code.</h1>
           <p class="hero-lead">
             Run SSANJ directly — or wrap <strong>Claude Code, OpenCode, or Codex</strong> — inside an ACID shadow Git worktree, Linux namespace sandbox, Host Credential Broker, and loopback allowlist egress proxy, sealed with an Ed25519 Proof Bundle verified offline by MIT-licensed <code class="inline-code">@ssanj/verify</code>.
           </p>
@@ -119,7 +149,7 @@
                 <button class="copy-btn" id="copy-wrap" type="button" data-copy-text="ssanj wrap -- opencode">Copy</button>
               </div>
               <p class="cmd-note">
-                Runs your chosen CLI agent inside an isolated shadow worktree with <code>env -i</code>, ephemeral 15-minute broker-injected credentials, <code>127.0.0.1</code> allowlist egress proxy, and Ed25519 audit signing.
+                Runs your chosen CLI agent inside an isolated shadow worktree with <code class="nowrap">env -i</code>, ephemeral 15-minute broker-injected credentials, <code>127.0.0.1</code> allowlist egress proxy, and Ed25519 audit signing.
               </p>
             </div>
 
@@ -276,6 +306,21 @@
     </section>
 
     <!-- Unedited 60-Second Swarm Demo -->
+    <!-- Drifting Olive Forest Parallax Band -->
+    <section class="om-woods" aria-label="Runtime security motto">
+      <div class="om-woods-bg" aria-hidden="true"></div>
+      <div class="om-woods-inner">
+        <div class="om-woods-brand">
+          <img src="./assets/brand/Crocodile-Native.png" alt="SSANJ Code emblem" width="68" height="44">
+          <div>
+            <div class="om-woods-quote">Built like bedrock: every autonomous edit runs isolated, audited, and reversible.</div>
+            <div class="om-woods-sub">Linux unshare · Host Credential Broker · Ed25519 Proof Bundles · Zero runtime deps</div>
+          </div>
+        </div>
+        <a class="btn om-woods-cta" href="./security.html">Inspect Security Architecture →</a>
+      </div>
+    </section>
+
     <section class="section section--obsidian" id="demo" aria-labelledby="demo-heading">
       <div class="container">
         <div class="section-header">
@@ -605,12 +650,7 @@
       <div class="footer-grid">
         <div class="footer-brand">
           <a class="brand" href="./index.html">
-            <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <rect x="2" y="2" width="20" height="20" rx="3" stroke="#0f172a" stroke-width="1.75"/>
-              <path d="M8.5 7.5L5.5 12L8.5 16.5" stroke="#0f172a" stroke-width="1.75" stroke-linecap="square"/>
-              <path d="M15.5 7.5L18.5 12L15.5 16.5" stroke="#059669" stroke-width="1.75" stroke-linecap="square"/>
-              <line x1="12" y1="7" x2="12" y2="17" stroke="#0f172a" stroke-width="1.5"/>
-            </svg>
+            <img class="brand-logo" src="./assets/brand/Crocodile-Native.png" alt="SSANJ Code Crocodile logo" width="44" height="28">
             <span>SSANJ Code</span>
             <span class="brand-version" data-ssanj-version="3.5.0">3.5.0</span>
           </a>
@@ -660,5 +700,10 @@
   </footer>
 
   <script src="./app.js" defer></script>
+  <button type="button" class="om-motion-toggle" id="om-motion-toggle" aria-pressed="false" aria-label="Pause scroll animations">
+    <span class="om-motion-dot" aria-hidden="true"></span>
+    <span id="om-motion-label">Pause motion</span>
+  </button>
+  <script src="./olive-mountain.js" defer></script>
 </body>
 </html>
