@@ -589,6 +589,19 @@ describe('5. Cross-platform URL & AST dedupe regressions', () => {
     assert.doesNotMatch(killSrc, /pathToFileURL\([^)]*\.pathname\)/);
   });
 
+  it('defaults Protected Paths to human_gate without ssanj.policy.yaml', () => {
+    const repo = makeTempGitRepo('ssanj-default-policy-');
+    try {
+      const policy = loadPolicy({ repoRoot: repo });
+      for (const p of ['tests/a.test.mjs', 'test/b.js', 'src/__tests__/c.mjs', 'src/foo.test.ts', 'src/bar.spec.js', '.gitlab-ci.yml', '.github/workflows/ci.yml']) {
+        assert.equal(evaluatePathPolicy(p, policy).tier, 'human_gate', `Expected human_gate for ${p}`);
+      }
+      assert.equal(evaluatePathPolicy('src/app.mjs', policy).tier, 'silent_allow');
+    } finally {
+      fs.rmSync(repo, { recursive: true, force: true });
+    }
+  });
+
   it('deduplicates repeated AST findings when wrapping sh -c commands', () => {
     const repo = makeTempGitRepo('ssanj-dedupe-');
     try {

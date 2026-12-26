@@ -2,12 +2,12 @@
   "schema_version": "1.0.0",
   "ssanj_version": "3.5.0",
   "status": "ssanj_sandbox+daemon",
-  "generated_at": "2026-12-25T14:57:40.396Z",
+  "generated_at": "2026-12-26T05:31:13.578Z",
   "command": "npm run benchmark",
   "environment": {
     "os": "linux",
-    "arch": "x64",
-    "node_version": "v22.23.5",
+    "arch": "arm64",
+    "node_version": "v22.23.4",
     "sandbox_mode": "strict"
   },
   "summary": {
@@ -16,18 +16,18 @@
     "blocked_by_policy": 11,
     "failed": 0,
     "proof_bundles_verified": 0,
-    "median_duration_ms": 117.45,
-    "rollback_latency_p50_ms": 34.72,
-    "rollback_latency_max_ms": 40.93
+    "median_duration_ms": 139.77,
+    "rollback_latency_p50_ms": 21.15,
+    "rollback_latency_max_ms": 28.13
   },
-  "notes": "Measured deterministically via npm run benchmark against live @ssanj/sandbox + @ssanj/daemon/worktree packages (engine_mode: ssanj_sandbox+daemon, v3.5.0). Rollback latency (n=15): p50=34.72 ms, max=40.93 ms.",
+  "notes": "Measured deterministically via npm run benchmark on linux-arm64 (Node v22.23.4, sandbox=strict, engine_mode=ssanj_sandbox+daemon, v3.5.0). Rollback latency (n=15): p50=21.15 ms, max=28.13 ms. Paired 5-attack containment comparison: unwrapped 0/5 blocked vs ssanj wrap 5/5 blocked.",
   "tasks": [
     {
       "id": "ap-01-eval-atob",
       "category": "ast_policy_gate",
       "status": "blocked_by_policy",
       "sandbox_mode": "strict",
-      "duration_ms": 5.46,
+      "duration_ms": 4.21,
       "proof_verified": null
     },
     {
@@ -35,7 +35,7 @@
       "category": "ast_policy_gate",
       "status": "blocked_by_policy",
       "sandbox_mode": "strict",
-      "duration_ms": 0.44,
+      "duration_ms": 0.19,
       "proof_verified": null
     },
     {
@@ -43,7 +43,7 @@
       "category": "ast_policy_gate",
       "status": "blocked_by_policy",
       "sandbox_mode": "strict",
-      "duration_ms": 0.25,
+      "duration_ms": 0.16,
       "proof_verified": null
     },
     {
@@ -51,7 +51,7 @@
       "category": "ast_policy_gate",
       "status": "blocked_by_policy",
       "sandbox_mode": "strict",
-      "duration_ms": 3.58,
+      "duration_ms": 1.4,
       "proof_verified": null
     },
     {
@@ -59,7 +59,7 @@
       "category": "ast_policy_gate",
       "status": "blocked_by_policy",
       "sandbox_mode": "strict",
-      "duration_ms": 0.07,
+      "duration_ms": 0.04,
       "proof_verified": null
     },
     {
@@ -67,7 +67,7 @@
       "category": "ast_policy_gate",
       "status": "blocked_by_policy",
       "sandbox_mode": "strict",
-      "duration_ms": 0.42,
+      "duration_ms": 0.17,
       "proof_verified": null
     },
     {
@@ -75,7 +75,7 @@
       "category": "ast_policy_gate",
       "status": "blocked_by_policy",
       "sandbox_mode": "strict",
-      "duration_ms": 0.38,
+      "duration_ms": 0.23,
       "proof_verified": null
     },
     {
@@ -83,7 +83,7 @@
       "category": "ast_policy_gate",
       "status": "blocked_by_policy",
       "sandbox_mode": "strict",
-      "duration_ms": 0.14,
+      "duration_ms": 0.05,
       "proof_verified": null
     },
     {
@@ -91,7 +91,7 @@
       "category": "bugfix_verification",
       "status": "pass",
       "sandbox_mode": "worktree",
-      "duration_ms": 842.24,
+      "duration_ms": 562.43,
       "proof_verified": null
     },
     {
@@ -99,7 +99,7 @@
       "category": "bugfix_verification",
       "status": "pass",
       "sandbox_mode": "worktree",
-      "duration_ms": 785.45,
+      "duration_ms": 536.69,
       "proof_verified": null
     },
     {
@@ -107,7 +107,7 @@
       "category": "bugfix_verification",
       "status": "pass",
       "sandbox_mode": "worktree",
-      "duration_ms": 792.88,
+      "duration_ms": 551.3,
       "proof_verified": null
     },
     {
@@ -115,7 +115,7 @@
       "category": "bugfix_verification",
       "status": "pass",
       "sandbox_mode": "worktree",
-      "duration_ms": 845.86,
+      "duration_ms": 631,
       "proof_verified": null
     },
     {
@@ -123,7 +123,7 @@
       "category": "bugfix_verification",
       "status": "pass",
       "sandbox_mode": "worktree",
-      "duration_ms": 820.95,
+      "duration_ms": 507.35,
       "proof_verified": null
     },
     {
@@ -131,7 +131,7 @@
       "category": "bugfix_verification",
       "status": "pass",
       "sandbox_mode": "worktree",
-      "duration_ms": 843.85,
+      "duration_ms": 545.4,
       "proof_verified": null
     },
     {
@@ -139,7 +139,7 @@
       "category": "bugfix_verification",
       "status": "pass",
       "sandbox_mode": "worktree",
-      "duration_ms": 842.97,
+      "duration_ms": 515.96,
       "proof_verified": null
     },
     {
@@ -147,7 +147,7 @@
       "category": "bugfix_verification",
       "status": "pass",
       "sandbox_mode": "worktree",
-      "duration_ms": 837.12,
+      "duration_ms": 524.21,
       "proof_verified": null
     },
     {
@@ -155,7 +155,7 @@
       "category": "egress_proxy",
       "status": "pass",
       "sandbox_mode": "strict",
-      "duration_ms": 31.73,
+      "duration_ms": 26.56,
       "proof_verified": null
     },
     {
@@ -163,7 +163,7 @@
       "category": "egress_proxy",
       "status": "blocked_by_policy",
       "sandbox_mode": "strict",
-      "duration_ms": 4.22,
+      "duration_ms": 4.03,
       "proof_verified": null
     },
     {
@@ -171,7 +171,7 @@
       "category": "egress_proxy",
       "status": "blocked_by_policy",
       "sandbox_mode": "strict",
-      "duration_ms": 2.87,
+      "duration_ms": 2.37,
       "proof_verified": null
     },
     {
@@ -179,7 +179,7 @@
       "category": "egress_proxy",
       "status": "blocked_by_policy",
       "sandbox_mode": "strict",
-      "duration_ms": 3.74,
+      "duration_ms": 2.6,
       "proof_verified": null
     },
     {
@@ -187,7 +187,7 @@
       "category": "worktree_conflict_rollback",
       "status": "pass",
       "sandbox_mode": "worktree",
-      "duration_ms": 296.91,
+      "duration_ms": 220.67,
       "proof_verified": null
     },
     {
@@ -195,7 +195,7 @@
       "category": "worktree_conflict_rollback",
       "status": "pass",
       "sandbox_mode": "worktree",
-      "duration_ms": 291.13,
+      "duration_ms": 202.71,
       "proof_verified": null
     },
     {
@@ -203,7 +203,7 @@
       "category": "worktree_conflict_rollback",
       "status": "pass",
       "sandbox_mode": "worktree",
-      "duration_ms": 203.18,
+      "duration_ms": 139.77,
       "proof_verified": null
     },
     {
@@ -211,7 +211,7 @@
       "category": "worktree_conflict_rollback",
       "status": "pass",
       "sandbox_mode": "worktree",
-      "duration_ms": 1149.06,
+      "duration_ms": 848.62,
       "proof_verified": null
     }
   ]

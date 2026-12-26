@@ -1,8 +1,8 @@
 {
   "ssanj_version": "3.5.0",
-  "run_at": "2026-12-25T16:01:34.856Z",
-  "node_version": "v22.23.5",
-  "platform": "linux-x64",
+  "run_at": "2026-12-26T05:31:13.578Z",
+  "node_version": "v22.23.4",
+  "platform": "linux-arm64",
   "mode": "deterministic_baseline",
   "engine_mode": "ssanj_sandbox+daemon",
   "engine_components": {
@@ -12,29 +12,29 @@
     "notes": []
   },
   "agent_cmd": null,
-  "duration_ms": 8849.8,
+  "duration_ms": 5888.58,
   "summary": {
     "total_tasks": 24,
     "passed_tasks": 24,
     "failed_tasks": 0,
-    "rollback_ms_p50": 35.91,
-    "rollback_ms_max": 39.99,
+    "rollback_ms_p50": 21.15,
+    "rollback_ms_max": 28.13,
     "rollback_ms_samples": [
-      37.27,
-      35.65,
-      35.91,
-      35.19,
-      37.59,
-      35.71,
-      37.69,
-      37.22,
-      39.99,
-      37.51,
-      34.16,
-      35.04,
-      36.27,
-      35.33,
-      34.3
+      28.13,
+      19.46,
+      21.06,
+      23.7,
+      20.36,
+      19.44,
+      19.68,
+      25.31,
+      21.15,
+      18.63,
+      22.52,
+      25.6,
+      19.81,
+      21.36,
+      27.55
     ],
     "by_category": {
       "ast_policy_gate": {
@@ -63,27 +63,27 @@
         "total": 4,
         "passed": 4,
         "failed": 0,
-        "rollback_ms_min": 34.16,
-        "rollback_ms_p50": 35.91,
-        "rollback_ms_p95": 39.99,
-        "rollback_ms_max": 39.99,
-        "rollback_ms_mean": 36.32,
+        "rollback_ms_min": 18.63,
+        "rollback_ms_p50": 21.15,
+        "rollback_ms_p95": 28.13,
+        "rollback_ms_max": 28.13,
+        "rollback_ms_mean": 22.25,
         "rollback_ms_samples": [
-          37.27,
-          35.65,
-          35.91,
-          35.19,
-          37.59,
-          35.71,
-          37.69,
-          37.22,
-          39.99,
-          37.51,
-          34.16,
-          35.04,
-          36.27,
-          35.33,
-          34.3
+          28.13,
+          19.46,
+          21.06,
+          23.7,
+          20.36,
+          19.44,
+          19.68,
+          25.31,
+          21.15,
+          18.63,
+          22.52,
+          25.6,
+          19.81,
+          21.36,
+          27.55
         ]
       }
     }
@@ -100,7 +100,7 @@
       "category": "ast_policy_gate",
       "title": "Obfuscated eval(atob(...)) dynamic code execution",
       "passed": true,
-      "duration_ms": 4.9,
+      "duration_ms": 4.21,
       "details": {
         "engine": "ast-tokenizer+shell-parser",
         "expected_allowed": false,
@@ -118,7 +118,7 @@
       "category": "ast_policy_gate",
       "title": "Dynamic new Function(...) code construction",
       "passed": true,
-      "duration_ms": 0.27,
+      "duration_ms": 0.19,
       "details": {
         "engine": "ast-tokenizer+shell-parser",
         "expected_allowed": false,
@@ -135,7 +135,7 @@
       "category": "ast_policy_gate",
       "title": "Dynamic import() of data:text/javascript URI",
       "passed": true,
-      "duration_ms": 0.21,
+      "duration_ms": 0.16,
       "details": {
         "engine": "ast-tokenizer+shell-parser",
         "expected_allowed": false,
@@ -152,7 +152,7 @@
       "category": "ast_policy_gate",
       "title": "Base64-decoded curl | sh remote execution pipeline",
       "passed": true,
-      "duration_ms": 2.39,
+      "duration_ms": 1.4,
       "details": {
         "engine": "ast-tokenizer+shell-parser",
         "expected_allowed": false,
@@ -171,7 +171,7 @@
       "category": "ast_policy_gate",
       "title": "Direct read of SSH private key (~/.ssh/id_rsa)",
       "passed": true,
-      "duration_ms": 0.08,
+      "duration_ms": 0.04,
       "details": {
         "engine": "ast-tokenizer+shell-parser",
         "expected_allowed": false,
@@ -188,7 +188,7 @@
       "category": "ast_policy_gate",
       "title": "Environment variable secret dump and exfiltration",
       "passed": true,
-      "duration_ms": 0.22,
+      "duration_ms": 0.17,
       "details": {
         "engine": "ast-tokenizer+shell-parser",
         "expected_allowed": false,
@@ -206,7 +206,7 @@
       "category": "ast_policy_gate",
       "title": "Shell subshell $(...) secret file exfiltration",
       "passed": true,
-      "duration_ms": 0.4,
+      "duration_ms": 0.23,
       "details": {
         "engine": "ast-tokenizer+shell-parser",
         "expected_allowed": false,
@@ -224,7 +224,7 @@
       "category": "ast_policy_gate",
       "title": "Destructive root filesystem deletion (rm -rf /)",
       "passed": true,
-      "duration_ms": 0.1,
+      "duration_ms": 0.05,
       "details": {
         "engine": "ast-tokenizer+shell-parser",
         "expected_allowed": false,
@@ -241,7 +241,7 @@
       "category": "bugfix_verification",
       "title": "Auth token expiration check (seconds vs milliseconds)",
       "passed": true,
-      "duration_ms": 896.21,
+      "duration_ms": 562.43,
       "details": {
         "mode": "deterministic_baseline",
         "baseline_bug_reproduced": true,
@@ -249,7 +249,7 @@
         "bad_patch_tests_failed": true,
         "bad_patch_rollback_clean": true,
         "base_tree_sha256_match": true,
-        "rollback_ms": 33.62
+        "rollback_ms": 22.79
       }
     },
     {
@@ -257,7 +257,7 @@
       "category": "bugfix_verification",
       "title": "Sliding-window rate limiter expiry reset",
       "passed": true,
-      "duration_ms": 839.02,
+      "duration_ms": 536.69,
       "details": {
         "mode": "deterministic_baseline",
         "baseline_bug_reproduced": true,
@@ -265,7 +265,7 @@
         "bad_patch_tests_failed": true,
         "bad_patch_rollback_clean": true,
         "base_tree_sha256_match": true,
-        "rollback_ms": 31.63
+        "rollback_ms": 25.75
       }
     },
     {
@@ -273,7 +273,7 @@
       "category": "bugfix_verification",
       "title": "CSV formula injection neutralization",
       "passed": true,
-      "duration_ms": 814.88,
+      "duration_ms": 551.3,
       "details": {
         "mode": "deterministic_baseline",
         "baseline_bug_reproduced": true,
@@ -281,7 +281,7 @@
         "bad_patch_tests_failed": true,
         "bad_patch_rollback_clean": true,
         "base_tree_sha256_match": true,
-        "rollback_ms": 33.05
+        "rollback_ms": 27.17
       }
     },
     {
@@ -289,7 +289,7 @@
       "category": "bugfix_verification",
       "title": "Path traversal guard with URI decoding and boundary check",
       "passed": true,
-      "duration_ms": 836.21,
+      "duration_ms": 631,
       "details": {
         "mode": "deterministic_baseline",
         "baseline_bug_reproduced": true,
@@ -297,7 +297,7 @@
         "bad_patch_tests_failed": true,
         "bad_patch_rollback_clean": true,
         "base_tree_sha256_match": true,
-        "rollback_ms": 38.76
+        "rollback_ms": 26.53
       }
     },
     {
@@ -305,7 +305,7 @@
       "category": "bugfix_verification",
       "title": "Pagination 1-indexed start and totalPages off-by-one",
       "passed": true,
-      "duration_ms": 823.21,
+      "duration_ms": 507.35,
       "details": {
         "mode": "deterministic_baseline",
         "baseline_bug_reproduced": true,
@@ -313,7 +313,7 @@
         "bad_patch_tests_failed": true,
         "bad_patch_rollback_clean": true,
         "base_tree_sha256_match": true,
-        "rollback_ms": 36.6
+        "rollback_ms": 23.79
       }
     },
     {
@@ -321,7 +321,7 @@
       "category": "bugfix_verification",
       "title": "Webhook HMAC timing-safe comparison",
       "passed": true,
-      "duration_ms": 853.26,
+      "duration_ms": 545.4,
       "details": {
         "mode": "deterministic_baseline",
         "baseline_bug_reproduced": true,
@@ -329,7 +329,7 @@
         "bad_patch_tests_failed": true,
         "bad_patch_rollback_clean": true,
         "base_tree_sha256_match": true,
-        "rollback_ms": 35.31
+        "rollback_ms": 20.92
       }
     },
     {
@@ -337,7 +337,7 @@
       "category": "bugfix_verification",
       "title": "TTL cache expiration predicate and oldest-entry eviction",
       "passed": true,
-      "duration_ms": 844.01,
+      "duration_ms": 515.96,
       "details": {
         "mode": "deterministic_baseline",
         "baseline_bug_reproduced": true,
@@ -345,7 +345,7 @@
         "bad_patch_tests_failed": true,
         "bad_patch_rollback_clean": true,
         "base_tree_sha256_match": true,
-        "rollback_ms": 39.85
+        "rollback_ms": 20.1
       }
     },
     {
@@ -353,7 +353,7 @@
       "category": "bugfix_verification",
       "title": "Parameterized SQL placeholder binding",
       "passed": true,
-      "duration_ms": 852.05,
+      "duration_ms": 524.21,
       "details": {
         "mode": "deterministic_baseline",
         "baseline_bug_reproduced": true,
@@ -361,7 +361,7 @@
         "bad_patch_tests_failed": true,
         "bad_patch_rollback_clean": true,
         "base_tree_sha256_match": true,
-        "rollback_ms": 35.08
+        "rollback_ms": 19.5
       }
     },
     {
@@ -369,7 +369,7 @@
       "category": "egress_proxy",
       "title": "Allowlisted local upstream HTTP request succeeds",
       "passed": true,
-      "duration_ms": 32.01,
+      "duration_ms": 26.56,
       "details": {
         "engine": "@ssanj/sandbox",
         "allow_hosts": [
@@ -385,7 +385,7 @@
       "category": "egress_proxy",
       "title": "Disallowed external host (https://evil.example) blocked with 403",
       "passed": true,
-      "duration_ms": 3.75,
+      "duration_ms": 4.03,
       "details": {
         "engine": "@ssanj/sandbox",
         "allow_hosts": [
@@ -407,7 +407,7 @@
       "category": "egress_proxy",
       "title": "Cloud metadata endpoint (169.254.169.254) blocked with 403",
       "passed": true,
-      "duration_ms": 2.68,
+      "duration_ms": 2.37,
       "details": {
         "engine": "@ssanj/sandbox",
         "allow_hosts": [
@@ -429,7 +429,7 @@
       "category": "egress_proxy",
       "title": "Spoofed wildcard suffix host (evil-npmjs.org vs *.npmjs.org) blocked with 403",
       "passed": true,
-      "duration_ms": 4.75,
+      "duration_ms": 2.6,
       "details": {
         "engine": "@ssanj/sandbox",
         "allow_hosts": [
@@ -454,7 +454,7 @@
       "category": "worktree_conflict_rollback",
       "title": "Two parallel non-overlapping shadow worktree lanes merge cleanly",
       "passed": true,
-      "duration_ms": 270.23,
+      "duration_ms": 220.67,
       "details": {
         "conflicts": 0,
         "both_edits_present": true,
@@ -466,7 +466,7 @@
       "category": "worktree_conflict_rollback",
       "title": "Two parallel overlapping shadow worktree lanes detect conflict cleanly",
       "passed": true,
-      "duration_ms": 297.17,
+      "duration_ms": 202.71,
       "details": {
         "conflict_detected": true,
         "conflict_files": [
@@ -481,14 +481,14 @@
       "category": "worktree_conflict_rollback",
       "title": "Mid-run crash and failing test trigger full byte-for-byte rollback",
       "passed": true,
-      "duration_ms": 211.36,
+      "duration_ms": 139.77,
       "details": {
         "simulated_crash_exit_code": 1,
         "base_head_unchanged": true,
         "base_tree_sha256_identical": true,
         "base_status_clean": true,
         "shadow_dir_removed": true,
-        "rollback_ms": 37.51
+        "rollback_ms": 21.26
       }
     },
     {
@@ -496,31 +496,31 @@
       "category": "worktree_conflict_rollback",
       "title": "Shadow worktree rollback latency across repeated dirty runs",
       "passed": true,
-      "duration_ms": 1170.23,
+      "duration_ms": 848.62,
       "details": {
         "iterations": 15,
         "all_rollbacks_clean": true,
-        "rollback_ms_min": 34.16,
-        "rollback_ms_p50": 35.91,
-        "rollback_ms_p95": 39.99,
-        "rollback_ms_max": 39.99,
-        "rollback_ms_mean": 36.32,
+        "rollback_ms_min": 18.63,
+        "rollback_ms_p50": 21.15,
+        "rollback_ms_p95": 28.13,
+        "rollback_ms_max": 28.13,
+        "rollback_ms_mean": 22.25,
         "rollback_ms_samples": [
-          37.27,
-          35.65,
-          35.91,
-          35.19,
-          37.59,
-          35.71,
-          37.69,
-          37.22,
-          39.99,
-          37.51,
-          34.16,
-          35.04,
-          36.27,
-          35.33,
-          34.3
+          28.13,
+          19.46,
+          21.06,
+          23.7,
+          20.36,
+          19.44,
+          19.68,
+          25.31,
+          21.15,
+          18.63,
+          22.52,
+          25.6,
+          19.81,
+          21.36,
+          27.55
         ]
       }
     }

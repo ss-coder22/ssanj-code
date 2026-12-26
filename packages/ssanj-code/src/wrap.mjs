@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createCredentialBroker } from './credentialBroker.mjs';
 import {
   appendSignedAuditEvent,
@@ -130,11 +130,11 @@ function inspectCombinedCommandAst(sandboxMod, command, args = [], policy) {
 
 async function runOptionalAdversarialVerifier({ repoRoot, worktreePath, diffText, command, args }) {
   try {
-    const modPath = ADVERSARIAL_VERIFIER_URL.pathname;
+    const modPath = fileURLToPath(ADVERSARIAL_VERIFIER_URL);
     if (!fs.existsSync(modPath)) {
       return { available: false, verdict: 'not_installed', passed: true, findings: [] };
     }
-    const mod = await import(pathToFileURL(modPath).href);
+    const mod = await import(ADVERSARIAL_VERIFIER_URL.href);
     const fn =
       mod.runAdversarialVerification ||
       mod.inspectDiffAdversarial ||

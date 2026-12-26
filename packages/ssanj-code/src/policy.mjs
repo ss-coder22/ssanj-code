@@ -34,8 +34,6 @@ export const DEFAULT_POLICY = Object.freeze({
         'lib/**',
         'app/**',
         'packages/**',
-        'test/**',
-        'tests/**',
         'docs/**',
         'README.md',
       ],
@@ -92,7 +90,14 @@ export const DEFAULT_POLICY = Object.freeze({
     },
     human_gate: {
       paths: [
+        'tests/**',
+        'test/**',
+        '__tests__/**',
+        '**/__tests__/**',
+        '**/*.test.*',
+        '**/*.spec.*',
         '.github/workflows/**',
+        '.gitlab-ci.yml',
         'ssanj.policy.yaml',
         'ssanj.policy.yml',
         'package.json',
