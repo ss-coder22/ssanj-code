@@ -1,0 +1,24 @@
+{
+  "name": "SSANJ Code",
+  "short_name": "SSANJ Code",
+  "description": "See what a patch changes, test it in isolation, and undo just that edit.",
+  "start_url": "/ssanj-code/",
+  "scope": "/ssanj-code/",
+  "display": "standalone",
+  "background_color": "#fffef9",
+  "theme_color": "#171b10",
+  "icons": [
+    {
+      "src": "./assets/brand/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/brand/favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
