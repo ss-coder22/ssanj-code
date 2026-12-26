@@ -278,7 +278,7 @@
     const metricDefs = [
       ["Containment Checks Passed", `${passed}/${total}`],
       ["Blocked by Policy", String(blocked)],
-      ["WAL Rollback Latency (p50)", typeof rollbackP50 === "number" ? `~${Math.round(rollbackP50)} ms` : "—"],
+      ["WAL Rollback Latency (p50)", typeof rollbackP50 === "number" ? `${rollbackP50.toFixed(2)} ms` : "—"],
       ["Median Task Duration", formatMs(summary.median_duration_ms)],
     ];
     metricDefs.forEach(([label, val]) => {
@@ -371,6 +371,10 @@
 
     const statusBadge = document.getElementById("benchmark-status");
     const metaEl = document.getElementById("benchmark-meta");
+    const submetaEl = document.getElementById("benchmark-layer-1-submeta");
+    if (submetaEl && typeof rollbackP50 === "number") {
+      submetaEl.textContent = `AST 8/8 · Bugfix Rollback 8/8 · Egress 4/4 · WAL Rollback p50 ${rollbackP50.toFixed(2)} ms`;
+    }
 
     try {
       const resp = await fetch("./assets/benchmark-data.json", { cache: "no-store" });

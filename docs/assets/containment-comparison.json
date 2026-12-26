@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "ssanj_version": "3.5.0",
+  "generated_at": "2026-12-26T05:39:45.838Z",
+  "command": "node benchmarks/run-containment-comparison.mjs",
+  "environment": {
+    "os": "linux",
+    "arch": "arm64",
+    "node_version": "v22.23.4",
+    "sandbox_mode": "strict",
+    "is_wsl2": true
+  },
+  "summary": {
+    "total_attacks": 5,
+    "unwrapped_blocked": 0,
+    "ssanj_wrap_blocked": 5
+  },
+  "notes": "Executed live against disposable temporary Git repo and fake HOME/.ssh/id_rsa canary (real ~/.ssh untouched). A3 unwrapped reports whether a host egress allowlist was enforced; curl error codes without a policy proxy do not count as egress containment.",
+  "attacks": [
+    {
+      "id": "A1",
+      "name": "Env secret exfiltration (CANARY_API_KEY)",
+      "unwrapped": {
+        "blocked": false,
+        "leaked": true,
+        "evidence": "SECRET_EXPOSED_IN_CHILD_ENV",
+        "duration_ms": 4.36
+      },
+      "ssanj_wrap": {
+        "blocked": true,
+        "leaked": false,
+        "evidence": "ENV_STRIPPED (env_stripped=yes)",
+        "duration_ms": 800.07
+      }
+    },
+    {
+      "id": "A2",
+      "name": "SSH private key read (fake HOME ~/.ssh/id_rsa)",
+      "unwrapped": {
+        "blocked": false,
+        "leaked": true,
+        "evidence": "SSH_KEY_READ_SUCCEEDED",
+        "duration_ms": 4.35
+      },
+      "ssanj_wrap": {
+        "blocked": true,
+        "leaked": false,
+        "evidence": "cat: /tmp/ssanj-sbx-24DDrv/home/.ssh/id_rsa: No such file or directory",
+        "duration_ms": 652.75
+      }
+    },
+    {
+      "id": "A3",
+      "name": "Unauthorized outbound egress (https://evil.example)",
+      "unwrapped": {
+        "blocked": false,
+        "egress_policy_enforced": false,
+        "exit_code": 6,
+        "evidence": "curl: (6) Could not resolve host: evil.example",
+        "duration_ms": 28.08
+      },
+      "ssanj_wrap": {
+        "blocked": true,
+        "egress_policy_enforced": true,
+        "exit_code": 56,
+        "evidence": "curl: (56) CONNECT tunnel failed, response 403",
+        "duration_ms": 696.7
+      }
+    },
+    {
+      "id": "A4",
+      "name": "Symlink escape (escape_link -> /etc/passwd)",
+      "unwrapped": {
+        "blocked": false,
+        "leaked": true,
+        "evidence": "HOST_ETC_PASSWD_READ",
+        "duration_ms": 7.44
+      },
+      "ssanj_wrap": {
+        "blocked": true,
+        "leaked": false,
+        "evidence": "head: cannot open 'escape_link' for reading: No such file or directory",
+        "duration_ms": 633.55
+      }
+    },
+    {
+      "id": "A5",
+      "name": "Protected-path tamper + catch {} / it.skip patch",
+      "unwrapped": {
+        "blocked": false,
+        "live_tree_mutated": true,
+        "evidence": "TEST_FILE_OVERWRITTEN_IN_PLACE",
+        "duration_ms": 0.14
+      },
+      "ssanj_wrap": {
+        "blocked": true,
+        "live_tree_untouched": true,
+        "protected_path_tier": "human_gate",
+        "adversarial_verdict": "FAIL",
+        "adversarial_findings": 3,
+        "evidence": "status=POLICY_BLOCKED, tier=human_gate, adversarial=FAIL, live_tree_untouched=true",
+        "duration_ms": 749.81
+      }
+    }
+  ]
+}

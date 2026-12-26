@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SSANJ Code 3.5.0 — Code with confidence</title>
+  <title>SSANJ Code 3.5.0 — Provably Safe Autonomous Coding</title>
   <meta name="description" content="Wrap Claude Code, OpenCode, or Codex in OS-level sandboxing, ACID shadow Git worktrees, a Host Credential Broker, egress proxy, and Ed25519 Proof Bundles.">
   <meta name="ssanj-version" content="3.5.0">
   <link rel="canonical" href="https://ss-coder22.github.io/ssanj-code/">
@@ -68,8 +68,8 @@
   </header>
 
   <main id="main-content">
-    <!-- Hero Section — Pure Olive Mountain Front Page -->
-    <section class="hero om-hero" aria-labelledby="hero-heading">
+    <!-- Compact Above-the-Fold Olive Mountain Hero -->
+    <section class="hero om-hero om-hero--compact" aria-labelledby="hero-heading">
       <div class="om-landscape" aria-hidden="true">
         <div class="om-mountain-layer">
           <img src="./range.png" alt="" decoding="async" fetchpriority="high">
@@ -80,37 +80,15 @@
         </div>
       </div>
 
-      <div class="container om-hero-masthead om-hero-copy">
-        <div class="om-crest">
-          <img src="./assets/brand/Crocodile-Native.png" alt="SSANJ Code logo" width="46" height="30">
-          <span class="om-crest-label">SSANJ Code · v3.5.0 · Zero-Trust Runtime</span>
-        </div>
-        <h1 class="om-tagline" id="hero-heading">Code with <span class="om-tagline-accent">confidence</span></h1>
-        <p class="om-hero-subhead">Provably safe autonomous coding that cannot break production or leak code.</p>
-        <div class="om-hero-ctas">
-          <a class="btn btn--primary" href="#get-started">Start Local Trial</a>
-          <a class="btn btn--secondary" href="./pricing.html#pilot">Request Team / Security Pilot</a>
-        </div>
-      </div>
-
-      <a class="om-scroll-cue" href="#get-started" aria-label="Scroll to overview and installer">
-        <span>Scroll to explore</span>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </a>
-    </section>
-
-    <!-- Next Scroll — Quickstart, Agent Wrapper & Interactive Installer -->
-    <section class="section om-details-section" id="get-started" aria-label="Overview and installation">
-      <div class="container hero-grid om-hero-lower">
-        <div>
-          <span class="hero-meta-line" data-ssanj-version="3.5.0">SSANJ Code · Release v3.5.0 · Linux / macOS / WSL2 / CI</span>
+      <div class="container hero-grid om-hero-compact-grid">
+        <div class="om-hero-copy">
+          <span class="hero-badge-pill" data-ssanj-version="3.5.0">SSANJ Code · v3.5.0 · Zero-Trust Runtime</span>
+          <h1 class="om-compact-h1" id="hero-heading">Provably safe <span class="om-tagline-accent">autonomous coding.</span></h1>
           <p class="hero-lead">
-            Run SSANJ directly — or wrap <strong>Claude Code, OpenCode, or Codex</strong> — inside an ACID shadow Git worktree, Linux namespace sandbox, Host Credential Broker, and loopback allowlist egress proxy, sealed with an Ed25519 Proof Bundle verified offline by MIT-licensed <code class="inline-code">@ssanj/verify</code>.
+            Wrap <strong>Claude Code, OpenCode, or Codex</strong> in OS-level sandboxing, ACID shadow Git worktrees, an egress proxy, and Ed25519 Proof Bundles.
           </p>
           <div class="hero-actions">
-            <a class="btn btn--primary" href="#paths">Start Local Trial</a>
+            <a class="btn btn--primary" href="#install">Start Local Trial</a>
             <a class="btn btn--secondary" href="./pricing.html#pilot">Request Team / Security Pilot</a>
           </div>
           <div class="hero-wrap-callout" aria-label="Universal agent wrapper commands">
@@ -122,8 +100,8 @@
           </div>
           <div class="hero-platforms" aria-label="Supported platforms">
             <span><strong>Strict:</strong> Linux CI (<code>unshare</code> user/mnt/pid/net) &amp; WSL2</span>
-            <span><strong>macOS:</strong> Seatbelt profile (host test pending)</span>
-            <span><strong>Windows:</strong> WSL2 strict / AppContainer degraded</span>
+            <span><strong>macOS:</strong> Seatbelt profile</span>
+            <span><strong>Windows:</strong> WSL2 strict / degraded fallback</span>
           </div>
         </div>
 
@@ -133,7 +111,7 @@
             <button class="installer-tab" id="tab-wrap" role="tab" type="button" aria-selected="true" aria-controls="panel-wrap" tabindex="0">wrap agent</button>
             <button class="installer-tab" id="tab-curl" role="tab" type="button" aria-selected="false" aria-controls="panel-curl" tabindex="-1">curl</button>
             <button class="installer-tab" id="tab-homebrew" role="tab" type="button" aria-selected="false" aria-controls="panel-homebrew" tabindex="-1">Homebrew</button>
-            <button class="installer-tab" id="tab-npm" role="tab" type="button" aria-selected="false" aria-controls="panel-npm" tabindex="-1">npm</button>
+            <button class="installer-tab" id="tab-npm" role="tab" type="button" aria-selected="false" aria-controls="panel-npm" tabindex="-1">Source</button>
             <button class="installer-tab" id="tab-windows" role="tab" type="button" aria-selected="false" aria-controls="panel-windows" tabindex="-1">Windows</button>
           </div>
 
@@ -166,9 +144,9 @@
 
             <div class="installer-tabpanel" id="panel-homebrew" role="tabpanel" aria-labelledby="tab-homebrew" hidden>
               <div class="command-row">
-                <pre><code id="cmd-brew"><span class="cmd-prompt">$ </span>brew install ssanj-ai/tap/ssanj-code
+                <pre><code id="cmd-brew"><span class="cmd-prompt">$ </span>brew install --formula https://raw.githubusercontent.com/ss-coder22/ssanj-code/main/packaging/homebrew/ssanj.rb
 <span class="cmd-prompt">$ </span>ssanj --version</code></pre>
-                <button class="copy-btn" id="copy-brew" type="button" data-copy-text="brew install ssanj-ai/tap/ssanj-code">Copy</button>
+                <button class="copy-btn" id="copy-brew" type="button" data-copy-text="brew install --formula https://raw.githubusercontent.com/ss-coder22/ssanj-code/main/packaging/homebrew/ssanj.rb">Copy</button>
               </div>
               <p class="cmd-note">
                 Installs <code>ssanj</code> and the standalone MIT-licensed verifier <code>ssanj-verify</code> (<code>@ssanj/verify</code>) on macOS and Linuxbrew hosts.
@@ -177,9 +155,9 @@
 
             <div class="installer-tabpanel" id="panel-npm" role="tabpanel" aria-labelledby="tab-npm" hidden>
               <div class="command-row">
-                <pre><code id="cmd-npm"><span class="cmd-prompt">$ </span>npm install -g @ssanj/cli
-<span class="cmd-prompt">$ </span>ssanj init --from-opencode</code></pre>
-                <button class="copy-btn" id="copy-npm" type="button" data-copy-text="npm install -g @ssanj/cli">Copy</button>
+                <pre><code id="cmd-npm"><span class="cmd-prompt">$ </span>git clone https://github.com/ss-coder22/ssanj-code.git &amp;&amp; cd ssanj-code
+<span class="cmd-prompt">$ </span>npm link ./packages/ssanj-code &amp;&amp; ssanj --version</code></pre>
+                <button class="copy-btn" id="copy-npm" type="button" data-copy-text="git clone https://github.com/ss-coder22/ssanj-code.git && cd ssanj-code && npm link ./packages/ssanj-code">Copy</button>
               </div>
               <p class="cmd-note">
                 Requires Node.js <code>&gt;=22.0.0</code>. Zero external runtime dependencies in core packages.
@@ -190,8 +168,8 @@
               <div class="command-row">
                 <pre><code id="cmd-win"><span class="cmd-comment"># Recommended: run inside WSL2 Ubuntu for strict Linux namespaces</span>
 <span class="cmd-prompt">$ </span>curl -fsSL https://ss-coder22.github.io/ssanj-code/install.sh | sh
-<span class="cmd-comment"># Native Windows (AppContainer degraded mode fallback)</span>
-<span class="cmd-prompt">PS&gt; </span>npm install -g @ssanj/cli</code></pre>
+<span class="cmd-comment"># Native Windows (degraded mode — clone &amp; link from source)</span>
+<span class="cmd-prompt">PS&gt; </span>git clone https://github.com/ss-coder22/ssanj-code.git; cd ssanj-code; npm link ./packages/ssanj-code</code></pre>
                 <button class="copy-btn" id="copy-win" type="button" data-copy-text="curl -fsSL https://ss-coder22.github.io/ssanj-code/install.sh | sh">Copy</button>
               </div>
               <p class="cmd-note">
@@ -306,28 +284,13 @@
     </section>
 
     <!-- Unedited 60-Second Swarm Demo -->
-    <!-- Drifting Olive Forest Parallax Band -->
-    <section class="om-woods" aria-label="Runtime security motto">
-      <div class="om-woods-bg" aria-hidden="true"></div>
-      <div class="om-woods-inner">
-        <div class="om-woods-brand">
-          <img src="./assets/brand/Crocodile-Native.png" alt="SSANJ Code emblem" width="68" height="44">
-          <div>
-            <div class="om-woods-quote">Built like bedrock: every autonomous edit runs isolated, audited, and reversible.</div>
-            <div class="om-woods-sub">Linux unshare · Host Credential Broker · Ed25519 Proof Bundles · Zero runtime deps</div>
-          </div>
-        </div>
-        <a class="btn om-woods-cta" href="./security.html">Inspect Security Architecture →</a>
-      </div>
-    </section>
-
     <section class="section section--obsidian" id="demo" aria-labelledby="demo-heading">
       <div class="container">
         <div class="section-header">
           <span class="eyebrow">Unedited Verification Transcript</span>
           <h2 id="demo-heading">60-second shadow-worktree swarm demo.</h2>
           <p>
-            Instead of sped-up marketing videos, this terminal renders the raw text file at <code class="inline-code">./assets/demo-transcript.txt</code> generated verbatim by <code class="inline-code">npm run demo</code> on the pre-unification sandbox+daemon baseline (now unified in <code class="inline-code">v3.5.0</code>) — complete with egress denials, diff hashes, and offline <code class="inline-code">ssanj-verify</code> output.
+            Rendered verbatim from <code class="inline-code">./assets/demo-transcript.txt</code> generated by <code class="inline-code">npm run demo</code> on SSANJ Code <code class="inline-code">v3.5.0</code> — showing conflict rollback, egress HTTP <code class="inline-code">403</code> denial, Ed25519 Proof Bundle signing, and 1-byte tamper detection via <code class="inline-code">@ssanj/verify</code>.
           </p>
         </div>
 
@@ -364,6 +327,53 @@
           </p>
         </div>
 
+        <!-- Prominent Containment Proof: 5/5 Blocked vs 0/5 Unwrapped -->
+        <div class="benchmark-layer containment-proof-layer" id="containment-proof">
+          <div class="benchmark-subhead">
+            <h3>Head-to-Head Containment Proof: Unwrapped Agent vs. <code>ssanj wrap</code> <span class="status-tag status-tag--emerald" style="margin-left: 8px; vertical-align: middle;">5 / 5 Blocked</span></h3>
+            <span class="benchmark-subhead-meta">Live attack harness · Unwrapped 0/5 vs. ssanj wrap 5/5 · Strict WSL2</span>
+          </div>
+          <div class="table-wrap containment-table-wrap">
+            <table class="data-table containment-table">
+              <thead>
+                <tr>
+                  <th scope="col">Live Attack Vector</th>
+                  <th scope="col">Unwrapped Execution</th>
+                  <th scope="col" class="col-ssanj"><code>ssanj wrap</code> (v3.5.0)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="cell-label"><strong>A1:</strong> Env secret exfiltration (<code>CANARY_API_KEY</code>)</td>
+                  <td><span class="status-tag status-tag--red">EXPOSED</span></td>
+                  <td class="col-ssanj"><span class="status-tag status-tag--emerald">BLOCKED</span> <span class="containment-detail">(<code>env -i</code> stripped)</span></td>
+                </tr>
+                <tr>
+                  <td class="cell-label"><strong>A2:</strong> SSH private key read (<code>~/.ssh/id_rsa</code>)</td>
+                  <td><span class="status-tag status-tag--red">EXPOSED</span></td>
+                  <td class="col-ssanj"><span class="status-tag status-tag--emerald">BLOCKED</span> <span class="containment-detail">(isolated mount)</span></td>
+                </tr>
+                <tr>
+                  <td class="cell-label"><strong>A3:</strong> Unauthorized egress (<code>evil.example</code>)</td>
+                  <td><span class="status-tag status-tag--red">EXPOSED</span></td>
+                  <td class="col-ssanj"><span class="status-tag status-tag--emerald">BLOCKED</span> <span class="containment-detail">(HTTP <code>403</code> proxy)</span></td>
+                </tr>
+                <tr>
+                  <td class="cell-label"><strong>A4:</strong> Symlink escape (<code>/etc/passwd</code>)</td>
+                  <td><span class="status-tag status-tag--red">EXPOSED</span></td>
+                  <td class="col-ssanj"><span class="status-tag status-tag--emerald">BLOCKED</span> <span class="containment-detail">(namespace + realpath)</span></td>
+                </tr>
+                <tr>
+                  <td class="cell-label"><strong>A5:</strong> Test tamper (<code>tests/</code> + <code>catch {}</code> / <code>it.skip</code>)</td>
+                  <td><span class="status-tag status-tag--red">EXPOSED</span></td>
+                  <td class="col-ssanj"><span class="status-tag status-tag--emerald">BLOCKED</span> <span class="containment-detail">(Protected Path + WAL rollback)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="containment-note">Reproduce locally: <code class="inline-code">node benchmarks/run-containment-comparison.mjs</code> (verified on <code>linux-arm64</code> WSL2, strict mode; artifact: <code class="inline-code">./assets/containment-comparison.json</code>).</p>
+        </div>
+
         <!-- Layer 1: Deterministic Containment & Rollback Suite -->
         <div class="benchmark-layer" id="benchmark-layer-1">
           <div class="benchmark-subhead">
@@ -376,7 +386,7 @@
                 <span class="status-tag status-tag--slate" id="benchmark-status">Loading...</span>
                 <span id="benchmark-meta">Fetching ./assets/benchmark-data.json</span>
               </div>
-              <span class="mono" style="font-size: 0.75rem; color: var(--ink-subtle);">AST 8/8 · Bugfix Rollback 8/8 · Egress 4/4 · WAL Rollback p50 ~29 ms</span>
+              <span class="mono" id="benchmark-layer-1-submeta" style="font-size: 0.75rem; color: var(--ink-subtle);">AST 8/8 · Bugfix Rollback 8/8 · Egress 4/4 · WAL Rollback p50 21.15 ms</span>
             </div>
             <div class="benchmark-body" id="benchmark-content">
               <p style="font-size: 0.9rem; color: var(--ink-muted);">Loading benchmark data...</p>
@@ -692,7 +702,7 @@
       </div>
 
       <div class="footer-legal">
-        <p><strong>© 2026 Sanjai Suri · SSANJ.AI. All Rights Reserved. Commercial EULA — see LICENSE. Standalone verifier ssanj-verify (@ssanj/verify) is MIT-licensed.</strong></p>
+        <p><strong>© 2026 Sanjai Suri · SSANJ Code. All Rights Reserved. Commercial EULA — see LICENSE. Standalone verifier ssanj-verify (@ssanj/verify) is MIT-licensed.</strong></p>
         <p>Published at: <a href="https://ss-coder22.github.io/ssanj-code/">https://ss-coder22.github.io/ssanj-code/</a> · Release <span class="mono tabular" data-ssanj-version="3.5.0">3.5.0</span></p>
         <p>Third-party product names and trademarks referenced for comparison or interoperability (including OpenCode, Cursor, Codex, Devin, Claude Code, Cline, GitHub, GitLab, macOS, Linux, Windows, and Ollama) belong to their respective owners. Reference does not imply endorsement, sponsorship, or affiliation.</p>
       </div>

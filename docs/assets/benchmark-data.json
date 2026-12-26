@@ -214,5 +214,21 @@
       "duration_ms": 848.62,
       "proof_verified": null
     }
-  ]
+  ],
+  "containment_comparison": {
+    "summary": {
+      "total_attacks": 5,
+      "unwrapped_blocked": 0,
+      "ssanj_wrap_blocked": 5
+    },
+    "environment": {
+      "os": "linux",
+      "arch": "arm64",
+      "node_version": "v22.23.4",
+      "sandbox_mode": "strict",
+      "is_wsl2": true
+    },
+    "generated_at": "2026-12-26T05:39:45.838Z",
+    "command": "node benchmarks/run-containment-comparison.mjs"
+  }
 }
