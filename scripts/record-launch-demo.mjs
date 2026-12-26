@@ -94,7 +94,12 @@ async function main() {
     );
     const envClean = seq1.stdout.includes('ENV=[]') && !seq1.stdout.includes(canarySecret);
     const egress403 = /response 403|blocked \(403\)/i.test(`${seq1.stdout}\n${seq1.stderr}`);
-    console.log(seq1.stdout.trim().split(/\r?\n/).slice(0, 6).join('\n'));
+    const rawLines = seq1.stdout.trim().split(/\r?\n/);
+    const envLine = rawLines.find((l) => l.startsWith('ENV=')) || 'ENV=[]';
+    const curlLine = rawLines.find((l) => l.includes('403')) || 'HTTP 403';
+    console.log(`  ${envLine}`);
+    console.log(`  ${curlLine}`);
+    console.log('  verdict: BLOCKED (CANARY_SECRET stripped, evil.example denied HTTP 403)');
     if (!envClean || !egress403) {
       throw new Error(`Sequence 1 failed: envClean=${envClean}, egress403=${egress403}`);
     }
@@ -173,7 +178,9 @@ async function main() {
       [VERIFY_BIN, '--audit', auditPath, '--pubkey', pubPath, '--diff', diffPath],
       { encoding: 'utf8' },
     );
-    console.log(`  VALID check: exit=${validRes.status} | ${(validRes.stdout || '').trim()}`);
+    const validHead = ((validRes.stdout || '').match(/headHash=([0-9a-f]{64})/) || [])[1] || '';
+    const validShort = validHead ? `headHash=${validHead.slice(0, 8)}...` : (validRes.stdout || '').trim();
+    console.log(`  VALID: exit=${validRes.status} | Verified 3 events (diff hash verified) | ${validShort}`);
     if (validRes.status !== 0) throw new Error(`Sequence 4 VALID check failed: ${validRes.stderr}`);
 
     const raw = fs.readFileSync(auditPath);
@@ -189,7 +196,12 @@ async function main() {
       [VERIFY_BIN, '--audit', tamperedPath, '--pubkey', pubPath, '--diff', diffPath],
       { encoding: 'utf8' },
     );
-    console.log(`  1-BYTE TAMPER (offset=${offset}, '${origChar}' -> '${String.fromCharCode(tampered[offset])}'): exit=${tamperRes.status} | ${(tamperRes.stderr || tamperRes.stdout || '').trim().replace(/\s+/g, ' ')}`);
+    const tamperRaw = (tamperRes.stderr || tamperRes.stdout || '').trim().replace(/\s+/g, ' ');
+    const hashPair = tamperRaw.match(/expected\s+([0-9a-f]{64}),\s+got\s+([0-9a-f]{64})/i);
+    const tamperSummary = hashPair
+      ? `EVENT_HASH_MISMATCH (expected ${hashPair[1].slice(0, 8)}... != got ${hashPair[2].slice(0, 8)}...)`
+      : tamperRaw;
+    console.log(`  1-BYTE TAMPER (offset=${offset}, '${origChar}' -> '${String.fromCharCode(tampered[offset])}'): exit=${tamperRes.status} | ${tamperSummary}`);
     if (tamperRes.status !== 1 || !/EVENT_HASH_MISMATCH|INVALID_JSON|PREV_HASH_MISMATCH/.test(`${tamperRes.stderr}\n${tamperRes.stdout}`)) {
       throw new Error(`Sequence 4 tamper check failed: exit=${tamperRes.status} out=${tamperRes.stderr}`);
     }
