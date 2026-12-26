@@ -1,11 +1,11 @@
 {
   "name": "SSANJ Code",
   "short_name": "SSANJ Code",
-  "description": "See what a patch changes, test it in isolation, and undo just that edit.",
+  "description": "Provably safe autonomous coding runtime with OS-level sandboxing, ACID shadow Git worktrees, egress proxy, and Ed25519 Proof Bundles.",
   "start_url": "/ssanj-code/",
   "scope": "/ssanj-code/",
   "display": "standalone",
-  "background_color": "#fffef9",
+  "background_color": "#f8f5ea",
   "theme_color": "#171b10",
   "icons": [
     {
